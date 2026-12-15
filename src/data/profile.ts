@@ -55,7 +55,7 @@ export const PROFILE = {
   location: "Belgrade, Serbia (CET) · Remote Worldwide",
   availability: "Open to senior engineering roles & select advisory/client builds",
   email: "nikola95cehic@gmail.com",
-  linkedin: "https://www.linkedin.com/in/nikola-cehic-60a50914a/",
+  linkedin: "https://www.linkedin.com/in/nikolacehic/",
   github: "https://github.com/NikolaCehic",
   cvPath: "/Nikola_Cehic_CV.pdf",
   heroLead:

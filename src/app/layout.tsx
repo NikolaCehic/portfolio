@@ -22,11 +22,13 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nikolacehic.xyz"),
   title: `${PROFILE.name} — ${PROFILE.role}`,
   description: PROFILE.heroLead,
   openGraph: {
     title: `${PROFILE.name} — ${PROFILE.role}`,
     description: PROFILE.heroLead,
+    url: "https://nikolacehic.xyz",
     type: "website",
   },
   twitter: {

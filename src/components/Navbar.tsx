@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowDownToLine, Menu, X } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { clearHoverFocus, triggerHoverFocus } from "@/lib/particleBridge";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const NAV_LINKS = [
   { id: "summary", label: "Summary" },
@@ -29,10 +30,11 @@ export function Navbar({ activeId }: { activeId?: string }) {
         <a
           href="#top"
           onClick={(e) => jumpTo(e, "top")}
-          className="inline-flex items-center font-display text-xs font-bold uppercase tracking-[0.16em] text-[#f3efe9] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d18452]"
+          className="group inline-flex items-center gap-2.5 font-display text-xs font-bold uppercase tracking-[0.16em] text-[#f3efe9] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d18452]"
           onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.55)}
           onPointerLeave={clearHoverFocus}
         >
+          <BrandLogo className="h-[22px] w-[22px] shrink-0 transition-transform duration-300 ease-out group-hover:scale-105" />
           <span>{PROFILE.name}</span>
         </a>
 

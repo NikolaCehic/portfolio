@@ -26,8 +26,8 @@ body {
   background-color: var(--bg-carbon);
   color: var(--ink-bone);
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-x: hidden;
 }
 
 .font-display {
@@ -48,7 +48,7 @@ body {
   transform-origin: center center;
 }
 
-/* Z-axis Card-Over Sheet: visibly inset below Navbar with rounded clipped upper corners & live particle-line border */
+/* Z-axis Card-Over Sheet: full-bleed horizontal edge so inner 12-col container aligns identically across all chapters */
 .deck-stage-sheet {
   position: fixed;
   top: 68px;
@@ -60,9 +60,9 @@ body {
 
 @media (min-width: 640px) {
   .deck-stage-sheet {
-    top: 74px;
-    left: 14px;
-    right: 14px;
+    top: 72px;
+    left: 0;
+    right: 0;
   }
 }
 

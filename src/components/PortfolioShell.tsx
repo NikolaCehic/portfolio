@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   Blocks,
   Bot,
+  Calendar,
   Check,
   Clock,
   Code2,
@@ -35,16 +36,32 @@ import {
   Terminal,
   Workflow,
 } from "lucide-react";
-import { PROFILE } from "@/data/profile";
+import { PROFILE, type ProjectItem } from "@/data/profile";
 import {
   clearHoverFocus,
   particleBridge,
   triggerHoverFocus,
 } from "@/lib/particleBridge";
+import {
+  trackCaseStudyOpen,
+  trackCtaClick,
+  trackCvDownload,
+  trackEmailCopy,
+  trackOutboundClick,
+  trackProjectView,
+  trackSectionView,
+} from "@/lib/analytics";
 import { ParticleStage } from "@/components/ParticleStage";
 import { Navbar } from "@/components/Navbar";
 import { HeroPortrait } from "@/components/HeroPortrait";
 import { SheetParticleBorder } from "@/components/SheetParticleBorder";
+import {
+  ContactConversionPanel,
+  type ContactTab,
+} from "@/components/ContactConversionPanel";
+import { ProjectArchitectureDiagram } from "@/components/ProjectArchitectureDiagram";
+import { ProjectVisualPreview } from "@/components/ProjectVisualPreview";
+import { CaseStudyDrawer } from "@/components/CaseStudyDrawer";
 import {
   ContentDustBurst,
   type ContentDustBurstHandle,
@@ -174,7 +191,7 @@ const TECH_ICONS: Record<string, typeof Code2> = {
 const HERO_PILLARS = [
   {
     title: "AI Systems",
-    detail: "Founder of Docket: 15-vertical multi-agent platform, Temporal replay gates & passkey-signed approvals.",
+    detail: "Principal Architect on Docket: 15-vertical multi-agent platform, Temporal replay gates & passkey-signed approvals.",
   },
   {
     title: "Distributed Apps",
@@ -273,6 +290,12 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
   const [projIdx, setProjIdx] = useState(0);
   const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
   const [morphsReady, setMorphsReady] = useState(false);
+  const [selectedCaseStudy, setSelectedCaseStudy] = useState<ProjectItem | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [projViewMode, setProjViewMode] = useState<"preview" | "architecture">("preview");
+  const [contactTab, setContactTab] = useState<ContactTab>("message");
+  const [contactIntent, setContactIntent] = useState<string | undefined>(undefined);
+  const [contactNote, setContactNote] = useState<string | undefined>(undefined);
   const [inBetweenCue, setInBetweenCue] = useState<{
     from: string;
     to: string;
@@ -281,6 +304,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
   const stageIdxRef = useRef(0);
   const expIdxRef = useRef(0);
   const projIdxRef = useRef(0);
+  const overlayOpenRef = useRef(false);
   const itemLockedRef = useRef(false);
   const introDoneRef = useRef(false);
   const isLockedRef = useRef(true);
@@ -836,16 +860,45 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
   // Navbar click listener
   useEffect(() => {
     const onNav = (e: Event) => {
-      const id = (e as CustomEvent<{ id: string }>).detail?.id;
+      const detail = (
+        e as CustomEvent<{ id: string; contactTab?: ContactTab; intent?: string; note?: string }>
+      ).detail;
+      const id = detail?.id;
+      if (detail?.contactTab) setContactTab(detail.contactTab);
+      if (detail?.intent) setContactIntent(detail.intent);
+      if (detail?.note) setContactNote(detail.note);
       const idx = STAGES.findIndex((s) => s.key === id);
       if (idx !== -1) {
+        setSelectedCaseStudy(null);
         skipIntro();
         goToStage(idx);
       }
     };
     window.addEventListener("portfolio:navigate", onNav);
-    return () => window.removeEventListener("portfolio:navigate", onNav);
+    return () => {
+      window.removeEventListener("portfolio:navigate", onNav);
+    };
   }, [goToStage, skipIntro]);
+
+  useEffect(() => {
+    overlayOpenRef.current = Boolean(selectedCaseStudy || lightboxOpen);
+  }, [selectedCaseStudy, lightboxOpen]);
+
+  // GA4 funnel telemetry: track chapter views & project card views
+  useEffect(() => {
+    const stage = STAGES[stageIdx];
+    if (stage && stage.kind === "section") {
+      trackSectionView(stage.sectionId, stage.label);
+    }
+  }, [stageIdx]);
+
+  useEffect(() => {
+    const stage = STAGES[stageIdx];
+    if (stage?.key === "projects") {
+      const proj = PROFILE.projects[projIdx];
+      if (proj) trackProjectView(proj.id, proj.name);
+    }
+  }, [stageIdx, projIdx]);
 
   // Crisp Fixed-100vh Deck Scroll Controller:
   // 1) NEVER pulls next card-over into focus before current section finishes scrolling to its exact edge!
@@ -860,6 +913,10 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
     let lastInternalScrollTs = 0;
 
     const onWheel = (e: WheelEvent) => {
+      if (overlayOpenRef.current) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-overlay-scroll="true"]')) return;
+
       const now = performance.now();
       const absDelta = Math.abs(e.deltaY);
       const dt = now - lastWheelTs;
@@ -974,6 +1031,17 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (overlayOpenRef.current) return;
+      const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
+      if (
+        activeTag === "INPUT" ||
+        activeTag === "TEXTAREA" ||
+        activeTag === "SELECT" ||
+        (document.activeElement as HTMLElement | null)?.isContentEditable
+      ) {
+        return;
+      }
+
       const isDesktop = window.innerWidth >= 1024;
       const curStage = STAGES[stageIdxRef.current];
 
@@ -1255,6 +1323,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
   );
 
   const handleCopyEmail = async () => {
+    trackEmailCopy("contact");
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopiedEmail(true);
@@ -1263,6 +1332,18 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
       window.location.href = `mailto:${PROFILE.email}`;
     }
   };
+
+  const openContactWith = useCallback(
+    (tab: ContactTab, intent?: string, note?: string) => {
+      setSelectedCaseStudy(null);
+      setContactTab(tab);
+      if (intent) setContactIntent(intent);
+      if (note) setContactNote(note);
+      skipIntro();
+      goToStage(8);
+    },
+    [goToStage, skipIntro]
+  );
 
   // Zero-re-render Experience timeline beam update directly on DOM ref!
   const handleExperienceScroll = useCallback((e: React.UIEvent<HTMLElement>) => {
@@ -1386,12 +1467,8 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
             </span>
           </div>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-between px-5 sm:px-10">
-            <h1 className="sr-only">
-              {PROFILE.name} — {PROFILE.role}
-            </h1>
-
-            <div className="relative my-auto grid flex-1 grid-cols-1 items-center gap-6 lg:grid-cols-12">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-6 sm:px-10 lg:px-12">
+            <div className="relative my-auto grid flex-1 grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
               {/* Left Mouse Scroll Rail + 3 Architectural Pillars */}
               <div className="hero-materialize z-20 hidden items-center gap-8 lg:col-span-4 lg:flex">
                 <div className="flex flex-col items-center gap-4 text-[#8c8176]">
@@ -1431,16 +1508,27 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
               </div>
 
               {/* Right Bold Syne Kinetic Identity & Actions */}
-              <div className="hero-materialize z-20 flex flex-col justify-between gap-10 lg:col-span-4 lg:items-end lg:text-right">
-                <div>
+              <div className="hero-materialize z-20 flex flex-col justify-between gap-8 lg:col-span-4 lg:items-end lg:text-right">
+                <div className="flex flex-col lg:items-end">
+                  <span className="mb-3 inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full border border-[#d18452]/32 bg-[#14110e]/90 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.11em] text-[#e8d9c8]">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]"
+                    />
+                    <span>{PROFILE.availabilityBadge}</span>
+                  </span>
                   <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#d18452]">
                     {PROFILE.role}
                   </p>
-                  <div className="font-display mt-2 text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
+                  <h1 className="font-display mt-2 text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
                     Nikola Ćehić
-                  </div>
+                    <span className="sr-only"> — {PROFILE.role}</span>
+                  </h1>
                   <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8a7f74]">
                     {PROFILE.location}
+                  </p>
+                  <p className="mt-2.5 font-mono text-[10px] uppercase tracking-[0.11em] text-[#c5b9ac]">
+                    8+ Yrs Prod · $30M+ Treasury · 300+ DAOs · $22M+ L1 Core
                   </p>
                 </div>
 
@@ -1450,33 +1538,78 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                     {PROFILE.heroLead}
                   </p>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-6 lg:justify-end">
+                  <div className="mt-6 flex flex-col gap-3.5 lg:items-end">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        skipIntro();
-                        goToStage(6);
+                        trackCtaClick("hero", "book_call");
+                        openContactWith("booking");
                       }}
-                      className="action-link inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-[#f3efe9] hover:text-white"
-                      onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.88)}
+                      className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e8a87c]/65 bg-[#d18452] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0b0a09] transition-colors hover:bg-[#e8a87c]"
+                      onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.92)}
                       onPointerLeave={clearHoverFocus}
                     >
-                      <span>Explore Work</span>
-                      <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Book 15-Min Call</span>
                     </button>
 
-                    <a
-                      href={PROFILE.cvPath}
-                      download="Nikola_Cehic_CV.pdf"
-                      onClick={(e) => e.stopPropagation()}
-                      className="action-link inline-flex items-center gap-1.5 py-1 text-sm font-medium text-[#c2b8ac] hover:text-white"
-                      onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.78)}
-                      onPointerLeave={clearHoverFocus}
-                    >
-                      <span>Download CV</span>
-                      <ArrowDownToLine className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-                    </a>
+                    <div className="flex flex-wrap items-center gap-6 lg:justify-end">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          trackCtaClick("hero", "explore_work");
+                          skipIntro();
+                          goToStage(6);
+                        }}
+                        className="action-link inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-[#f3efe9] hover:text-white"
+                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.88)}
+                        onPointerLeave={clearHoverFocus}
+                      >
+                        <span>Explore Work</span>
+                        <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                      </button>
+
+                      <a
+                        href={PROFILE.cvPath}
+                        download="Nikola_Cehic_CV.pdf"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          trackCvDownload("hero");
+                        }}
+                        className="action-link inline-flex items-center gap-1.5 py-1 text-sm font-medium text-[#c2b8ac] hover:text-white"
+                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.78)}
+                        onPointerLeave={clearHoverFocus}
+                      >
+                        <span>Download CV</span>
+                        <ArrowDownToLine className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          trackCtaClick("hero", "copy_email");
+                          handleCopyEmail();
+                        }}
+                        className="action-link inline-flex items-center gap-1.5 py-1 font-mono text-xs uppercase tracking-[0.12em] text-[#e8a87c] hover:text-white"
+                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
+                        onPointerLeave={clearHoverFocus}
+                      >
+                        {copiedEmail ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copied Email</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
+                            <span>Copy Email</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1484,11 +1617,14 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
 
             {/* Bottom Architectural Bar */}
             <div className="hero-materialize relative z-20 flex items-center justify-between gap-6 pt-3">
-              <div className="flex items-center gap-5 text-[#9b9186]">
+              <div className="flex items-center gap-4 text-[#9b9186] sm:gap-5">
                 <a
                   href={`mailto:${PROFILE.email}`}
                   aria-label="Email Nikola"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    trackOutboundClick("email", "hero_footer");
+                  }}
                   className="transition-colors hover:text-[#f3efe9]"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
@@ -1497,7 +1633,10 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                   href={PROFILE.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    trackOutboundClick("github", "hero_footer");
+                  }}
                   className="font-mono text-xs transition-colors hover:text-[#f3efe9]"
                 >
                   GH
@@ -1506,7 +1645,10 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    trackOutboundClick("linkedin", "hero_footer");
+                  }}
                   className="font-mono text-xs transition-colors hover:text-[#f3efe9]"
                 >
                   IN
@@ -1552,48 +1694,67 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
           <SheetParticleBorder active={activeSheetId === "summary"} />
           <div
             ref={setScrollRef("summary")}
-            className="stage-scroll relative z-10 flex h-full w-full flex-col px-5 pt-10 pb-12 sm:px-10"
+            className="stage-scroll relative z-10 flex h-full w-full flex-col pt-8 pb-10 sm:pt-10 sm:pb-12"
           >
-            <div className="mx-auto my-auto w-full max-w-[1260px]">
+            <div className="mx-auto my-auto w-full max-w-[1280px] px-6 sm:px-10 lg:px-12">
               <div className="max-w-4xl">
-              <h2 className="font-display text-balance text-3xl font-bold uppercase tracking-[-0.02em] text-[#f3efe9] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.04]">
+              <h2 className="font-display text-balance text-3xl font-bold uppercase tracking-[-0.02em] text-[#f3efe9] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
                 {PROFILE.summary.headline}
               </h2>
             </div>
 
-            <div className="mt-7 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
               {PROFILE.summary.paragraphs.map((paragraph) => (
                 <p
                   key={paragraph}
-                  className="text-pretty text-base leading-[1.7] text-[#aba196] lg:col-span-6"
+                  className="text-pretty text-sm leading-[1.68] text-[#aba196] sm:text-[15px] lg:col-span-6"
                 >
                   {paragraph}
                 </p>
               ))}
             </div>
 
+            {/* Single-line Monochrome Credibility Strip */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#d18452]/14 pt-4">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7a7066]">
+                Shipped With
+              </span>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
+                {PROFILE.trustedCompanies.map((company) => (
+                  <div key={company.name} className="inline-flex items-baseline gap-1.5">
+                    <span className="font-display text-xs font-bold uppercase tracking-[0.05em] text-[#d8cfc4]">
+                      {company.name}
+                    </span>
+                    <span className="hidden font-mono text-[10px] text-[#7c7267] xl:inline">
+                      {company.detail}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Open hairline metrics strip with laser-straight lining tabular numerals */}
-            <div className="mt-10 grid grid-cols-2 divide-y divide-[#d18452]/16 border-y border-[#d18452]/18 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="mt-5 grid grid-cols-2 divide-y divide-[#d18452]/16 border-y border-[#d18452]/18 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
               {PROFILE.metrics.map((metric, idx) => {
                 const Icon = METRIC_ICONS[idx % METRIC_ICONS.length];
                 return (
                   <div
                     key={metric.label}
-                    className="editorial-row flex flex-col py-6 pr-4 sm:px-6 lg:first:pl-0 lg:last:pr-0"
+                    className="editorial-row flex flex-col py-5 pr-4 sm:px-6 lg:first:pl-0 lg:last:pr-0"
                     onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
                     onPointerLeave={clearHoverFocus}
                   >
-                    <Icon className="mb-3 h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                    <Icon className="mb-2.5 h-4 w-4 text-[#d18452]" aria-hidden="true" />
                     <div
-                      className="font-display tabular-nums text-4xl font-bold leading-none tracking-[-0.02em] text-[#f3efe9] sm:text-5xl"
+                      className="font-display tabular-nums text-3xl font-bold leading-none tracking-[-0.02em] text-[#f3efe9] sm:text-4xl"
                       style={{ fontVariantNumeric: "lining-nums tabular-nums" }}
                     >
                       {metric.value}
                     </div>
-                    <div className="mt-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c]">
+                    <div className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c]">
                       {metric.label}
                     </div>
-                    <p className="mt-1.5 text-pretty text-xs leading-[1.52] text-[#8d8378]">
+                    <p className="mt-1 text-pretty text-xs leading-[1.5] text-[#8d8378]">
                       {metric.detail}
                     </p>
                   </div>
@@ -1601,17 +1762,49 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
               })}
             </div>
 
-            <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-14">
-              {PROFILE.summary.audiences.map((item) => (
-                <div key={item.label}>
-                  <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-[#e8d9c8]">
-                    {item.label}
-                  </h3>
-                  <p className="mt-1.5 max-w-[54ch] text-pretty text-sm leading-[1.6] text-[#9b9186]">
-                    {item.note}
-                  </p>
-                </div>
-              ))}
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+              {PROFILE.summary.audiences.map((item, idx) => {
+                const isHiring = idx === 0;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      trackCtaClick(
+                        "summary_intent_card",
+                        isHiring ? "hiring_manager_path" : "founder_client_path"
+                      );
+                      if (isHiring) {
+                        goToStage(3);
+                      } else {
+                        openContactWith(
+                          "booking",
+                          "Select Architecture Build",
+                          "Interested in discussing an AI or fullstack product build."
+                        );
+                      }
+                    }}
+                    className="editorial-row group flex flex-col justify-between rounded-2xl border border-[#d18452]/18 bg-[#120f0d]/80 p-5 text-left lg:col-span-6"
+                    onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
+                    onPointerLeave={clearHoverFocus}
+                  >
+                    <div>
+                      <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-[#e8d9c8]">
+                        {item.label}
+                      </h3>
+                      <p className="mt-1.5 max-w-[54ch] text-pretty text-sm leading-[1.6] text-[#9b9186]">
+                        {item.note}
+                      </p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#e8a87c] transition-colors group-hover:text-white">
+                      <span>
+                        {isHiring ? "Inspect Engineering Timeline" : "Book a 15-Min Architecture Intro"}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                  </button>
+                );
+              })}
             </div>
             </div>
           </div>
@@ -1624,10 +1817,10 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
           id="experience"
           ref={setStageRef("experience")}
           onScroll={handleExperienceScroll}
-          className="deck-stage open-stage-surface stage-scroll px-5 pt-24 pb-20 sm:px-10 lg:overflow-hidden lg:pb-10"
+          className="deck-stage open-stage-surface stage-scroll pt-24 pb-20 lg:overflow-hidden lg:pb-10"
         >
           {/* MOBILE / PHONE VIEW (< lg): 100% Untouched Scrollable Timeline */}
-          <div className="mx-auto max-w-[1260px] lg:hidden">
+          <div className="mx-auto w-full max-w-[1280px] px-6 sm:px-10 lg:hidden">
             <div className="grid grid-cols-1 items-end gap-6">
               <div>
                 <h2 className="font-display text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
@@ -1732,7 +1925,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
             const expPct = ((expIdx + 1) / PROFILE.experience.length) * 100;
             const nextExp = PROFILE.experience[expIdx + 1];
             return (
-              <div className="mx-auto hidden h-full w-full max-w-[1260px] flex-col justify-between lg:flex">
+              <div className="mx-auto hidden h-full w-full max-w-[1280px] flex-col justify-between px-6 sm:px-10 lg:flex lg:px-12">
                 {/* Header + Unnumbered Interactive Company Timeline Rail */}
                 <div>
                   <div className="grid grid-cols-12 items-end gap-8">
@@ -1796,7 +1989,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                 {/* Active Role Center Stage: Layer 1 Kinetic Labels & Titles + Layer 2 Particle Content Materialization */}
                 <div
                   ref={expCardRef}
-                  className="my-auto grid grid-cols-12 items-start gap-10 py-6"
+                  className="my-auto grid grid-cols-12 items-start gap-8 py-6"
                 >
                   <div className="col-span-4 flex flex-col justify-between">
                     <div className="overflow-hidden">
@@ -1831,7 +2024,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                     </div>
                   </div>
 
-                  <div className="col-span-8 border-l border-[#d18452]/20 pl-10">
+                  <div className="col-span-8 border-l border-[#d18452]/20 pl-8">
                     <p className="particle-content max-w-[64ch] text-pretty text-lg font-medium leading-[1.6] text-[#ebe3d9] xl:text-xl">
                       {activeExp.context}
                     </p>
@@ -1917,10 +2110,10 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
           <SheetParticleBorder active={activeSheetId === "how-i-work"} />
           <div
             ref={setScrollRef("how-i-work")}
-            className="stage-scroll relative z-10 flex h-full w-full flex-col px-5 pt-10 pb-12 sm:px-10"
+            className="stage-scroll relative z-10 flex h-full w-full flex-col pt-10 pb-12 sm:pt-12 sm:pb-14"
           >
-            <div className="mx-auto my-auto w-full max-w-[1260px]">
-              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+            <div className="mx-auto my-auto w-full max-w-[1280px] px-6 sm:px-10 lg:px-12">
+              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-8">
               <div className="lg:col-span-7">
                 <h2 className="font-display text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl lg:leading-[1.06]">
                   Architecture built to stay calm under production load.
@@ -1967,10 +2160,10 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
         <section
           id="projects"
           ref={setStageRef("projects")}
-          className="deck-stage open-stage-surface stage-scroll px-5 pt-24 pb-20 sm:px-10 lg:overflow-hidden lg:pb-10"
+          className="deck-stage open-stage-surface stage-scroll pt-24 pb-20 lg:overflow-hidden lg:pb-10"
         >
           {/* MOBILE / PHONE VIEW (< lg): 100% Untouched Scrollable Projects List */}
-          <div className="mx-auto max-w-[1260px] lg:hidden">
+          <div className="mx-auto w-full max-w-[1280px] px-6 sm:px-10 lg:hidden">
             <div className="grid grid-cols-1 items-end gap-6">
               <div>
                 <h2 className="font-display text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
@@ -2008,25 +2201,44 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                           {project.status}
                         </p>
 
-                        {project.liveUrl && (
-                          <div className="mt-4 flex flex-wrap items-center gap-5">
+                        <div className="mt-4 flex flex-wrap items-center gap-4">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              trackCaseStudyOpen(project.id, project.name);
+                              setSelectedCaseStudy(project);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#d18452]/40 bg-[#14110e] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white"
+                          >
+                            <span>Architecture &amp; Case Study</span>
+                            <ArrowUpRight className="h-3 w-3 text-[#d18452]" aria-hidden="true" />
+                          </button>
+                          {project.liveUrl && (
                             <a
                               href={project.liveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={() => trackOutboundClick(`live_${project.id}`, "projects_mobile")}
                               className="inline-flex items-center gap-1.5 py-0.5 font-mono text-xs text-[#e8a87c] underline decoration-[#d18452]/70 underline-offset-4 transition-colors hover:text-white hover:decoration-[#f3efe9]"
                             >
                               <span>{project.liveUrl.replace("https://", "")}</span>
                               <ArrowUpRight className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
                             </a>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
 
                       <div>
                         <p className="text-pretty text-base font-medium leading-[1.58] text-[#ebe3d9]">
                           {project.tagline}
                         </p>
+                        <div className="mt-4">
+                          <ProjectVisualPreview
+                            project={project}
+                            compact
+                            onLightboxChange={setLightboxOpen}
+                          />
+                        </div>
                         <p className="mt-3 text-pretty text-sm leading-[1.68] text-[#a59b90]">
                           {project.architecture}
                         </p>
@@ -2077,7 +2289,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
             const projPct = ((projIdx + 1) / PROFILE.projects.length) * 100;
             const nextProj = PROFILE.projects[projIdx + 1];
             return (
-              <div className="mx-auto hidden h-full w-full max-w-[1260px] flex-col justify-between lg:flex">
+              <div className="mx-auto hidden h-full w-full max-w-[1280px] flex-col justify-between px-6 sm:px-10 lg:flex lg:px-12">
                 {/* Header + Interactive Unnumbered Project Switcher */}
                 <div>
                   <div className="grid grid-cols-12 items-end gap-8">
@@ -2142,7 +2354,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                 {/* Symmetrical Architectural Showcase Card: Layer 1 Kinetic Labels/Titles + Layer 2 Particle Content */}
                 <div
                   ref={projCardRef}
-                  className="relative my-auto overflow-hidden rounded-[28px] border border-[#d18452]/26 bg-gradient-to-b from-[#171411]/95 to-[#0e0c0a]/98 p-8 shadow-[0_30px_90px_rgba(0,0,0,0.72)] xl:p-10"
+                  className="relative my-auto overflow-hidden rounded-[28px] border border-[#d18452]/26 bg-gradient-to-b from-[#171411]/95 to-[#0e0c0a]/98 p-6 shadow-[0_30px_90px_rgba(0,0,0,0.72)] lg:p-8"
                 >
                   {/* Subtle top brushed copper edge shimmer */}
                   <div
@@ -2150,7 +2362,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                     className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#e8a87c]/75 to-transparent"
                   />
 
-                  <div className="grid grid-cols-12 items-start gap-10">
+                  <div className="grid grid-cols-12 items-start gap-8">
                     {/* Left Column: Kinetic Category/Title/Status + Live Link + Production Stack */}
                     <div className="col-span-5 flex flex-col justify-between gap-6">
                       <div>
@@ -2180,12 +2392,25 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                           </p>
                         </div>
 
-                        {activeProj.liveUrl && (
-                          <div className="mt-4 overflow-hidden">
+                        <div className="mt-4 flex flex-wrap items-center gap-4 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              trackCaseStudyOpen(activeProj.id, activeProj.name);
+                              setSelectedCaseStudy(activeProj);
+                            }}
+                            className="kinetic-label inline-flex items-center gap-1.5 rounded-full border border-[#e8a87c]/45 bg-[#d18452]/16 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#f3efe9] transition-colors hover:bg-[#d18452] hover:text-[#0b0a09]"
+                          >
+                            <span>Architecture &amp; Case Study</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+
+                          {activeProj.liveUrl && (
                             <a
                               href={activeProj.liveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={() => trackOutboundClick(`live_${activeProj.id}`, "projects_desktop")}
                               className="kinetic-label inline-flex items-center gap-1.5 py-0.5 font-mono text-xs text-[#e8a87c] underline decoration-[#d18452]/70 underline-offset-4 transition-colors hover:text-white hover:decoration-[#f3efe9]"
                             >
                               <span>{activeProj.liveUrl.replace("https://", "")}</span>
@@ -2194,8 +2419,8 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                                 aria-hidden="true"
                               />
                             </a>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
 
                       <div className="particle-content rounded-2xl border border-[#d18452]/18 bg-[#120f0d]/85 p-5">
@@ -2208,26 +2433,64 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                       </div>
                     </div>
 
-                    {/* Right Column: Particle-Materialized Tagline, Architecture & Impact */}
-                    <div className="col-span-7 flex flex-col justify-between gap-6 border-l border-[#d18452]/18 pl-9">
+                    {/* Right Column: Particle-Materialized Tagline, Product Visual / Architecture Toggle & Impact */}
+                    <div className="col-span-7 flex flex-col justify-between gap-4 border-l border-[#d18452]/18 pl-8">
                       <div>
-                        <p className="particle-content text-pretty text-lg font-medium leading-[1.55] text-[#f3efe9] xl:text-xl">
-                          {activeProj.tagline}
-                        </p>
-                        <p className="particle-content mt-3.5 text-pretty text-sm leading-[1.7] text-[#a89e93] xl:text-[15px]">
-                          {activeProj.architecture}
-                        </p>
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <p className="particle-content max-w-[46ch] text-pretty text-base font-medium leading-[1.52] text-[#f3efe9] xl:text-lg">
+                            {activeProj.tagline}
+                          </p>
+                          <div className="inline-flex shrink-0 rounded-lg border border-[#d18452]/22 bg-[#0b0a09] p-0.5">
+                            <button
+                              type="button"
+                              onClick={() => setProjViewMode("preview")}
+                              className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors ${
+                                projViewMode === "preview"
+                                  ? "bg-[#d18452]/22 text-[#f3efe9]"
+                                  : "text-[#8d8378] hover:text-[#d4c8ba]"
+                              }`}
+                            >
+                              Preview
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setProjViewMode("architecture")}
+                              className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors ${
+                                projViewMode === "architecture"
+                                  ? "bg-[#d18452]/22 text-[#f3efe9]"
+                                  : "text-[#8d8378] hover:text-[#d4c8ba]"
+                              }`}
+                            >
+                              Architecture
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="particle-content mt-3.5">
+                          {projViewMode === "preview" ? (
+                            <ProjectVisualPreview
+                              project={activeProj}
+                              compact
+                              onLightboxChange={setLightboxOpen}
+                            />
+                          ) : (
+                            <ProjectArchitectureDiagram
+                              nodes={activeProj.caseStudy.flowNodes}
+                              compact
+                            />
+                          )}
+                        </div>
                       </div>
 
-                      <ul className="space-y-3 border-t border-[#d18452]/16 pt-5">
-                        {activeProj.impact.map((point) => (
+                      <ul className="space-y-1.5 border-t border-[#d18452]/16 pt-3">
+                        {activeProj.impact.slice(0, 2).map((point) => (
                           <li
                             key={point}
-                            className="particle-content flex items-start gap-3 text-pretty text-sm leading-[1.6] text-[#d4cabf]"
+                            className="particle-content flex items-start gap-2.5 text-pretty text-xs leading-[1.55] text-[#d4cabf] xl:text-[13px]"
                           >
                             <span
                               aria-hidden="true"
-                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d18452]"
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d18452]"
                             />
                             <span>{point}</span>
                           </li>
@@ -2296,10 +2559,10 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
           <SheetParticleBorder active={activeSheetId === "technologies"} />
           <div
             ref={setScrollRef("technologies")}
-            className="stage-scroll relative z-10 flex h-full w-full flex-col px-5 pt-10 pb-12 sm:px-10"
+            className="stage-scroll relative z-10 flex h-full w-full flex-col pt-10 pb-12 sm:pt-12 sm:pb-14"
           >
-            <div className="mx-auto my-auto w-full max-w-[1260px]">
-              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+            <div className="mx-auto my-auto w-full max-w-[1280px] px-6 sm:px-10 lg:px-12">
+              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-8">
               <div className="lg:col-span-7">
                 <h2 className="font-display text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
                   Production Stack &amp; Systems Toolkit
@@ -2310,13 +2573,13 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
               </p>
             </div>
 
-            <div className="mt-11 divide-y divide-[#d18452]/16 border-y border-[#d18452]/18">
+            <div className="mt-10 divide-y divide-[#d18452]/16 border-y border-[#d18452]/18">
               {PROFILE.technologies.map((group) => {
                 const TechIcon = TECH_ICONS[group.id] ?? Code2;
                 return (
                   <div
                     key={group.id}
-                    className="editorial-row grid grid-cols-1 gap-4 py-6 sm:px-4 lg:grid-cols-12 lg:items-baseline lg:gap-10"
+                    className="editorial-row grid grid-cols-1 gap-4 py-6 lg:grid-cols-12 lg:items-baseline lg:gap-8"
                     onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
                     onPointerLeave={clearHoverFocus}
                   >
@@ -2353,116 +2616,161 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
           <SheetParticleBorder active={activeSheetId === "contact"} />
           <div
             ref={setScrollRef("contact")}
-            className="stage-scroll relative z-10 flex h-full w-full flex-col px-5 pt-10 pb-12 sm:px-10"
+            className="stage-scroll relative z-10 flex h-full w-full flex-col pt-10 pb-12 sm:pt-12 sm:pb-14"
           >
-            <div className="mx-auto my-auto w-full max-w-[1260px]">
-              <h2 className="font-display max-w-[15ch] text-balance text-4xl font-extrabold uppercase tracking-[-0.035em] text-[#f3efe9] sm:text-6xl lg:leading-[1.02]">
-              Let’s build something resilient.
-            </h2>
-            <p className="mt-5 max-w-[54ch] text-pretty text-base leading-[1.68] text-[#9b9186] sm:text-lg">
-              Open to senior and staff fullstack engineering roles, founder collaborations in AI and Web3, and select architecture engagements outside the crypto/AI space.
-            </p>
+            <div className="mx-auto my-auto w-full max-w-[1280px] px-6 sm:px-10 lg:px-12">
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+                {/* Left Column: Direct Editorial Identity & Instant Links */}
+                <div className="lg:col-span-6">
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#d18452]/30 bg-[#14110e] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.11em] text-[#e8d9c8]">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"
+                    />
+                    <span>{PROFILE.availabilityBadge}</span>
+                  </span>
+                  <h2 className="font-display mt-4 max-w-[15ch] text-balance text-4xl font-extrabold uppercase tracking-[-0.035em] text-[#f3efe9] sm:text-5xl lg:leading-[1.02]">
+                    Let’s build something resilient.
+                  </h2>
+                  <p className="mt-4 max-w-[50ch] text-pretty text-sm leading-[1.68] text-[#9b9186] sm:text-base">
+                    Open to senior, staff, and founding fullstack engineering roles, founder collaborations in AI and Web3, and focused B2B product builds outside the crypto/AI space.
+                  </p>
 
-            <div className="mt-11 divide-y divide-[#d18452]/18 border-y border-[#d18452]/18">
-              <div className="editorial-row flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center sm:px-4">
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="action-link inline-flex items-center gap-3 text-xl font-medium tracking-[-0.015em] text-[#f3efe9] sm:text-2xl"
-                  onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.9)}
-                  onPointerLeave={clearHoverFocus}
-                >
-                  <span>{PROFILE.email}</span>
-                  <ArrowUpRight className="h-5 w-5 text-[#d18452]" aria-hidden="true" />
-                </a>
+                  {/* 10-Second Recruiter Screening Snapshot */}
+                  <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-[#d18452]/18 bg-[#120f0d]/85 p-3.5 font-mono text-[11px] sm:grid-cols-4">
+                    <div>
+                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#8a7f74]">Start</span>
+                      <span className="text-[#f3efe9]">Immediate</span>
+                    </div>
+                    <div>
+                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#8a7f74]">Tracks</span>
+                      <span className="text-[#f3efe9]">FTE or B2B</span>
+                    </div>
+                    <div>
+                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#8a7f74]">Overlap</span>
+                      <span className="text-[#f3efe9]">EU · UK · US-E</span>
+                    </div>
+                    <div>
+                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#8a7f74]">Response</span>
+                      <span className="text-[#e8a87c]">&lt; 24 Hours</span>
+                    </div>
+                  </div>
 
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="action-link inline-flex w-fit items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c] hover:text-white"
-                  onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
-                  onPointerLeave={clearHoverFocus}
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Copied to clipboard</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Copy address</span>
-                    </>
-                  )}
-                </button>
+                  <div className="mt-8 divide-y divide-[#d18452]/18 border-y border-[#d18452]/18">
+                    <div className="editorial-row flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                      <a
+                        href={`mailto:${PROFILE.email}`}
+                        onClick={() => trackOutboundClick("email", "contact")}
+                        className="action-link inline-flex items-center gap-2.5 text-lg font-medium tracking-[-0.015em] text-[#f3efe9] sm:text-xl"
+                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.9)}
+                        onPointerLeave={clearHoverFocus}
+                      >
+                        <span>{PROFILE.email}</span>
+                        <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="action-link inline-flex w-fit items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c] hover:text-white"
+                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
+                        onPointerLeave={clearHoverFocus}
+                      >
+                        {copiedEmail ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <a
+                      href={PROFILE.cvPath}
+                      download="Nikola_Cehic_CV.pdf"
+                      onClick={() => trackCvDownload("contact")}
+                      className="editorial-row group flex items-center justify-between py-4"
+                      onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.8)}
+                      onPointerLeave={clearHoverFocus}
+                    >
+                      <span className="text-base font-medium text-[#e2d9ce] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white">
+                        Download Latest CV (PDF)
+                      </span>
+                      <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c]">
+                        <span>CV PDF</span>
+                        <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </a>
+
+                    <div className="editorial-row flex items-center justify-between py-4">
+                      <a
+                        href={PROFILE.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackOutboundClick("linkedin", "contact")}
+                        className="action-link inline-flex items-center gap-2 text-base font-medium text-[#e2d9ce] hover:text-white"
+                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.75)}
+                        onPointerLeave={clearHoverFocus}
+                      >
+                        <span>LinkedIn</span>
+                        <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                      </a>
+                      <a
+                        href={PROFILE.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackOutboundClick("github", "contact")}
+                        className="action-link inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-[#e8a87c] hover:text-white"
+                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.75)}
+                        onPointerLeave={clearHoverFocus}
+                      >
+                        <span>GitHub @NikolaCehic</span>
+                        <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column: Interactive Quick Message & 15-Min Intro Panel */}
+                <div className="lg:col-span-6">
+                  <ContactConversionPanel
+                    initialTab={contactTab}
+                    initialIntent={contactIntent}
+                    initialMessage={contactNote}
+                  />
+                </div>
               </div>
 
-              <a
-                href={PROFILE.cvPath}
-                download="Nikola_Cehic_CV.pdf"
-                className="editorial-row group flex items-center justify-between py-5 sm:px-4"
-                onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.8)}
-                onPointerLeave={clearHoverFocus}
-              >
-                <span className="text-lg font-medium text-[#e2d9ce] transition-transform duration-200 group-hover:translate-x-1.5 group-hover:text-white">
-                  Download Latest CV (PDF)
+              <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#7c7267]">
+                <span>
+                  © 2026 {PROFILE.name} — {PROFILE.location}
                 </span>
-                <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c]">
-                  <span>Nikola_Cehic_CV.pdf</span>
-                  <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
+                <span className="text-[#8d8378]">
+                  Direct interviews &amp; technical intros · CET / US East overlap
                 </span>
-              </a>
-
-              <div className="editorial-row flex flex-col justify-between gap-2 py-5 sm:flex-row sm:items-center sm:px-4">
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="action-link inline-flex w-fit items-center gap-2 text-lg font-medium text-[#e2d9ce] hover:text-white"
-                  onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.75)}
-                  onPointerLeave={clearHoverFocus}
-                >
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-fit items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c] underline decoration-[#d18452]/70 underline-offset-4 transition-colors hover:text-white hover:decoration-[#f3efe9]"
-                  onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.75)}
-                  onPointerLeave={clearHoverFocus}
-                >
-                  <span>LinkedIn</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="editorial-row group flex items-center justify-between py-5 sm:px-4"
-                onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.75)}
-                onPointerLeave={clearHoverFocus}
-              >
-                <span className="text-lg font-medium text-[#e2d9ce] transition-transform duration-200 group-hover:translate-x-1.5 group-hover:text-white">
-                  GitHub
-                </span>
-                <span className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-[#e8a87c]">
-                  <span>@NikolaCehic</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </a>
-            </div>
-
-            <footer className="mt-10 flex items-center justify-between font-mono text-xs text-[#7c7267]">
-              <span>
-                © 2026 {PROFILE.name} — {PROFILE.location}
-              </span>
-            </footer>
+              </footer>
             </div>
           </div>
         </section>
       </main>
+
+      {/* Slide-Over Architecture & Case Study Drawer */}
+      <CaseStudyDrawer
+        project={selectedCaseStudy}
+        onClose={() => setSelectedCaseStudy(null)}
+        onBookWithContext={(proj) =>
+          openContactWith(
+            "booking",
+            "Senior / Staff Role",
+            `Reviewed the ${proj.name} case study—would love to schedule a 15-min intro.`
+          )
+        }
+      />
     </div>
   );
 }

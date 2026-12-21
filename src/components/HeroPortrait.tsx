@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { clearHoverFocus, triggerHoverFocus } from "@/lib/particleBridge";
 
@@ -55,11 +56,13 @@ export function HeroPortrait({ portraitSrc, name }: HeroPortraitProps) {
       />
 
       {portraitSrc && (
-        <img
+        <Image
           src={portraitSrc}
           alt={`${name} — Senior Fullstack and Product Engineer`}
-          loading="eager"
-          decoding="async"
+          width={1024}
+          height={963}
+          priority
+          sizes="(max-width: 640px) 290px, (max-width: 1024px) 380px, 490px"
           className="h-auto w-full object-contain object-bottom"
           style={{
             WebkitMaskImage:

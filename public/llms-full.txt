@@ -1,0 +1,96 @@
+# Nikola Ćehić — Complete Engineering Dossier (llms-full.txt)
+
+Canonical URL: https://www.nikolacehic.xyz
+Short Index: https://www.nikolacehic.xyz/llms.txt
+Resume PDF: https://www.nikolacehic.xyz/Nikola_Cehic_CV.pdf
+GitHub: https://github.com/NikolaCehic
+LinkedIn: https://www.linkedin.com/in/nikolacehic/
+Email: nikola95cehic@gmail.com
+Location: Belgrade, Serbia (CET / UTC+1) · Remote Worldwide (EU, UK & US East Coast overlap)
+Availability: Immediate start (0-day notice) — open to full-time remote Senior, Staff, or Founding Fullstack & Product Engineering roles, or focused paid B2B architecture/v1 product engagements.
+Case Studies:
+- https://www.nikolacehic.xyz/case-studies/docket-console
+- https://www.nikolacehic.xyz/case-studies/seda-explorer
+- https://www.nikolacehic.xyz/case-studies/seda-treasury
+- https://www.nikolacehic.xyz/case-studies/enterprise-dao
+- https://www.nikolacehic.xyz/case-studies/verifly
+
+---
+
+## Executive Summary
+
+Nikola Ćehić is a Senior Fullstack & Product Engineer with 8+ years of production experience working across the full vertical: PostgreSQL Row-Level Security isolation boundaries, Go event indexers, durable Temporal workflows, NestJS/Node.js APIs, and versioned React/TypeScript design systems.
+
+He has shipped production software for venture-backed AI and L1 Web3 infrastructure teams (SEDA, Terraform Labs) as well as regulated enterprise teams in biometric identity, aviation, banking, and recruitment (Daon / VeriFLY, TX Services / JobCloud, Intelligent Betting Software).
+
+---
+
+## Production Case Studies (Problem → Architecture → Outcome)
+
+### 1. Docket — Autonomous Multi-Agent Operations Platform (2026 · Principal Architect & Founder)
+- **Stack**: TypeScript, React 19, Temporal, PostgreSQL 18 RLS, AWS ECS & Lambda, Amazon Bedrock / Anthropic, WebAuthn, Three.js, Stripe, OpenTofu.
+- **Problem**: Brand operators manage 15+ fragmented operational workflows, while unguarded autonomous AI tools are too risky to execute live mutations without deterministic financial math and cryptographic human sign-off.
+- **Key Architecture Decisions**:
+  - Separated deterministic computation from LLM reasoning: TypeScript and integer-micro currency math compute every number and 372 audit rules with 90-day historical replay, while Bedrock/Anthropic generate explanations and drafts.
+  - Enforced PostgreSQL 18 forced Row-Level Security on every tenant table behind a single `withBrand` transaction boundary, paired with an AWS Lambda Token Broker.
+  - Built a custom WebAuthn passkey signing fork (`@docket/signing`) and Temporal replay gates so every outbound mutation requires a cryptographically signed approval and supports deterministic one-click undo.
+  - Delivered a 6-repo, 30-package boundary-enforced monorepo including React 19 web console, Mobile PWA with Pulse voice briefings, standalone OpenAPI-generated Amazon SP-API/Ads SDK, and a one-command synthetic local cloud for full-flow E2E testing.
+
+### 2. SEDA Explorer — Mainnet L1 Block & Oracle Explorer (2024 – 2026 · Senior Fullstack Engineer)
+- **Live URL**: https://explorer.seda.xyz
+- **Stack**: Go, Protobuf, AWS SQS, PostgreSQL, Node.js, Prisma, React, TypeScript.
+- **Problem**: Programmable L1 oracle chains emit high-frequency blocks, data requests, oracle programs, and vesting events that cannot be queried directly from chain RPCs at sub-second latency.
+- **Key Architecture Decisions**:
+  - Engineered Go KV-store event publishers streaming Protobuf payloads via AWS SQS into normalized PostgreSQL read models.
+  - Exposed typed Node.js + Prisma APIs consumed by a signal-driven React/TypeScript frontend sharing versioned design-system tokens with SEDA Treasury.
+- **Outcome**: Owned the full vertical end-to-end (Go indexers → SQL read models → APIs → production mainnet UI) for a $22M+ backed L1 network (Coinbase Ventures, CoinFund, Hack VC).
+
+### 3. SEDA Treasury & Governance — On-Chain Multisig Platform (2024 – 2026 · Senior Fullstack Engineer)
+- **Stack**: Cosmos SDK Group Module, CosmJS, Protobuf/Amino, React, TypeScript, Design Systems.
+- **Problem**: Governing $30M+ in protocol treasuries via CLI multisig commands is error-prone and opaque for founder, investor, and security signers.
+- **Key Architecture Decisions**:
+  - Built custom Protobuf and Amino message converters wired into Keplr and CosmJS wallet signing flows with clear human-verifiable proposal diffs.
+  - Shared a versioned React component library across both SEDA Treasury and SEDA Explorer.
+- **Outcome**: $30M+ managed safely across founder, investor, security, and vesting organizations with hundreds of executed on-chain proposals.
+
+### 4. Enterprise DAO, DAOv2 & Hub — Cross-Chain Governance & Streaming Analytics (2022 – 2024 · Terraform Labs)
+- **Stack**: TypeScript, React, NestJS, Apache Pulsar, CosmWasm, CosmJS.
+- **Outcome**: Led frontend architecture and fullstack delivery supporting 300+ live DAOs and $10M+ peak TVL on Terra mainnet; co-led the DAOv2 cross-chain rebuild and built real-time token/NFT/wallet analytics via Apache Pulsar pub/sub and NestJS middleware.
+
+### 5. VeriFLY Identity WebViews & Enterprise Admin (2020 – 2022 · Daon)
+- **Stack**: React, TypeScript, Angular, Native iOS/Android WebView Bridges.
+- **Outcome**: Led the VeriFLY frontend team and engineered embedded React/TypeScript WebViews synchronized with native iOS/Android biometric SDKs for international airlines and Tier-1 banks under strict enterprise compliance.
+
+---
+
+## Career Timeline
+- **Apr 2026 – Present**: Docket — Founder & Principal Architect (Remote · AI Systems / Multi-Agent B2B SaaS)
+- **Apr 2024 – Apr 2026**: SEDA — Senior Fullstack Engineer (Remote · $22M+ L1 Data Infrastructure)
+- **Dec 2022 – Apr 2024**: Terraform Labs — Senior Fullstack Engineer (Remote · Governance & Real-Time Data)
+- **May 2022 – Dec 2022**: TX Services (JobCloud) — Frontend Engineer (Belgrade · Switzerland's largest recruitment marketplace; NestJS/GraphQL, Nx monorepo)
+- **Dec 2020 – May 2022**: Daon — Frontend Engineer & VeriFLY Frontend Lead (Belgrade · Biometric Identity & FinTech)
+- **Feb 2019 – Dec 2020**: Intelligent Betting Software — Frontend Engineer (Belgrade · Real-Time WebSocket Trading Platforms)
+
+---
+
+## Technical Stack
+- **Languages & Runtime**: TypeScript, Go, SQL, JavaScript, Node.js, NestJS
+- **Frontend & UI Systems**: React 19, Next.js, Three.js / WebGL, GSAP, Angular, Vue.js, Versioned Design Systems, PWA / Mobile WebViews
+- **AI, Distributed & Web3**: Temporal, Anthropic / Amazon Bedrock, Prompt Evals, Cosmos SDK, CosmWasm, CosmJS, Protobuf / Amino, Apache Pulsar, WebSockets
+- **Data, Security & Cloud**: PostgreSQL (Forced RLS), Prisma, Drizzle, AWS (ECS, Lambda, SQS), Cloudflare Workers, WebAuthn / Passkeys, GraphQL, Docker, Turborepo, Nx, Playwright, Vitest, Jest
+
+---
+
+## Frequently Asked Questions (AEO / Recruiter Reference)
+
+**Q: Who is Nikola Ćehić?**
+A: Nikola Ćehić is a Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across AI agent systems, Go/PostgreSQL distributed backends, L1 blockchain infrastructure, and enterprise biometric identity.
+
+**Q: What roles is Nikola Ćehić open to?**
+A: Immediately available (0-day notice) for full-time remote Senior, Staff, or Founding Fullstack / Product Engineer roles (EU, UK, and US East Coast overlap), or focused paid B2B engagements shipping a production v1 or stabilizing distributed backends.
+
+**Q: What is Nikola Ćehić's primary tech stack?**
+A: TypeScript, React / Next.js, Go, Node.js / NestJS, PostgreSQL (including Row-Level Security), Temporal durable workflows, AWS (ECS, Lambda, SQS), WebAuthn, and production AI workflows (Anthropic / Amazon Bedrock).
+
+**Q: How can hiring managers or recruiters contact Nikola Ćehić?**
+A: Directly via email at nikola95cehic@gmail.com, via the contact/intro booking panel at https://www.nikolacehic.xyz/#contact, or on LinkedIn at https://www.linkedin.com/in/nikolacehic/.

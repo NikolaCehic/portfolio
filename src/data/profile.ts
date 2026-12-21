@@ -26,6 +26,26 @@ export interface PrincipleItem {
   proof: string;
 }
 
+export interface ArchitectureNode {
+  label: string;
+  sublabel: string;
+}
+
+export interface ProjectVisual {
+  src: string;
+  alt: string;
+  caption: string;
+  routeLabel: string;
+  lightUi?: boolean;
+}
+
+export interface ProjectCaseStudy {
+  problem: string;
+  decisions: string[];
+  flowNodes: ArchitectureNode[];
+  outcomeHighlight: string;
+}
+
 export interface ProjectItem {
   id: string;
   name: string;
@@ -38,6 +58,9 @@ export interface ProjectItem {
   stack: string[];
   liveUrl?: string;
   repoUrl?: string;
+  visuals?: ProjectVisual[];
+  artifactType?: "treasury" | "dao" | "verifly";
+  caseStudy: ProjectCaseStudy;
 }
 
 export interface TechGroup {
@@ -53,7 +76,16 @@ export const PROFILE = {
   role: "Senior Fullstack & Product Engineer",
   subRole: "AI Systems · Distributed Apps · Web3 Infrastructure",
   location: "Belgrade, Serbia (CET) · Remote Worldwide",
-  availability: "Open to senior engineering roles & select advisory/client builds",
+  availability: "Immediate start — open to Senior, Staff, or Founding Fullstack & Product Engineering roles and select B2B architecture builds",
+  availabilityBadge: "Immediate Start · Senior / Staff · CET & US Overlap",
+  bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "",
+  trustedCompanies: [
+    { name: "Docket", detail: "Founder · AI Systems" },
+    { name: "SEDA", detail: "$22M+ L1 Oracle" },
+    { name: "Terraform Labs", detail: "300+ DAOs · $10M+ TVL" },
+    { name: "TX Services", detail: "JobCloud · CH" },
+    { name: "Daon / VeriFLY", detail: "Tier-1 Biometric ID" },
+  ],
   email: "nikola95cehic@gmail.com",
   linkedin: "https://www.linkedin.com/in/nikolacehic/",
   github: "https://github.com/NikolaCehic",
@@ -327,6 +359,47 @@ export const PROFILE = {
         "Three.js",
         "Stripe",
       ],
+      visuals: [
+        {
+          src: "/projects/docket-command.png",
+          alt: "Docket Command Inbox showing multi-agent proposals, ACoS trend chart, and passkey approval bar",
+          caption: "Command Inbox — 12 queued multi-agent proposals with deterministic impact math and explicit human sign-off.",
+          routeLabel: "console.docket.ai/command",
+          lightUi: true,
+        },
+        {
+          src: "/projects/docket-approval.png",
+          alt: "Docket Edit and Approve modal with live impact simulator, guardrails, and 24-hour rollback window",
+          caption: "Passkey Approval & Guardrail Gate — live Impact Simulator (+$203/wk), policy rules, Brand Memory, and 24h undo.",
+          routeLabel: "console.docket.ai/approvals/sign",
+          lightUi: true,
+        },
+        {
+          src: "/projects/docket-dashboard.png",
+          alt: "Docket Brand Performance Dashboard with SP-API and Ads API trends and Profit Bridge",
+          caption: "Brand Overview — SP-API/Ads telemetry, Profit Bridge breakdown, and autonomous agent drafts.",
+          routeLabel: "console.docket.ai/overview",
+          lightUi: true,
+        },
+      ],
+      caseStudy: {
+        problem:
+          "Amazon brand operators drown in 15+ fragmented operational workflows (PPC, inventory, listing suppression, reimbursements), yet autonomous AI tools are too risky to execute live mutations without hard deterministic math and cryptographic human sign-off.",
+        decisions: [
+          "Split deterministic computation from LLM reasoning: TypeScript + integer-micro currency math compute every dollar and rule, while Bedrock/Anthropic draft human-readable explanations and action proposals.",
+          "Enforced PostgreSQL 18 forced Row-Level Security behind a single withBrand transaction boundary so cross-tenant leaks are structurally impossible.",
+          "Built a custom WebAuthn passkey signing fork (@docket/signing) and Temporal replay gates so every outbound Amazon mutation is cryptographically approved and deterministically reversible.",
+        ],
+        flowNodes: [
+          { label: "Amazon SP-API & Ads", sublabel: "Quota-Brokered Sync" },
+          { label: "Temporal ECS Engine", sublabel: "372-Rule Audit + Replay" },
+          { label: "Bedrock / Anthropic", sublabel: "Drafted Proposals" },
+          { label: "PostgreSQL 18 RLS", sublabel: "withBrand Isolation" },
+          { label: "WebAuthn Passkey Gate", sublabel: "Signed Approve / Undo" },
+        ],
+        outcomeHighlight:
+          "15 verticals, 6-repo / 30-package monorepo, one-command synthetic local cloud for full-flow E2E verification.",
+      },
     },
     {
       id: "seda-explorer",
@@ -354,6 +427,32 @@ export const PROFILE = {
         "TypeScript",
       ],
       liveUrl: "https://explorer.seda.xyz",
+      visuals: [
+        {
+          src: "/projects/seda-explorer.png",
+          alt: "SEDA Mainnet Explorer live dashboard showing blocks, transactions, oracle programs, and staking metrics",
+          caption: "Live Mainnet Explorer (explorer.seda.xyz) — real-time blocks, oracle programs, staking APR, and transaction feed powered by Go indexers.",
+          routeLabel: "explorer.seda.xyz · Mainnet",
+        },
+      ],
+      caseStudy: {
+        problem:
+          "A programmable L1 oracle chain produces high-frequency blocks, data requests, oracle programs, and vesting events that cannot be queried directly from chain RPCs at low latency for public users and validators.",
+        decisions: [
+          "Engineered Go KV-store event publishers emitting Protobuf payloads into AWS SQS to decouple chain ingestion from relational indexing.",
+          "Modeled normalized PostgreSQL read models served via typed Node.js + Prisma APIs for sub-second search across blocks, transactions, and oracle requests.",
+          "Built a signal-driven React/TypeScript frontend sharing versioned design-system tokens with SEDA Treasury.",
+        ],
+        flowNodes: [
+          { label: "SEDA L1 Mainnet", sublabel: "Cosmos KV-Store Events" },
+          { label: "Go Event Publisher", sublabel: "Protobuf Encoding" },
+          { label: "AWS SQS Pipeline", sublabel: "Durable Ingestion" },
+          { label: "PostgreSQL + Prisma", sublabel: "Typed Read Models" },
+          { label: "Signal React UI", sublabel: "explorer.seda.xyz" },
+        ],
+        outcomeHighlight:
+          "Owned full vertical end-to-end—Go indexers, SQL read models, APIs, and production mainnet explorer UI.",
+      },
     },
     {
       id: "seda-treasury",
@@ -371,6 +470,24 @@ export const PROFILE = {
         "Unified versioned component library shared with SEDA Explorer",
       ],
       stack: ["Cosmos SDK", "CosmJS", "Protobuf/Amino", "React", "TypeScript", "Design Systems"],
+      artifactType: "treasury",
+      caseStudy: {
+        problem:
+          "Managing $30M+ in protocol treasuries across founder, investor, and security groups via CLI multisig commands is error-prone and opaque for non-CLI signers.",
+        decisions: [
+          "Implemented custom Protobuf and Amino message converters wired cleanly into Keplr and CosmJS signing flows.",
+          "Designed calm, human-verifiable proposal inspection diffs so signers verify exact amounts, recipients, and execution paths before signing.",
+          "Extracted a versioned React component library consumed across both SEDA Treasury and SEDA Explorer.",
+        ],
+        flowNodes: [
+          { label: "Org Signers (Keplr)", sublabel: "Multisig Approvals" },
+          { label: "Protobuf / Amino", sublabel: "Typed Converters" },
+          { label: "Cosmos Group Module", sublabel: "On-Chain Threshold" },
+          { label: "SEDA Mainnet State", sublabel: "$30M+ Treasury" },
+        ],
+        outcomeHighlight:
+          "$30M+ governed safely across founder, investor, and security orgs with hundreds of executed proposals.",
+      },
     },
     {
       id: "enterprise-dao",
@@ -388,6 +505,24 @@ export const PROFILE = {
         "Real-time analytics streaming via Apache Pulsar and NestJS",
       ],
       stack: ["TypeScript", "React", "NestJS", "Apache Pulsar", "CosmWasm", "CosmJS"],
+      artifactType: "dao",
+      caseStudy: {
+        problem:
+          "Launching and governing on-chain DAOs required custom smart-contract deployments and fragmented tools, while live token/NFT/wallet analytics lagged behind chain activity.",
+        decisions: [
+          "Architected guided no-code DAO creation and treasury workflows over CosmWasm contracts, then co-led the DAOv2 cross-chain rebuild.",
+          "Extended NestJS middleware with Apache Pulsar pub/sub streaming for real-time analytics across Enterprise Hub.",
+          "Operated as a production first responder debugging live contract-state, middleware, and client edge cases.",
+        ],
+        flowNodes: [
+          { label: "CosmWasm Contracts", sublabel: "DAO & Treasury Logic" },
+          { label: "Apache Pulsar", sublabel: "Pub/Sub Streaming" },
+          { label: "NestJS Middleware", sublabel: "Aggregation Layer" },
+          { label: "Enterprise DAO / Hub", sublabel: "300+ Live DAOs" },
+        ],
+        outcomeHighlight:
+          "300+ live DAOs shipped supporting $10M+ peak TVL plus real-time cross-chain governance.",
+      },
     },
     {
       id: "verifly",
@@ -405,6 +540,24 @@ export const PROFILE = {
         "Internal React tooling streamlining operations and release cycles",
       ],
       stack: ["React", "TypeScript", "Angular", "iOS/Android WebViews", "Enterprise Identity"],
+      artifactType: "verifly",
+      caseStudy: {
+        problem:
+          "International airlines and Tier-1 banks needed reliable biometric identity verification inside native mobile apps without waiting on app-store release cycles for every compliance change.",
+        decisions: [
+          "Engineered React/TypeScript embedded WebViews synchronized with native iOS and Android host bridges for resilient passenger flows.",
+          "Led the VeriFLY frontend team across sprint scoping, PR reviews, and onboarding under strict enterprise compliance.",
+          "Built Angular enterprise administration consoles and internal React tooling that shortened release cycles.",
+        ],
+        flowNodes: [
+          { label: "iOS / Android Host", sublabel: "Native Biometric SDK" },
+          { label: "JS Bridge Layer", sublabel: "Sync Handshake" },
+          { label: "React WebViews", sublabel: "VeriFLY Flows" },
+          { label: "Daon Admin Platform", sublabel: "Enterprise Compliance" },
+        ],
+        outcomeHighlight:
+          "Global production passenger verification for international airlines and Tier-1 financial institutions.",
+      },
     },
   ] as ProjectItem[],
   technologies: [

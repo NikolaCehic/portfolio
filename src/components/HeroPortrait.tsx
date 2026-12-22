@@ -40,7 +40,7 @@ export function HeroPortrait({ portraitSrc, name }: HeroPortraitProps) {
   return (
     <div
       ref={wrapperRef}
-      className="relative flex w-[290px] items-end justify-center select-none sm:w-[380px] lg:w-[445px] xl:w-[490px]"
+      className="relative mb-1 flex w-[220px] items-end justify-center select-none sm:mb-0 sm:w-[330px] lg:w-[440px] xl:w-[485px]"
       onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.9)}
       onPointerLeave={clearHoverFocus}
     >
@@ -62,7 +62,7 @@ export function HeroPortrait({ portraitSrc, name }: HeroPortraitProps) {
           width={1024}
           height={963}
           priority
-          sizes="(max-width: 640px) 290px, (max-width: 1024px) 380px, 490px"
+          sizes="(max-width: 640px) 176px, (max-width: 1024px) 340px, 490px"
           className="h-auto w-full object-contain object-bottom"
           style={{
             WebkitMaskImage:

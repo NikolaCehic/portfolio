@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { Observer } from "gsap/Observer";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import Lenis from "lenis";
 import {
   Activity,
   ArrowDown,
@@ -39,6 +40,7 @@ import {
 import { PROFILE, type ProjectItem } from "@/data/profile";
 import {
   clearHoverFocus,
+  INTRO_CAM_START,
   particleBridge,
   triggerHoverFocus,
 } from "@/lib/particleBridge";
@@ -54,114 +56,33 @@ import {
 import { ParticleStage } from "@/components/ParticleStage";
 import { Navbar } from "@/components/Navbar";
 import { HeroPortrait } from "@/components/HeroPortrait";
-import { SheetParticleBorder } from "@/components/SheetParticleBorder";
-import {
-  ContactConversionPanel,
-  type ContactTab,
-} from "@/components/ContactConversionPanel";
 import { ProjectArchitectureDiagram } from "@/components/ProjectArchitectureDiagram";
 import { ProjectVisualPreview } from "@/components/ProjectVisualPreview";
 import { CaseStudyDrawer } from "@/components/CaseStudyDrawer";
-import {
-  ContentDustBurst,
-  type ContentDustBurstHandle,
-} from "@/components/ContentDustBurst";
-import {
-  ContentParticleMorph,
-  type MorphPairSpec,
-  type MorphSlideSpec,
-} from "@/components/ContentParticleMorph";
+import { TechnicalBriefModal } from "@/components/TechnicalBriefModal";
 
-gsap.registerPlugin(Observer, useGSAP);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface PortfolioShellProps {
   heroAvatarSrc: string | null;
 }
 
-type StageKind = "section" | "morph-inbetween";
-
-interface StageMeta {
-  key: string;
-  sectionId: string;
+interface SectionMeta {
+  id: string;
   label: string;
-  morph: number;
-  kind: StageKind;
-  scrollable?: boolean;
-  morphSlot?: 1 | 2;
-  fromLabel?: string;
-  toLabel?: string;
+  /** Ambient WebGL dim intensity (0 = vivid particles, 0.75 = quiet reading backdrop) */
+  dim: number;
 }
 
-const STAGES: StageMeta[] = [
-  { key: "top", sectionId: "top", label: "Intro", morph: 0, kind: "section" },
-  { key: "summary", sectionId: "summary", label: "Summary", morph: 1, kind: "section" },
-  {
-    key: "morph-1",
-    sectionId: "summary",
-    label: "Dissolve · Experience",
-    morph: 2,
-    kind: "morph-inbetween",
-    morphSlot: 1,
-    fromLabel: "Summary",
-    toLabel: "Experience",
-  },
-  {
-    key: "experience",
-    sectionId: "experience",
-    label: "Experience",
-    morph: 2,
-    kind: "section",
-    scrollable: true,
-  },
-  {
-    key: "how-i-work",
-    sectionId: "how-i-work",
-    label: "How I Work",
-    morph: 3,
-    kind: "section",
-  },
-  {
-    key: "morph-2",
-    sectionId: "how-i-work",
-    label: "Dissolve · Projects",
-    morph: 3,
-    kind: "morph-inbetween",
-    morphSlot: 2,
-    fromLabel: "How I Work",
-    toLabel: "Projects",
-  },
-  {
-    key: "projects",
-    sectionId: "projects",
-    label: "Projects",
-    morph: 3,
-    kind: "section",
-    scrollable: true,
-  },
-  {
-    key: "technologies",
-    sectionId: "technologies",
-    label: "Technologies",
-    morph: 4,
-    kind: "section",
-  },
-  {
-    key: "contact",
-    sectionId: "contact",
-    label: "Contact",
-    morph: 4,
-    kind: "section",
-  },
-];
-
-const SECTION_IDS = [
-  "top",
-  "summary",
-  "experience",
-  "how-i-work",
-  "projects",
-  "technologies",
-  "contact",
+/** Ordered visual-proof-first narrative flow */
+const SECTIONS: readonly SectionMeta[] = [
+  { id: "top", label: "Intro", dim: 0.0 },
+  { id: "projects", label: "Projects", dim: 0.34 },
+  { id: "summary", label: "Summary", dim: 0.78 },
+  { id: "experience", label: "Experience", dim: 0.36 },
+  { id: "how-i-work", label: "How I Work", dim: 0.78 },
+  { id: "technologies", label: "Technologies", dim: 0.78 },
+  { id: "contact", label: "Contact", dim: 0.68 },
 ] as const;
 
 const METRIC_ICONS = [Clock, Landmark, Network, ShieldCheck];
@@ -190,71 +111,21 @@ const TECH_ICONS: Record<string, typeof Code2> = {
 
 const HERO_PILLARS = [
   {
-    title: "AI Systems",
-    detail: "Principal Architect on Docket: 15-vertical multi-agent platform, Temporal replay gates & passkey-signed approvals.",
+    title: "Fail-Safe AI Systems",
+    detail:
+      "Code computes every dollar; models only draft—behind passkey sign-off and instant rollback.",
   },
   {
-    title: "Distributed Apps",
-    detail: "Multi-tenant PostgreSQL RLS, Go event pipelines, real-time WebSockets & React systems.",
+    title: "High-Stakes Backends",
+    detail:
+      "L1 Go indexers, forced multi-tenant RLS, and live event streams built for real production load.",
   },
   {
-    title: "Web3 L1 & Enterprise",
-    detail: "SEDA mainnet explorer, $30M+ Cosmos treasuries, 300+ DAOs & VeriFLY identity.",
+    title: "Shipped at Real Scale",
+    detail:
+      "$30M+ on-chain treasuries, 300+ live DAOs, mainnet explorers, and Tier-1 biometric identity.",
   },
 ];
-
-const SUMMARY_SPEC: MorphSlideSpec = {
-  eyebrow: "Summary",
-  headline: PROFILE.summary.headline,
-  sublines: [
-    "8+ Years in Production  ·  $30M+ On-Chain Treasury  ·  300+ DAOs  ·  $22M+ Backed L1 Core",
-    "AI Agents  ·  L1 Protocols  ·  Biometric Identity  ·  Real-Time Distributed Systems",
-  ],
-};
-
-const EXPERIENCE_SPEC: MorphSlideSpec = {
-  eyebrow: "Experience",
-  headline: "Engineering Timeline",
-  sublines: [
-    "Docket (Founder)  ·  SEDA (Senior Fullstack)  ·  Terraform Labs",
-    "TX Services  ·  Daon (VeriFLY Lead)  ·  Intelligent Betting Software",
-  ],
-};
-
-const HOW_I_WORK_SPEC: MorphSlideSpec = {
-  eyebrow: "How I Work",
-  headline: "Architecture built to stay calm under production load.",
-  sublines: [
-    "Vertical System Ownership  ·  Determinism & Guardrails Before Scale",
-    "Synthetic Local Stacks  ·  Interface Precision for Complex Domains",
-  ],
-};
-
-const PROJECTS_SPEC: MorphSlideSpec = {
-  eyebrow: "Projects & Production Apps",
-  headline: "Selected Systems in Production",
-  sublines: [
-    "Docket Console  ·  SEDA Explorer (explorer.seda.xyz)  ·  SEDA Treasury ($30M+)",
-    "Enterprise DAO & DAOv2 (300+ DAOs)  ·  VeriFLY Mobile Identity WebViews",
-  ],
-};
-
-const MORPH_PAIR_1: MorphPairSpec = {
-  from: SUMMARY_SPEC,
-  to: EXPERIENCE_SPEC,
-};
-
-const MORPH_PAIR_2: MorphPairSpec = {
-  from: HOW_I_WORK_SPEC,
-  to: PROJECTS_SPEC,
-};
-
-const SHEET_SECTION_IDS = new Set([
-  "summary",
-  "how-i-work",
-  "technologies",
-  "contact",
-]);
 
 /** Masked kinetic word-split display title for crisp GPU slice transitions */
 function KineticSplitTitle({ text }: { text: string }) {
@@ -264,7 +135,7 @@ function KineticSplitTitle({ text }: { text: string }) {
       {words.map((word, idx) => (
         <span
           key={`${word}-${idx}`}
-          className="inline-block overflow-hidden align-top mr-[0.22em] last:mr-0"
+          className="mr-[0.22em] inline-block overflow-hidden align-top last:mr-0"
         >
           <span className="kinetic-word inline-block will-change-transform">
             {word}
@@ -275,1055 +146,878 @@ function KineticSplitTitle({ text }: { text: string }) {
   );
 }
 
+/** Masked word-split H1 for sub-second Hero entrance (React Bits / Awwwards Masked Heading pattern) */
+function HeroKineticTitle({ text }: { text: string }) {
+  const words = text.split(" ");
+  return (
+    <>
+      {words.map((word, idx) => (
+        <span key={`${word}-${idx}`}>
+          <span className="inline-block overflow-hidden align-bottom">
+            <span className="hero-h1-word inline-block">{word}</span>
+          </span>
+          {idx < words.length - 1 ? " " : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Exact contextual icon crossfade: scale 0.25 -> 1, opacity 0 -> 1, blur 4px -> 0px over 300ms */
+function CopyIconSwap({ copied }: { copied: boolean }) {
+  return (
+    <span className="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center">
+      <Copy
+        aria-hidden="true"
+        className={`icon-swap-layer absolute inset-0 h-3.5 w-3.5 text-[#d18452] ${
+          copied ? "icon-swap-hidden" : "icon-swap-visible"
+        }`}
+      />
+      <Check
+        aria-hidden="true"
+        className={`icon-swap-layer absolute inset-0 h-3.5 w-3.5 text-emerald-400 ${
+          copied ? "icon-swap-visible" : "icon-swap-hidden"
+        }`}
+      />
+    </span>
+  );
+}
+
+function parseMetricValue(raw: string): { prefix: string; target: number; suffix: string } | null {
+  const match = raw.match(/^([^0-9]*)(\d+)(.*)$/);
+  if (!match) return null;
+  return { prefix: match[1] ?? "", target: Number(match[2]), suffix: match[3] ?? "" };
+}
+
+const DECODE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·/";
+
 export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const stageRefs = useRef<Record<string, HTMLElement | null>>({});
-  const scrollRefs = useRef<Record<string, HTMLElement | null>>({});
+  const lenisRef = useRef<Lenis | null>(null);
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const scrollBarRef = useRef<HTMLDivElement>(null);
+  const heroRoleRef = useRef<HTMLSpanElement>(null);
+  const heroCtaRef = useRef<HTMLButtonElement>(null);
+  const summaryThesisRef = useRef<HTMLHeadingElement>(null);
+  const metricsStripRef = useRef<HTMLDivElement>(null);
+  const projParallaxRef = useRef<HTMLDivElement>(null);
+  const mobileExpListRef = useRef<HTMLDivElement>(null);
   const expRailRef = useRef<HTMLDivElement>(null);
   const expCardRef = useRef<HTMLDivElement>(null);
   const projCardRef = useRef<HTMLDivElement>(null);
-  const dustBurstRef = useRef<ContentDustBurstHandle>(null);
+  const projInnerRef = useRef<HTMLDivElement>(null);
 
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [stageIdx, setStageIdx] = useState(0);
+  const [activeSectionId, setActiveSectionId] = useState<string>("top");
   const [expIdx, setExpIdx] = useState(0);
   const [projIdx, setProjIdx] = useState(0);
-  const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
-  const [morphsReady, setMorphsReady] = useState(false);
-  const [selectedCaseStudy, setSelectedCaseStudy] = useState<ProjectItem | null>(null);
+  const [briefOpen, setBriefOpen] = useState(false);
+  const [selectedCaseStudy, setSelectedCaseStudy] = useState<ProjectItem | null>(
+    null
+  );
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [projViewMode, setProjViewMode] = useState<"preview" | "architecture">("preview");
-  const [contactTab, setContactTab] = useState<ContactTab>("message");
-  const [contactIntent, setContactIntent] = useState<string | undefined>(undefined);
-  const [contactNote, setContactNote] = useState<string | undefined>(undefined);
-  const [inBetweenCue, setInBetweenCue] = useState<{
-    from: string;
-    to: string;
-  } | null>(null);
+  const [projViewMode, setProjViewMode] = useState<"preview" | "architecture">(
+    "preview"
+  );
 
-  const stageIdxRef = useRef(0);
+  const activeSectionRef = useRef("top");
   const expIdxRef = useRef(0);
   const projIdxRef = useRef(0);
-  const overlayOpenRef = useRef(false);
-  const itemLockedRef = useRef(false);
+  const expDirRef = useRef<1 | -1>(1);
+  const projDirRef = useRef<1 | -1>(1);
+  const expMountedRef = useRef(false);
+  const projMountedRef = useRef(false);
   const introDoneRef = useRef(false);
-  const isLockedRef = useRef(true);
-  const awaitGestureBreakRef = useRef(false);
-  const transitionDoneTsRef = useRef(0);
   const introTlRef = useRef<gsap.core.Timeline | null>(null);
-  const morphWarmupTimerRef = useRef<number | null>(null);
 
-  const morphSlotRef = useRef<1 | 2>(1);
-  const morphProgressRef = useRef(0);
-  const morphActiveRef = useRef(false);
-
-  const setStageRef = useCallback(
+  const setSectionRef = useCallback(
     (id: string) => (el: HTMLElement | null) => {
-      stageRefs.current[id] = el;
+      sectionRefs.current[id] = el;
     },
     []
-  );
-
-  const setScrollRef = useCallback(
-    (id: string) => (el: HTMLElement | null) => {
-      scrollRefs.current[id] = el;
-    },
-    []
-  );
-
-  const getScrollContainer = useCallback((sectionId: string): HTMLElement | null => {
-    return scrollRefs.current[sectionId] ?? stageRefs.current[sectionId] ?? null;
-  }, []);
-
-  // Strict single-stage visibility helper — sets display:none on hidden stages so off-screen GPU layers burn 0 VRAM!
-  const hideAllSectionsExcept = useCallback((keepIds: string[]) => {
-    for (const id of SECTION_IDS) {
-      const el = stageRefs.current[id];
-      if (!el) continue;
-      if (!keepIds.includes(id)) {
-        gsap.set(el, {
-          display: "none",
-          autoAlpha: 0,
-          yPercent: 0,
-          scale: 1,
-          zIndex: 0,
-          pointerEvents: "none",
-          clearProps: "filter",
-        });
-      } else {
-        el.style.display = "";
-      }
-    }
-  }, []);
-
-  const resetMorphOverlays = useCallback(() => {
-    morphActiveRef.current = false;
-    morphProgressRef.current = 0;
-    particleBridge.bgDim = 0;
-    setInBetweenCue(null);
-  }, []);
-
-  const scheduleMorphWarmup = useCallback(() => {
-    if (morphWarmupTimerRef.current !== null) return;
-    morphWarmupTimerRef.current = window.setTimeout(() => {
-      setMorphsReady(true);
-    }, 340);
-  }, []);
-
-  const unlockAfterTransition = useCallback(() => {
-    transitionDoneTsRef.current = performance.now();
-    awaitGestureBreakRef.current = true;
-    isLockedRef.current = false;
-  }, []);
-
-  // Properly Layered Desktop Switcher for Experience & Projects:
-  // Layer 1 (Kinetics): Masked kinetic slide/skew for labels (.kinetic-label) & split titles (.kinetic-word)
-  // Layer 2 (Particle Materialization): Local sprite dust dematerialization & convergence for content (.particle-content)
-  // Background 38k WebGL particles stay 100% calm and glitch-free (zero shockwave blasts)!
-  const stepDesktopItem = useCallback(
-    (kind: "experience" | "projects", targetIdx: number, dir: 1 | -1) => {
-      const listLen =
-        kind === "experience" ? PROFILE.experience.length : PROFILE.projects.length;
-      const clamped = Math.max(0, Math.min(listLen - 1, targetIdx));
-      const curItem = kind === "experience" ? expIdxRef.current : projIdxRef.current;
-      if (clamped === curItem || itemLockedRef.current || isLockedRef.current) return;
-
-      const hostEl = kind === "experience" ? expCardRef.current : projCardRef.current;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      const commitIdx = () => {
-        if (kind === "experience") {
-          expIdxRef.current = clamped;
-          setExpIdx(clamped);
-        } else {
-          projIdxRef.current = clamped;
-          setProjIdx(clamped);
-        }
-      };
-
-      if (reduced || !hostEl) {
-        commitIdx();
-        return;
-      }
-
-      itemLockedRef.current = true;
-
-      const outLabels = Array.from(hostEl.querySelectorAll(".kinetic-label"));
-      const outWords = Array.from(hostEl.querySelectorAll(".kinetic-word"));
-      const outContent = Array.from(hostEl.querySelectorAll(".particle-content"));
-
-      gsap.killTweensOf([...outLabels, ...outWords, ...outContent]);
-
-      // Layer 2 Exit: Dissolve outgoing body content blocks into copper/bone micro-particles
-      if (outContent.length > 0) {
-        dustBurstRef.current?.dissolveElements(outContent, dir);
-      }
-
-      const exitTl = gsap.timeline({
-        onComplete: () => {
-          commitIdx();
-          window.requestAnimationFrame(() => {
-            const nextHost =
-              kind === "experience" ? expCardRef.current : projCardRef.current;
-            if (!nextHost) {
-              itemLockedRef.current = false;
-              transitionDoneTsRef.current = performance.now();
-              awaitGestureBreakRef.current = true;
-              return;
-            }
-
-            const inLabels = Array.from(nextHost.querySelectorAll(".kinetic-label"));
-            const inWords = Array.from(nextHost.querySelectorAll(".kinetic-word"));
-            const inContent = Array.from(nextHost.querySelectorAll(".particle-content"));
-
-            gsap.set(inLabels, {
-              opacity: 0,
-              yPercent: dir * 110,
-              force3D: true,
-            });
-            gsap.set(inWords, {
-              opacity: 0,
-              yPercent: dir * 118,
-              skewY: dir * 3.5,
-              force3D: true,
-            });
-            gsap.set(inContent, {
-              opacity: 0,
-              y: dir * 12,
-              force3D: true,
-            });
-
-            const enterTl = gsap.timeline({
-              onComplete: () => {
-                transitionDoneTsRef.current = performance.now();
-                awaitGestureBreakRef.current = true;
-                itemLockedRef.current = false;
-              },
-            });
-
-            // Layer 1 Enter (leads): Kinetic labels & split display titles whip crisply into place
-            if (inLabels.length > 0) {
-              enterTl.to(
-                inLabels,
-                {
-                  opacity: 1,
-                  yPercent: 0,
-                  duration: 0.42,
-                  stagger: 0.032,
-                  ease: "power3.out",
-                  force3D: true,
-                },
-                0
-              );
-            }
-
-            if (inWords.length > 0) {
-              enterTl.to(
-                inWords,
-                {
-                  opacity: 1,
-                  yPercent: 0,
-                  skewY: 0,
-                  duration: 0.56,
-                  stagger: 0.042,
-                  ease: "expo.out",
-                  force3D: true,
-                },
-                0.03
-              );
-            }
-
-            // Layer 2 Enter (layered +70ms after kinetics): Particles converge into incoming body content
-            if (inContent.length > 0) {
-              enterTl.call(
-                () => {
-                  dustBurstRef.current?.materializeElements(inContent, dir);
-                },
-                [],
-                0.07
-              );
-              enterTl.to(
-                inContent,
-                {
-                  opacity: 1,
-                  y: 0,
-                  duration: 0.44,
-                  stagger: 0.045,
-                  ease: "power2.out",
-                  force3D: true,
-                },
-                0.11
-              );
-            }
-          });
-        },
-      });
-
-      if (outContent.length > 0) {
-        exitTl.to(
-          outContent,
-          {
-            opacity: 0,
-            y: dir * -10,
-            duration: 0.22,
-            stagger: 0.016,
-            ease: "power2.in",
-            force3D: true,
-          },
-          0
-        );
-      }
-
-      if (outWords.length > 0) {
-        exitTl.to(
-          outWords,
-          {
-            opacity: 0,
-            yPercent: dir * -115,
-            skewY: dir * -3,
-            duration: 0.24,
-            stagger: 0.018,
-            ease: "power3.in",
-            force3D: true,
-          },
-          0.02
-        );
-      }
-
-      if (outLabels.length > 0) {
-        exitTl.to(
-          outLabels,
-          {
-            opacity: 0,
-            yPercent: dir * -105,
-            duration: 0.2,
-            stagger: 0.015,
-            ease: "power2.in",
-            force3D: true,
-          },
-          0.02
-        );
-      }
-    },
-    []
-  );
-
-  // Core Fixed-100vh GSAP Stage Deck Transition Engine
-  const goToStage = useCallback(
-    (nextIdx: number) => {
-      const clamped = Math.max(0, Math.min(STAGES.length - 1, nextIdx));
-      if (isLockedRef.current) return;
-
-      const curIdx = stageIdxRef.current;
-      if (clamped === curIdx) return;
-
-      const fromStage = STAGES[curIdx];
-      const toStage = STAGES[clamped];
-      const forward = clamped > curIdx;
-
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) {
-        resetMorphOverlays();
-        const target =
-          toStage.kind === "morph-inbetween"
-            ? STAGES[clamped + (forward ? 1 : -1)]
-            : toStage;
-        const resolvedIdx = STAGES.findIndex((s) => s.key === target.key);
-        hideAllSectionsExcept([target.sectionId]);
-        const targetEl = stageRefs.current[target.sectionId];
-        const targetScroll = getScrollContainer(target.sectionId);
-        if (targetScroll) targetScroll.scrollTop = 0;
-        if (targetEl) {
-          gsap.set(targetEl, {
-            autoAlpha: 1,
-            yPercent: 0,
-            scale: 1,
-            zIndex: 20,
-            pointerEvents: "auto",
-          });
-        }
-        stageIdxRef.current = resolvedIdx;
-        setStageIdx(resolvedIdx);
-        setActiveSheetId(SHEET_SECTION_IDS.has(target.sectionId) ? target.sectionId : null);
-        particleBridge.morphIndex = target.morph;
-        return;
-      }
-
-      isLockedRef.current = true;
-      stageIdxRef.current = clamped;
-      setStageIdx(clamped);
-      particleBridge.morphIndex = toStage.morph;
-
-      // Reset desktop one-by-one index to first item (going forward) or last item (returning backward)
-      if (toStage.kind === "section" && toStage.key === "experience") {
-        const nextExp = forward ? 0 : PROFILE.experience.length - 1;
-        expIdxRef.current = nextExp;
-        setExpIdx(nextExp);
-      } else if (toStage.kind === "section" && toStage.key === "projects") {
-        const nextProj = forward ? 0 : PROFILE.projects.length - 1;
-        projIdxRef.current = nextProj;
-        setProjIdx(nextProj);
-      }
-
-      // Activate luminous particle border on incoming sheet immediately so it glows during glide-in
-      if (toStage.kind === "section" && SHEET_SECTION_IDS.has(toStage.sectionId)) {
-        setActiveSheetId(toStage.sectionId);
-      } else {
-        setActiveSheetId(null);
-      }
-
-      // ----------------------------------------------------------------------
-      // CASE 1: SCROLL 1 — ENTERING IN-BETWEEN SUSPENDED 32K PARTICLE STAGE
-      // Outgoing section dematerializes completely into 32,000 suspended particles -> ZERO ghost DOM!
-      // ----------------------------------------------------------------------
-      if (toStage.kind === "morph-inbetween" && toStage.morphSlot) {
-        setMorphsReady(true);
-        morphSlotRef.current = toStage.morphSlot;
-        const fromEl = stageRefs.current[fromStage.sectionId];
-
-        hideAllSectionsExcept([fromStage.sectionId]);
-
-        const state = { p: forward ? 0.0 : 1.0 };
-        morphProgressRef.current = state.p;
-        morphActiveRef.current = true;
-        particleBridge.bgDim = 0.88;
-
-        const tl = gsap.timeline({
-          onComplete: () => {
-            hideAllSectionsExcept([]);
-            setInBetweenCue({
-              from: toStage.fromLabel ?? "",
-              to: toStage.toLabel ?? "",
-            });
-            window.setTimeout(unlockAfterTransition, 260);
-          },
-        });
-
-        if (fromEl) {
-          tl.to(
-            fromEl,
-            { autoAlpha: 0, duration: 0.24, ease: "power2.in" },
-            0
-          );
-        }
-
-        tl.to(
-          state,
-          {
-            p: 0.5,
-            duration: 0.9,
-            ease: "power3.inOut",
-            onUpdate: () => {
-              morphProgressRef.current = state.p;
-            },
-          },
-          0.02
-        );
-        return;
-      }
-
-      // ----------------------------------------------------------------------
-      // CASE 2: SCROLL 2 — EXITING IN-BETWEEN PARTICLE STAGE INTO NEW SECTION
-      // Suspended 32,000 particles rematerialize directly INTO the incoming section!
-      // ----------------------------------------------------------------------
-      if (
-        fromStage.kind === "morph-inbetween" &&
-        fromStage.morphSlot &&
-        Math.abs(clamped - curIdx) === 1
-      ) {
-        morphSlotRef.current = fromStage.morphSlot;
-        const toEl = stageRefs.current[toStage.sectionId];
-        const toScroll = getScrollContainer(toStage.sectionId);
-
-        setInBetweenCue(null);
-        hideAllSectionsExcept([toStage.sectionId]);
-
-        if (toScroll) {
-          toScroll.scrollTop = forward
-            ? 0
-            : Math.max(0, toScroll.scrollHeight - toScroll.clientHeight);
-        }
-        if (toEl) {
-          gsap.set(toEl, {
-            autoAlpha: 0,
-            yPercent: 0,
-            scale: 1,
-            zIndex: 20,
-            pointerEvents: "none",
-          });
-        }
-
-        const state = { p: 0.5 };
-        const tl = gsap.timeline({
-          onComplete: () => {
-            morphActiveRef.current = false;
-            morphProgressRef.current = 0;
-            particleBridge.bgDim = 0;
-            if (toEl) {
-              gsap.set(toEl, {
-                autoAlpha: 1,
-                zIndex: 20,
-                pointerEvents: "auto",
-              });
-            }
-            window.setTimeout(unlockAfterTransition, 260);
-          },
-        });
-
-        tl.to(
-          state,
-          {
-            p: forward ? 1.0 : 0.0,
-            duration: 0.9,
-            ease: "power3.inOut",
-            onUpdate: () => {
-              morphProgressRef.current = state.p;
-            },
-          },
-          0
-        );
-
-        if (toEl) {
-          tl.to(
-            toEl,
-            { autoAlpha: 1, duration: 0.28, ease: "power2.out" },
-            0.68
-          );
-        }
-        return;
-      }
-
-      // ----------------------------------------------------------------------
-      // CASE 3: TRUE Z-AXIS CARD-OVER-CARD TRANSITION (Zero Ghosting!)
-      // Incoming rounded sheet glides over outgoing panel in Z-space, then outgoing hides cleanly!
-      // ----------------------------------------------------------------------
-      resetMorphOverlays();
-      const fromEl = stageRefs.current[fromStage.sectionId];
-      const toEl = stageRefs.current[toStage.sectionId];
-      const toScroll = getScrollContainer(toStage.sectionId);
-
-      hideAllSectionsExcept([fromStage.sectionId, toStage.sectionId]);
-
-      if (toScroll) {
-        // When entering from above (forward), start cleanly at top.
-        // When scrolling back UP into a tall section (like Experience or Projects), land at the bottom so reverse scroll feels natural!
-        toScroll.scrollTop = forward
-          ? 0
-          : Math.max(0, toScroll.scrollHeight - toScroll.clientHeight);
-      }
-
-      if (toEl) {
-        gsap.set(toEl, {
-          autoAlpha: 1,
-          yPercent: forward ? 102 : -102,
-          scale: 1,
-          zIndex: 25,
-          pointerEvents: "none",
-          clearProps: "filter",
-        });
-      }
-
-      if (fromEl && fromEl !== toEl) {
-        gsap.set(fromEl, {
-          autoAlpha: 1,
-          yPercent: 0,
-          scale: 1,
-          zIndex: 15,
-          pointerEvents: "none",
-        });
-      }
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          hideAllSectionsExcept([toStage.sectionId]);
-          if (toEl) {
-            gsap.set(toEl, {
-              autoAlpha: 1,
-              yPercent: 0,
-              scale: 1,
-              zIndex: 20,
-              pointerEvents: "auto",
-              clearProps: "filter",
-            });
-          }
-          // Warm up the single shared 32k morph engine silently once user has left Hero!
-          if (clamped >= 1) {
-            scheduleMorphWarmup();
-          }
-          window.setTimeout(unlockAfterTransition, 260);
-        },
-      });
-
-      if (toEl) {
-        tl.to(
-          toEl,
-          { yPercent: 0, duration: 0.82, ease: "power3.inOut" },
-          0
-        );
-      }
-
-      if (fromEl && fromEl !== toEl) {
-        tl.to(
-          fromEl,
-          {
-            scale: 0.92,
-            autoAlpha: 0.14,
-            duration: 0.82,
-            ease: "power3.inOut",
-          },
-          0
-        );
-      }
-    },
-    [
-      getScrollContainer,
-      hideAllSectionsExcept,
-      resetMorphOverlays,
-      scheduleMorphWarmup,
-      unlockAfterTransition,
-    ]
   );
 
   const skipIntro = useCallback(() => {
     if (introDoneRef.current) return;
+    introDoneRef.current = true;
     introTlRef.current?.progress(1);
+    gsap.set([".hero-materialize", ".hero-avatar-reveal"], {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+    });
+    gsap.set(".hero-h1-word", { yPercent: 0 });
+    if (heroRoleRef.current) {
+      heroRoleRef.current.textContent = PROFILE.role;
+    }
+    particleBridge.introActive = false;
+    particleBridge.introGather = 0;
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (morphWarmupTimerRef.current !== null) {
-        window.clearTimeout(morphWarmupTimerRef.current);
+  /** Smoothly scroll to any section via Lenis (with instant fallback under reduced motion) */
+  const scrollToSection = useCallback(
+    (sectionId: string, options?: { immediate?: boolean }) => {
+      skipIntro();
+      const targetEl = sectionRefs.current[sectionId];
+      if (!targetEl) return;
+
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const offset = sectionId === "top" ? 0 : -64;
+
+      if (lenisRef.current && !reduced) {
+        lenisRef.current.scrollTo(targetEl, {
+          offset,
+          duration: options?.immediate ? 0 : 1.0,
+          immediate: Boolean(options?.immediate),
+        });
+      } else {
+        const y =
+          sectionId === "top"
+            ? 0
+            : targetEl.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({
+          top: Math.max(0, y),
+          behavior: options?.immediate || reduced ? "auto" : "smooth",
+        });
       }
-    };
-  }, []);
 
-  // Navbar click listener
+      if (typeof window !== "undefined") {
+        const searchSuffix = window.location.search;
+        const nextUrl =
+          sectionId === "top"
+            ? `${window.location.pathname}${searchSuffix}`
+            : `${window.location.pathname}${searchSuffix}#${sectionId}`;
+        window.history.replaceState(null, "", nextUrl);
+      }
+    },
+    [skipIntro]
+  );
+
+  // Instant, interruptible directional switcher for Projects & Experience:
+  // Outer card shell stays fixed & visible (zero flash, zero height jump, zero dropped keypresses).
+  const stepDesktopItem = useCallback(
+    (kind: "experience" | "projects", targetIdx: number, dir: 1 | -1) => {
+      const listLen =
+        kind === "experience"
+          ? PROFILE.experience.length
+          : PROFILE.projects.length;
+      const clamped = Math.max(0, Math.min(listLen - 1, targetIdx));
+      const curItem =
+        kind === "experience" ? expIdxRef.current : projIdxRef.current;
+      if (clamped === curItem) return;
+
+      if (kind === "experience") {
+        expDirRef.current = dir;
+        expIdxRef.current = clamped;
+        setExpIdx(clamped);
+      } else {
+        projDirRef.current = dir;
+        projIdxRef.current = clamped;
+        setProjIdx(clamped);
+        setProjViewMode("preview");
+      }
+    },
+    []
+  );
+
+  const projTlRef = useRef<gsap.core.Timeline | null>(null);
+  const expTlRef = useRef<gsap.core.Timeline | null>(null);
+
+  // Smooth, interruptible choreographed directional reveal for Projects (zero outer shell blink)
+  useLayoutEffect(() => {
+    if (!projMountedRef.current) {
+      projMountedRef.current = true;
+      return;
+    }
+    const el = projInnerRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const dir = projDirRef.current;
+    projTlRef.current?.kill();
+
+    const words = el.querySelectorAll<HTMLElement>(".kinetic-word");
+    const labels = el.querySelectorAll<HTMLElement>(".kinetic-label");
+    const blocks = el.querySelectorAll<HTMLElement>(".particle-content");
+
+    gsap.killTweensOf([el, ...words, ...labels, ...blocks]);
+
+    const tl = gsap.timeline({ defaults: { overwrite: "auto" } });
+    if (words.length > 0) {
+      tl.fromTo(
+        words,
+        { yPercent: 108, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.48,
+          stagger: 0.045,
+          ease: "power4.out",
+          clearProps: "transform,opacity",
+        },
+        0
+      );
+    }
+    if (labels.length > 0) {
+      tl.fromTo(
+        labels,
+        { y: 12, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.36,
+          stagger: 0.035,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        },
+        0.04
+      );
+    }
+    if (blocks.length > 0) {
+      tl.fromTo(
+        blocks,
+        { x: dir * 26, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.42,
+          stagger: 0.045,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        },
+        0.05
+      );
+    }
+    projTlRef.current = tl;
+  }, [projIdx]);
+
+  // Smooth, interruptible choreographed directional reveal for Experience roles
+  useLayoutEffect(() => {
+    if (!expMountedRef.current) {
+      expMountedRef.current = true;
+      return;
+    }
+    const el = expCardRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const dir = expDirRef.current;
+    expTlRef.current?.kill();
+
+    const words = el.querySelectorAll<HTMLElement>(".kinetic-word");
+    const labels = el.querySelectorAll<HTMLElement>(".kinetic-label");
+    const blocks = el.querySelectorAll<HTMLElement>(".particle-content");
+
+    gsap.killTweensOf([el, ...words, ...labels, ...blocks]);
+
+    const tl = gsap.timeline({ defaults: { overwrite: "auto" } });
+    if (words.length > 0) {
+      tl.fromTo(
+        words,
+        { yPercent: 108, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.48,
+          stagger: 0.045,
+          ease: "power4.out",
+          clearProps: "transform,opacity",
+        },
+        0
+      );
+    }
+    if (labels.length > 0) {
+      tl.fromTo(
+        labels,
+        { y: 12, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.36,
+          stagger: 0.035,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        },
+        0.04
+      );
+    }
+    if (blocks.length > 0) {
+      tl.fromTo(
+        blocks,
+        { x: dir * 26, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.42,
+          stagger: 0.045,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        },
+        0.05
+      );
+    }
+    expTlRef.current = tl;
+  }, [expIdx]);
+
+  // Pause Lenis & lock document scroll cleanly whenever a drawer, modal, or lightbox is open
+  useEffect(() => {
+    const isOverlayOpen = Boolean(selectedCaseStudy || lightboxOpen || briefOpen);
+    if (isOverlayOpen) {
+      lenisRef.current?.stop();
+      document.documentElement.style.overflow = "hidden";
+    } else {
+      document.documentElement.style.overflow = "";
+      lenisRef.current?.start();
+    }
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [selectedCaseStudy, lightboxOpen, briefOpen]);
+
+  // Navbar click listener + Brief modal listener + Hash deep-link listener
   useEffect(() => {
     const onNav = (e: Event) => {
-      const detail = (
-        e as CustomEvent<{ id: string; contactTab?: ContactTab; intent?: string; note?: string }>
-      ).detail;
+      const detail = (e as CustomEvent<{ id: string }>).detail;
       const id = detail?.id;
-      if (detail?.contactTab) setContactTab(detail.contactTab);
-      if (detail?.intent) setContactIntent(detail.intent);
-      if (detail?.note) setContactNote(detail.note);
-      const idx = STAGES.findIndex((s) => s.key === id);
-      if (idx !== -1) {
+      if (id && SECTIONS.some((s) => s.id === id)) {
+        setBriefOpen(false);
         setSelectedCaseStudy(null);
-        skipIntro();
-        goToStage(idx);
+        scrollToSection(id);
       }
     };
-    window.addEventListener("portfolio:navigate", onNav);
-    return () => {
-      window.removeEventListener("portfolio:navigate", onNav);
+
+    const onOpenBrief = () => {
+      skipIntro();
+      setSelectedCaseStudy(null);
+      setBriefOpen(true);
     };
-  }, [goToStage, skipIntro]);
 
-  useEffect(() => {
-    overlayOpenRef.current = Boolean(selectedCaseStudy || lightboxOpen);
-  }, [selectedCaseStudy, lightboxOpen]);
-
-  // GA4 funnel telemetry: track chapter views & project card views
-  useEffect(() => {
-    const stage = STAGES[stageIdx];
-    if (stage && stage.kind === "section") {
-      trackSectionView(stage.sectionId, stage.label);
-    }
-  }, [stageIdx]);
-
-  useEffect(() => {
-    const stage = STAGES[stageIdx];
-    if (stage?.key === "projects") {
-      const proj = PROFILE.projects[projIdx];
-      if (proj) trackProjectView(proj.id, proj.name);
-    }
-  }, [stageIdx, projIdx]);
-
-  // Crisp Fixed-100vh Deck Scroll Controller:
-  // 1) NEVER pulls next card-over into focus before current section finishes scrolling to its exact edge!
-  // 2) Enforces an edge-rest & gesture-break gate so trackpad inertia tails stop cleanly on every section!
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    let lastDeltaAbs = 0;
-    let lastWheelTs = 0;
-    let wheelAccum = 0;
-    let edgeLocked = false;
-    let lastInternalScrollTs = 0;
-
-    const onWheel = (e: WheelEvent) => {
-      if (overlayOpenRef.current) return;
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('[data-overlay-scroll="true"]')) return;
-
-      const now = performance.now();
-      const absDelta = Math.abs(e.deltaY);
-      const dt = now - lastWheelTs;
-
-      if (!introDoneRef.current) {
-        e.preventDefault();
-        lastWheelTs = now;
-        lastDeltaAbs = absDelta;
-        skipIntro();
+    const onHashChange = () => {
+      const rawHash = window.location.hash.replace(/^#/, "");
+      if (!rawHash) {
+        setBriefOpen(false);
+        setSelectedCaseStudy(null);
+        scrollToSection("top");
         return;
       }
-
-      if (isLockedRef.current || itemLockedRef.current) {
-        e.preventDefault();
-        lastDeltaAbs = absDelta;
-        lastWheelTs = now;
-        wheelAccum = 0;
+      const [sectionKey] = rawHash.split("?");
+      if (sectionKey === "brief") {
+        skipIntro();
+        setSelectedCaseStudy(null);
+        setBriefOpen(true);
         return;
       }
-
-      // Absorb leftover macOS trackpad inertia stream right after a stage or item transition completes
-      if (awaitGestureBreakRef.current) {
-        const sinceDone = now - transitionDoneTsRef.current;
-        const gesturePaused = dt >= 160;
-        const freshStrongImpulse = sinceDone > 520 && absDelta > lastDeltaAbs + 14;
-        if (!gesturePaused && !freshStrongImpulse) {
-          e.preventDefault();
-          lastDeltaAbs = absDelta;
-          lastWheelTs = now;
-          wheelAccum = 0;
-          return;
-        }
-        awaitGestureBreakRef.current = false;
-      }
-
-      const curIdx = stageIdxRef.current;
-      const curStage = STAGES[curIdx];
-      const isDesktop = window.innerWidth >= 1024;
-      const isDesktopItemStage =
-        isDesktop && (curStage.key === "experience" || curStage.key === "projects");
-
-      // On mobile (and non-item stages), check dynamic vertical overflow before transitioning
-      if (curStage.kind === "section" && !isDesktopItemStage) {
-        const scroller = getScrollContainer(curStage.sectionId);
-        if (scroller) {
-          const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-          const hasOverflow = maxScroll > 6;
-
-          if (hasOverflow) {
-            const atTop = scroller.scrollTop <= 2;
-            const atBottom = scroller.scrollTop >= maxScroll - 2;
-
-            if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) {
-              edgeLocked = true;
-              lastInternalScrollTs = now;
-              wheelAccum = 0;
-              lastDeltaAbs = absDelta;
-              lastWheelTs = now;
-              return;
-            }
-
-            if (edgeLocked) {
-              const sinceInternal = now - lastInternalScrollTs;
-              const pausedAtEdge = dt >= 220 && sinceInternal >= 380;
-              if (!pausedAtEdge) {
-                e.preventDefault();
-                wheelAccum = 0;
-                lastDeltaAbs = absDelta;
-                lastWheelTs = now;
-                return;
-              }
-              edgeLocked = false;
-            }
-          } else {
-            edgeLocked = false;
-          }
-        }
-      }
-
-      e.preventDefault();
-
-      // Filter macOS trackpad inertia tails so 1 gesture = strictly 1 stage or item step
-      const isInertiaTail = dt < 90 && absDelta < lastDeltaAbs && absDelta < 24;
-      lastDeltaAbs = absDelta;
-      lastWheelTs = now;
-      if (isInertiaTail) return;
-
-      if (dt > 200) wheelAccum = 0;
-      wheelAccum += e.deltaY;
-
-      if (Math.abs(wheelAccum) >= 42) {
-        const dir: 1 | -1 = wheelAccum > 0 ? 1 : -1;
-        wheelAccum = 0;
-        edgeLocked = false;
-
-        if (isDesktop && curStage.key === "experience") {
-          const nextRole = expIdxRef.current + dir;
-          if (nextRole >= 0 && nextRole < PROFILE.experience.length) {
-            stepDesktopItem("experience", nextRole, dir);
-            return;
-          }
-        } else if (isDesktop && curStage.key === "projects") {
-          const nextProj = projIdxRef.current + dir;
-          if (nextProj >= 0 && nextProj < PROFILE.projects.length) {
-            stepDesktopItem("projects", nextProj, dir);
-            return;
-          }
-        }
-
-        goToStage(curIdx + dir);
+      if (SECTIONS.some((s) => s.id === sectionKey)) {
+        setBriefOpen(false);
+        setSelectedCaseStudy(null);
+        scrollToSection(sectionKey);
       }
     };
 
+    // Optional Left/Right arrow keyboard navigation for active desktop project/role spotlight
     const onKeyDown = (e: KeyboardEvent) => {
-      if (overlayOpenRef.current) return;
-      const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
+      if (selectedCaseStudy || lightboxOpen || briefOpen) return;
+      if (window.innerWidth < 1024) return;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const tag = activeEl?.tagName;
       if (
-        activeTag === "INPUT" ||
-        activeTag === "TEXTAREA" ||
-        activeTag === "SELECT" ||
-        (document.activeElement as HTMLElement | null)?.isContentEditable
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        activeEl?.isContentEditable
       ) {
         return;
       }
-
-      const isDesktop = window.innerWidth >= 1024;
-      const curStage = STAGES[stageIdxRef.current];
-
-      if (isDesktop && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         const dir: 1 | -1 = e.key === "ArrowRight" ? 1 : -1;
-        if (curStage.key === "experience") {
-          e.preventDefault();
-          stepDesktopItem("experience", expIdxRef.current + dir, dir);
-          return;
-        }
-        if (curStage.key === "projects") {
+        if (activeSectionRef.current === "projects") {
           e.preventDefault();
           stepDesktopItem("projects", projIdxRef.current + dir, dir);
-          return;
-        }
-      }
-
-      if (e.key === "PageDown" || e.key === "ArrowDown" || e.key === " ") {
-        if (!introDoneRef.current) {
+        } else if (activeSectionRef.current === "experience") {
           e.preventDefault();
-          skipIntro();
-          return;
+          stepDesktopItem("experience", expIdxRef.current + dir, dir);
         }
-        if (isDesktop && curStage.key === "experience" && expIdxRef.current < PROFILE.experience.length - 1) {
-          e.preventDefault();
-          stepDesktopItem("experience", expIdxRef.current + 1, 1);
-          return;
-        }
-        if (isDesktop && curStage.key === "projects" && projIdxRef.current < PROFILE.projects.length - 1) {
-          e.preventDefault();
-          stepDesktopItem("projects", projIdxRef.current + 1, 1);
-          return;
-        }
-        if (curStage.kind === "section" && !(isDesktop && (curStage.key === "experience" || curStage.key === "projects"))) {
-          const scroller = getScrollContainer(curStage.sectionId);
-          if (
-            scroller &&
-            scroller.scrollHeight - scroller.clientHeight > 6 &&
-            scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 4
-          ) {
-            return;
-          }
-        }
-        e.preventDefault();
-        goToStage(stageIdxRef.current + 1);
-      } else if (e.key === "PageUp" || e.key === "ArrowUp") {
-        if (isDesktop && curStage.key === "experience" && expIdxRef.current > 0) {
-          e.preventDefault();
-          stepDesktopItem("experience", expIdxRef.current - 1, -1);
-          return;
-        }
-        if (isDesktop && curStage.key === "projects" && projIdxRef.current > 0) {
-          e.preventDefault();
-          stepDesktopItem("projects", projIdxRef.current - 1, -1);
-          return;
-        }
-        if (curStage.kind === "section" && !(isDesktop && (curStage.key === "experience" || curStage.key === "projects"))) {
-          const scroller = getScrollContainer(curStage.sectionId);
-          if (
-            scroller &&
-            scroller.scrollHeight - scroller.clientHeight > 6 &&
-            scroller.scrollTop > 4
-          ) {
-            return;
-          }
-        }
-        e.preventDefault();
-        goToStage(stageIdxRef.current - 1);
       }
     };
 
-    const touchObs = Observer.create({
-      target: window,
-      type: "touch",
-      tolerance: 55,
-      onUp: () => {
-        const curStage = STAGES[stageIdxRef.current];
-        if (curStage.kind === "section") {
-          const scroller = getScrollContainer(curStage.sectionId);
-          if (
-            scroller &&
-            scroller.scrollHeight - scroller.clientHeight > 6 &&
-            scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 8
-          ) {
-            return;
-          }
-        }
-        goToStage(stageIdxRef.current + 1);
-      },
-      onDown: () => {
-        const curStage = STAGES[stageIdxRef.current];
-        if (curStage.kind === "section") {
-          const scroller = getScrollContainer(curStage.sectionId);
-          if (
-            scroller &&
-            scroller.scrollHeight - scroller.clientHeight > 6 &&
-            scroller.scrollTop > 8
-          ) {
-            return;
-          }
-        }
-        goToStage(stageIdxRef.current - 1);
-      },
-    });
-
-    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("portfolio:navigate", onNav);
+    window.addEventListener("portfolio:open-brief", onOpenBrief);
+    window.addEventListener("hashchange", onHashChange);
     window.addEventListener("keydown", onKeyDown);
-
     return () => {
-      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("portfolio:navigate", onNav);
+      window.removeEventListener("portfolio:open-brief", onOpenBrief);
+      window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("keydown", onKeyDown);
-      touchObs.kill();
     };
-  }, [getScrollContainer, goToStage, skipIntro, stepDesktopItem]);
+  }, [briefOpen, lightboxOpen, scrollToSection, selectedCaseStudy, skipIntro, stepDesktopItem]);
 
-  // GSAP Initial Stage Setup & Buttery 3-Angle Fluid Morphing Hero Intro Camera
+  // Pause Lenis & lock background scroll whenever a drawer/modal/lightbox is open
+  useEffect(() => {
+    const hasOverlay = Boolean(selectedCaseStudy || briefOpen || lightboxOpen);
+    if (hasOverlay) {
+      lenisRef.current?.stop();
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+      lenisRef.current?.start();
+    }
+    return () => {
+      document.body.style.overflow = "";
+      lenisRef.current?.start();
+    };
+  }, [selectedCaseStudy, briefOpen, lightboxOpen]);
+
+  // GA4 funnel telemetry: track chapter views & project card views
+  useEffect(() => {
+    const meta = SECTIONS.find((s) => s.id === activeSectionId);
+    if (meta) {
+      trackSectionView(meta.id, meta.label);
+    }
+  }, [activeSectionId]);
+
+  useEffect(() => {
+    if (activeSectionId === "projects") {
+      const proj = PROFILE.projects[projIdx];
+      if (proj) trackProjectView(proj.id, proj.name);
+    }
+  }, [activeSectionId, projIdx]);
+
+  // =========================================================================
+  // CONTINUOUS LENIS + GSAP SCROLLTRIGGER ENGINE & NON-BLOCKING HERO ENTRANCE
+  // =========================================================================
   useGSAP(
     () => {
-      // Strictly hide every section except Hero on mount
-      hideAllSectionsExcept(["top"]);
-      const heroEl = stageRefs.current["top"];
-      if (heroEl) {
-        gsap.set(heroEl, {
-          autoAlpha: 1,
-          yPercent: 0,
-          scale: 1,
-          zIndex: 20,
-          pointerEvents: "auto",
+      const rootEl = rootRef.current;
+      if (!rootEl) return;
+
+      // Parse initial hash (/#brief, /#contact?tab=booking, /#projects, etc.)
+      const rawHash =
+        typeof window !== "undefined"
+          ? window.location.hash.replace(/^#/, "")
+          : "";
+      const [hashKey] = rawHash.split("?");
+      const hasSectionHash = Boolean(
+        hashKey && SECTIONS.some((s) => s.id === hashKey && s.id !== "top")
+      );
+      const openBriefOnMount = hashKey === "brief";
+
+      const activateSection = (section: SectionMeta) => {
+        activeSectionRef.current = section.id;
+        setActiveSectionId(section.id);
+        particleBridge.bgDim = section.dim;
+      };
+
+      // 1) Master ScrollTrigger: scrub 38k GPU particle morph continuously (0 -> 4) & update progress bar
+      ScrollTrigger.create({
+        trigger: rootEl,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: (self) => {
+          particleBridge.morphIndex = self.progress * 4;
+          if (scrollBarRef.current) {
+            scrollBarRef.current.style.transform = `scaleX(${Math.max(
+              0.04,
+              self.progress
+            )})`;
+          }
+          if (self.progress > 0.015 && !introDoneRef.current) {
+            skipIntro();
+          }
+        },
+      });
+
+      // 2) Per-section active tracking & ambient background dim modulation (top-to-bottom order)
+      for (const section of SECTIONS) {
+        const el = sectionRefs.current[section.id];
+        if (!el) continue;
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 45%",
+          end: "bottom 45%",
+          onEnter: () => activateSection(section),
+          onEnterBack: () => activateSection(section),
+        });
+      }
+
+      // 3) Mobile Experience timeline copper rail progress scrub
+      if (mobileExpListRef.current && expRailRef.current) {
+        ScrollTrigger.create({
+          trigger: mobileExpListRef.current,
+          start: "top 75%",
+          end: "bottom 60%",
+          scrub: true,
+          onUpdate: (self) => {
+            if (expRailRef.current) {
+              const ratio = 0.14 + self.progress * 0.86;
+              expRailRef.current.style.transform = `scaleY(${ratio})`;
+            }
+          },
         });
       }
 
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set([".hero-materialize", ".hero-avatar-reveal"], {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+        });
+        gsap.set(".hero-h1-word", { yPercent: 0 });
+        gsap.set(".thesis-word", { opacity: 1 });
         particleBridge.introActive = false;
         particleBridge.introGather = 0;
-        isLockedRef.current = false;
         introDoneRef.current = true;
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const cam = {
-          x: -9.2,
-          y: -2.6,
-          z: 5.6,
-          lx: 1.4,
-          ly: 0.2,
-          lz: -1.2,
-          gather: 1.0,
-        };
-
-        const syncCam = () => {
-          particleBridge.introCamX = cam.x;
-          particleBridge.introCamY = cam.y;
-          particleBridge.introCamZ = cam.z;
-          particleBridge.introLookX = cam.lx;
-          particleBridge.introLookY = cam.ly;
-          particleBridge.introLookZ = cam.lz;
-          particleBridge.introGather = cam.gather;
-        };
-
-        particleBridge.introActive = true;
-        syncCam();
-
-        gsap.set(".hero-materialize", { opacity: 0, y: 18, force3D: true });
-        gsap.set(".hero-avatar-reveal", { opacity: 0, scale: 1.04, force3D: true });
-
-        const introTl = gsap.timeline({
-          paused: true,
-          onComplete: () => {
-            // ZERO React re-renders & ZERO WebGL mounts on intro end -> 0ms spike before Hero is interactable!
-            particleBridge.introActive = false;
-            particleBridge.introGather = 0;
-            isLockedRef.current = false;
-            introDoneRef.current = true;
-            // Warm up the single shared 32k morph engine silently 750ms later while user reads Hero
-            // so Summary -> Morph 1 NEVER hits a cold WebGL compile spike!
-            window.setTimeout(() => {
-              scheduleMorphWarmup();
-            }, 750);
-          },
+        // Initialize Lenis smooth scroll synced cleanly to gsap.ticker (single rAF loop)
+        const lenis = new Lenis({
+          lerp: 0.095,
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+          prevent: (node) =>
+            Boolean(
+              node.closest?.("[data-lenis-prevent], [data-overlay-scroll='true']")
+            ),
         });
-        introTlRef.current = introTl;
+        lenisRef.current = lenis;
+        lenis.on("scroll", ScrollTrigger.update);
 
-        // Angle 1 -> Angle 2: Low left oblique -> High right orbital crane
-        introTl.to(
-          cam,
-          {
-            x: 6.8,
-            y: 4.8,
-            z: 6.4,
-            lx: -0.4,
-            ly: -0.25,
-            lz: -1.6,
-            gather: 0.56,
-            duration: 1.05,
-            ease: "power2.inOut",
-            onUpdate: syncCam,
-          },
-          0
-        );
+        const onTick = (time: number) => {
+          lenis.raf(time * 1000);
+        };
+        gsap.ticker.add(onTick);
+        gsap.ticker.lagSmoothing(0);
 
-        // Angle 2 -> Angle 3: Smooth low-right sweeping orbital arc
-        introTl.to(
-          cam,
-          {
-            x: 3.4,
-            y: -1.1,
-            z: 9.4,
-            lx: 0.2,
-            ly: 0.05,
-            lz: -1.5,
-            gather: 0.22,
-            duration: 0.9,
-            ease: "sine.inOut",
-            onUpdate: syncCam,
-          },
-          1.05
-        );
+        // Subtle, crisp editorial entrance reveals for below-the-fold sections
+        const revealBands = gsap.utils.toArray<HTMLElement>(".reveal-band");
+        revealBands.forEach((band) => {
+          gsap.fromTo(
+            band,
+            { opacity: 0, y: 20 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: band,
+                start: "top 86%",
+                once: true,
+              },
+            }
+          );
+        });
 
-        // Angle 3 -> Centralize & Materialize Hero
-        introTl.to(
-          cam,
-          {
-            x: 0.0,
-            y: 0.15,
-            z: 10.8,
-            lx: 0.0,
-            ly: -0.1,
-            lz: -1.2,
-            gather: 0.0,
-            duration: 1.05,
-            ease: "power3.inOut",
-            onUpdate: syncCam,
-          },
-          1.95
-        );
+        // Scroll-scrubbed word-by-word illumination on Executive Summary thesis
+        if (summaryThesisRef.current) {
+          const thesisWords =
+            summaryThesisRef.current.querySelectorAll(".thesis-word");
+          if (thesisWords.length > 0) {
+            gsap.fromTo(
+              thesisWords,
+              { opacity: 0.22 },
+              {
+                opacity: 1,
+                stagger: 0.08,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: summaryThesisRef.current,
+                  start: "top 84%",
+                  end: "top 34%",
+                  scrub: 0.55,
+                },
+              }
+            );
+          }
+        }
 
-        introTl.to(
-          ".hero-avatar-reveal",
-          {
-            opacity: 1,
-            scale: 1,
-            duration: 0.85,
-            ease: "power3.out",
-          },
-          2.05
-        );
+        // Smooth tabular metric count-up when metrics strip enters viewport
+        if (metricsStripRef.current) {
+          const metricNodes =
+            metricsStripRef.current.querySelectorAll<HTMLElement>(
+              "[data-metric-value]"
+            );
+          if (metricNodes.length > 0) {
+            ScrollTrigger.create({
+              trigger: metricsStripRef.current,
+              start: "top 86%",
+              once: true,
+              onEnter: () => {
+                metricNodes.forEach((node) => {
+                  const raw = node.dataset.metricValue || "";
+                  const spec = parseMetricValue(raw);
+                  if (!spec) return;
+                  const counter = { val: 0 };
+                  gsap.to(counter, {
+                    val: spec.target,
+                    duration: 0.95,
+                    ease: "power3.out",
+                    onUpdate: () => {
+                      node.textContent = `${spec.prefix}${Math.round(counter.val)}${spec.suffix}`;
+                    },
+                    onComplete: () => {
+                      node.textContent = raw;
+                    },
+                  });
+                });
+              },
+            });
+          }
+        }
 
-        introTl.to(
-          ".hero-materialize",
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.72,
-            stagger: 0.065,
-            ease: "power3.out",
-          },
-          2.2
-        );
+        // Subtle magnetic pointer pull (±5px GPU transform) on Hero primary CTA
+        let cleanupMagnetic: (() => void) | null = null;
+        if (heroCtaRef.current) {
+          const btn = heroCtaRef.current;
+          const xTo = gsap.quickTo(btn, "x", { duration: 0.35, ease: "power3.out" });
+          const yTo = gsap.quickTo(btn, "y", { duration: 0.35, ease: "power3.out" });
+          const onMove = (e: PointerEvent) => {
+            const rect = btn.getBoundingClientRect();
+            const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+            const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+            xTo(Math.max(-1, Math.min(1, dx)) * 5);
+            yTo(Math.max(-1, Math.min(1, dy)) * 3.5);
+          };
+          const onLeave = () => {
+            xTo(0);
+            yTo(0);
+          };
+          btn.addEventListener("pointermove", onMove, { passive: true });
+          btn.addEventListener("pointerleave", onLeave, { passive: true });
+          cleanupMagnetic = () => {
+            btn.removeEventListener("pointermove", onMove);
+            btn.removeEventListener("pointerleave", onLeave);
+          };
+        }
 
+        // Rapid, non-blocking Hero reveal + masked kinetic H1 + 420ms eyebrow decode
         let r1 = 0;
         let r2 = 0;
-        r1 = window.requestAnimationFrame(() => {
-          r2 = window.requestAnimationFrame(() => {
-            introTl.play(0);
+        let decodeRaf = 0;
+        if (hasSectionHash || openBriefOnMount) {
+          gsap.set([".hero-materialize", ".hero-avatar-reveal"], {
+            opacity: 1,
+            y: 0,
+            scale: 1,
           });
-        });
+          gsap.set(".hero-h1-word", { yPercent: 0 });
+          particleBridge.introActive = false;
+          particleBridge.introGather = 0;
+          introDoneRef.current = true;
+        } else {
+          const cam = { ...INTRO_CAM_START };
+          const syncCam = () => {
+            particleBridge.introCamX = cam.x;
+            particleBridge.introCamY = cam.y;
+            particleBridge.introCamZ = cam.z;
+            particleBridge.introLookX = cam.lx;
+            particleBridge.introLookY = cam.ly;
+            particleBridge.introLookZ = cam.lz;
+            particleBridge.introGather = cam.gather;
+          };
+
+          introDoneRef.current = false;
+          particleBridge.introActive = true;
+          syncCam();
+
+          gsap.set(".hero-materialize", { opacity: 0, y: 16, force3D: true });
+          gsap.set(".hero-h1-word", { yPercent: 112, force3D: true });
+          gsap.set(".hero-avatar-reveal", {
+            opacity: 0,
+            scale: 1.03,
+            force3D: true,
+          });
+
+          const introTl = gsap.timeline({
+            paused: true,
+            onComplete: () => {
+              particleBridge.introActive = false;
+              particleBridge.introGather = 0;
+              introDoneRef.current = true;
+            },
+          });
+          introTlRef.current = introTl;
+
+          // Graceful 1.6s orbital camera sweep -> resting center
+          introTl.to(
+            cam,
+            {
+              x: 4.2,
+              y: 2.2,
+              z: 7.8,
+              lx: -0.2,
+              ly: -0.15,
+              lz: -1.4,
+              gather: 0.35,
+              duration: 0.72,
+              ease: "power2.out",
+              onUpdate: syncCam,
+            },
+            0
+          );
+
+          introTl.to(
+            cam,
+            {
+              x: 0.0,
+              y: 0.15,
+              z: 10.8,
+              lx: 0.0,
+              ly: -0.1,
+              lz: -1.2,
+              gather: 0.0,
+              duration: 0.88,
+              ease: "power3.out",
+              onUpdate: syncCam,
+            },
+            0.72
+          );
+
+          // Hero portrait & copy enter sub-second while particles settle behind
+          introTl.to(
+            ".hero-avatar-reveal",
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.72,
+              ease: "power3.out",
+            },
+            0.24
+          );
+
+          introTl.to(
+            ".hero-materialize",
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.62,
+              stagger: 0.055,
+              ease: "power3.out",
+            },
+            0.3
+          );
+
+          introTl.to(
+            ".hero-h1-word",
+            {
+              yPercent: 0,
+              duration: 0.72,
+              stagger: 0.075,
+              ease: "power4.out",
+              clearProps: "transform",
+            },
+            0.34
+          );
+
+          // Subtle 420ms monospace role decode settle
+          introTl.call(
+            () => {
+              const roleEl = heroRoleRef.current;
+              if (!roleEl) return;
+              const target = PROFILE.role;
+              const startTs = performance.now();
+              const duration = 420;
+              const step = (now: number) => {
+                const progress = Math.min(1, (now - startTs) / duration);
+                const settled = Math.floor(progress * target.length);
+                let out = "";
+                for (let i = 0; i < target.length; i++) {
+                  const ch = target[i];
+                  if (i < settled || ch === " " || ch === "&") {
+                    out += ch;
+                  } else {
+                    out +=
+                      DECODE_GLYPHS[
+                        (i * 7 + Math.floor(now / 36)) % DECODE_GLYPHS.length
+                      ];
+                  }
+                }
+                roleEl.textContent = out;
+                if (progress < 1 && !introDoneRef.current) {
+                  decodeRaf = window.requestAnimationFrame(step);
+                } else {
+                  roleEl.textContent = target;
+                }
+              };
+              decodeRaf = window.requestAnimationFrame(step);
+            },
+            [],
+            0.34
+          );
+
+          r1 = window.requestAnimationFrame(() => {
+            r2 = window.requestAnimationFrame(() => {
+              if (!introDoneRef.current) {
+                introTl.play(0);
+              }
+            });
+          });
+        }
 
         return () => {
           window.cancelAnimationFrame(r1);
           window.cancelAnimationFrame(r2);
+          window.cancelAnimationFrame(decodeRaf);
+          cleanupMagnetic?.();
+          gsap.ticker.remove(onTick);
+          lenis.destroy();
+          lenisRef.current = null;
         };
       });
 
-      return () => mm.revert();
+      // Desktop-only subtle GPU depth parallax on the featured project showcase card
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          if (!projParallaxRef.current) return;
+          gsap.fromTo(
+            projParallaxRef.current,
+            { y: 14 },
+            {
+              y: -14,
+              ease: "none",
+              scrollTrigger: {
+                trigger: projParallaxRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        }
+      );
+
+      // Handle initial deep-link hash cleanly after layout settles
+      if (openBriefOnMount) {
+        setBriefOpen(true);
+      } else if (hasSectionHash && hashKey) {
+        window.requestAnimationFrame(() => {
+          scrollToSection(hashKey, { immediate: true });
+        });
+      }
+
+      // Refresh ScrollTrigger once custom web fonts finish loading
+      if (typeof document !== "undefined" && document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          ScrollTrigger.refresh();
+        });
+      }
+
+      return () => {
+        mm.revert();
+      };
     },
     { scope: rootRef }
   );
 
-  const handleCopyEmail = async () => {
-    trackEmailCopy("contact");
+  const handleCopyEmail = async (source: "hero" | "contact" = "contact") => {
+    trackEmailCopy(source);
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopiedEmail(true);
@@ -1333,92 +1027,49 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
     }
   };
 
-  const openContactWith = useCallback(
-    (tab: ContactTab, intent?: string, note?: string) => {
-      setSelectedCaseStudy(null);
-      setContactTab(tab);
-      if (intent) setContactIntent(intent);
-      if (note) setContactNote(note);
-      skipIntro();
-      goToStage(8);
-    },
-    [goToStage, skipIntro]
-  );
-
-  // Zero-re-render Experience timeline beam update directly on DOM ref!
-  const handleExperienceScroll = useCallback((e: React.UIEvent<HTMLElement>) => {
-    const el = e.currentTarget;
-    const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
-    const ratio = Math.max(0.14, Math.min(1, 0.14 + (el.scrollTop / maxScroll) * 0.86));
-    if (expRailRef.current) {
-      expRailRef.current.style.transform = `scaleY(${ratio})`;
-    }
-  }, []);
-
-  const activeStage = STAGES[stageIdx] ?? STAGES[0];
-  const progressPct = Math.round(((stageIdx + 1) / STAGES.length) * 100);
+  const openContact = useCallback(() => {
+    setBriefOpen(false);
+    setSelectedCaseStudy(null);
+    scrollToSection("contact");
+  }, [scrollToSection]);
 
   return (
-    <div ref={rootRef} className="relative h-screen w-screen overflow-hidden bg-[#0b0a09] text-[#f3efe9]">
-      {/* Persistent 38,000-Particle Carbon & Tungsten Copper Three.js Stage + 3D Depth Parallax */}
+    <div
+      id="portfolio-root"
+      ref={rootRef}
+      className="relative min-h-screen w-full overflow-x-clip bg-[#0b0a09] text-[#f3efe9]"
+    >
+      {/* Persistent 38,000-Particle Carbon & Tungsten Copper Three.js Stage (continuously scrubbed 0 -> 4) */}
       <ParticleStage />
 
-      {/* Local Sprite Particle Materialization Layer for Experience & Projects Content (0% idle CPU) */}
-      <ContentDustBurst ref={dustBurstRef} />
-
-      {/* Shared Single-WebGL 32,000-Particle Content-to-Particle Morph (mounted ONLY after leaving Hero -> 0ms intro spike!) */}
-      {morphsReady && (
-        <ContentParticleMorph
-          slotRef={morphSlotRef}
-          progressRef={morphProgressRef}
-          activeRef={morphActiveRef}
-          slot1={MORPH_PAIR_1}
-          slot2={MORPH_PAIR_2}
-        />
-      )}
-
-      {/* In-Between Suspended 32,000-Particle Stage HUD (ZERO ghost DOM behind it!) */}
-      {inBetweenCue && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-12 z-[80] flex flex-col items-center gap-3">
-          <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-[#e8d9c8]">
-            <span className="h-px w-8 bg-[#d18452]/55" />
-            <span>
-              {inBetweenCue.from} → {inBetweenCue.to}
-            </span>
-            <span className="h-px w-8 bg-[#d18452]/55" />
-          </div>
-          <button
-            type="button"
-            onClick={() => goToStage(stageIdxRef.current + 1)}
-            className="pointer-events-auto inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452] transition-colors hover:text-[#f3efe9]"
-          >
-            <span>Scroll to materialize {inBetweenCue.to}</span>
-            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
       {/* Minimal Architectural Navigation */}
-      <Navbar activeId={activeStage.kind === "section" ? activeStage.sectionId : undefined} />
+      <Navbar activeId={activeSectionId} />
 
-      {/* Right-Edge Minimal Chapter Focus Rail (Unnumbered) */}
+      {/* Hairline Continuous Scroll Progress Indicator directly beneath the fixed Navbar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-14 z-[89] h-[2px] bg-transparent sm:top-16"
+      >
+        <div
+          ref={scrollBarRef}
+          style={{ transform: "scaleX(0.04)" }}
+          className="h-full w-full origin-left bg-gradient-to-r from-[#d18452] via-[#e8a87c] to-[#f3efe9] opacity-85"
+        />
+      </div>
+
+      {/* Right-Edge Minimal Chapter Focus Rail (2xl >=1536px so it never collides with 1280-1440px content) */}
       <aside
         aria-label="Chapter focus navigation"
-        className="fixed top-1/2 right-4 z-[85] hidden -translate-y-1/2 flex-col items-end gap-3 xl:flex"
+        className="fixed top-1/2 right-4 z-[85] hidden -translate-y-1/2 flex-col items-end gap-3 2xl:flex"
       >
-        {SECTION_IDS.map((key) => {
-          const idx = STAGES.findIndex((s) => s.key === key);
-          const stage = STAGES[idx];
-          const active = activeStage.sectionId === key && activeStage.kind === "section";
+        {SECTIONS.map((section) => {
+          const active = activeSectionId === section.id;
           return (
             <button
-              key={key}
+              key={section.id}
               type="button"
-              onClick={() => {
-                skipIntro();
-                goToStage(idx);
-              }}
-              aria-label={`Focus ${stage.label}`}
+              onClick={() => scrollToSection(section.id)}
+              aria-label={`Scroll to ${section.label}`}
               aria-current={active ? "location" : undefined}
               className="group flex items-center gap-2.5 py-0.5 focus-visible:outline-none"
             >
@@ -1429,7 +1080,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                     : "text-[#8b8075] opacity-0 group-hover:opacity-100"
                 }`}
               >
-                {stage.label}
+                {section.label}
               </span>
               <span
                 aria-hidden="true"
@@ -1444,35 +1095,55 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
         })}
       </aside>
 
-      {/* ================================================================
-          FIXED 100VH STAGE DECK — ZERO OVERLAPPING GHOST TEXT EVER
-         ================================================================ */}
-      <main id="main-content" className="relative h-screen w-screen">
-        {/* --------------------------------------------------------------
-            STAGE 0: PURE 3D SCULPTURAL HERO (Carbon & Tungsten Copper + Syne)
-           -------------------------------------------------------------- */}
+      {/* ====================================================================
+          CONTINUOUS VERTICAL DOCUMENT FLOW (Lenis + GSAP ScrollTrigger)
+          Order: Hero -> Projects -> Summary -> Experience -> How I Work -> Tech -> Contact
+         ==================================================================== */}
+      <main id="main-content" className="relative z-10 w-full">
+        {/* ------------------------------------------------------------------
+            CHAPTER 1: 3D SCULPTURAL HERO (Carbon & Tungsten Copper)
+           ------------------------------------------------------------------ */}
         <section
           id="top"
-          ref={setStageRef("top")}
+          ref={setSectionRef("top")}
           onClick={skipIntro}
-          className="deck-stage flex flex-col justify-between overflow-hidden pt-20 pb-7"
+          className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden pt-[62px] pb-5 sm:pt-20 sm:pb-8"
         >
-          {/* Subtle Monumental Syne Kinetic Backdrop behind the 3D Gyroscope Core */}
+          {/* Subtle Atmospheric Edge Vignettes so Hero copy stays WCAG AA+ readable over 38k particles */}
           <div
             aria-hidden="true"
-            className="hero-materialize pointer-events-none absolute inset-x-0 top-1/2 z-0 flex -translate-y-[52%] flex-col items-center justify-center select-none"
+            className="pointer-events-none absolute inset-0 z-[1] hidden lg:block"
+            style={{
+              background:
+                "radial-gradient(ellipse 38% 60% at 14% 52%, rgba(11,10,9,0.78) 0%, rgba(11,10,9,0.42) 55%, transparent 100%), radial-gradient(ellipse 38% 62% at 86% 52%, rgba(11,10,9,0.78) 0%, rgba(11,10,9,0.42) 55%, transparent 100%)",
+            }}
+          />
+
+          {/* Soft bottom feather blending Hero into Projects with zero hard seam */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-28 bg-gradient-to-b from-transparent to-[#0b0a09]/85"
+          />
+
+          {/* Subtle Monumental Kinetic Backdrop behind the 3D Core */}
+          <div
+            aria-hidden="true"
+            className="hero-materialize pointer-events-none absolute inset-x-0 top-1/2 z-0 hidden -translate-y-[52%] flex-col items-center justify-center select-none sm:flex"
           >
-            <span className="font-display whitespace-nowrap bg-gradient-to-b from-[#f3efe9]/20 via-[#d18452]/12 to-transparent bg-clip-text text-[clamp(3.6rem,12.2vw,12rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-transparent">
+            <span className="font-display whitespace-nowrap bg-gradient-to-b from-[#f3efe9]/9 via-[#d18452]/5 to-transparent bg-clip-text text-[clamp(3.6rem,11.5vw,11.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-transparent">
               NIKOLA ĆEHIĆ
             </span>
           </div>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-6 sm:px-10 lg:px-12">
-            <div className="relative my-auto grid flex-1 grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="site-container relative z-10 flex flex-1 flex-col justify-between">
+            <div className="site-grid relative my-auto flex-1 items-center gap-y-4 sm:gap-y-6">
               {/* Left Mouse Scroll Rail + 3 Architectural Pillars */}
               <div className="hero-materialize z-20 hidden items-center gap-8 lg:col-span-4 lg:flex">
                 <div className="flex flex-col items-center gap-4 text-[#8c8176]">
-                  <Mouse className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                  <Mouse
+                    className="h-4 w-4 text-[#d18452]"
+                    aria-hidden="true"
+                  />
                   <span
                     aria-hidden="true"
                     className="h-20 w-px bg-gradient-to-b from-[#d18452]/65 to-transparent"
@@ -1485,11 +1156,16 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                     <div
                       key={pillar.title}
                       className="border-l border-[#d18452]/35 pl-4"
-                      onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
+                      onPointerEnter={(e) =>
+                        triggerHoverFocus(e.currentTarget, 0.72)
+                      }
                       onPointerLeave={clearHoverFocus}
                     >
                       <div className="flex items-center gap-2">
-                        <span aria-hidden="true" className="h-1 w-3.5 bg-[#d18452]" />
+                        <span
+                          aria-hidden="true"
+                          className="h-1 w-3.5 bg-[#d18452]"
+                        />
                         <h2 className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#f3efe9]">
                           {pillar.title}
                         </h2>
@@ -1504,110 +1180,96 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
 
               {/* Centered Frameless Alive Warm-Lit Hero Avatar */}
               <div className="hero-avatar-reveal relative z-10 flex items-end justify-center self-end lg:col-span-4">
-                <HeroPortrait portraitSrc={heroAvatarSrc} name={PROFILE.name} />
+                <HeroPortrait
+                  portraitSrc={heroAvatarSrc}
+                  name={PROFILE.name}
+                />
               </div>
 
-              {/* Right Bold Syne Kinetic Identity & Actions */}
-              <div className="hero-materialize z-20 flex flex-col justify-between gap-8 lg:col-span-4 lg:items-end lg:text-right">
+              {/* Right Bold Kinetic Identity & Actions */}
+              <div className="hero-materialize z-20 flex flex-col justify-between gap-4 sm:gap-6 lg:col-span-4 lg:items-end lg:text-right">
                 <div className="flex flex-col lg:items-end">
-                  <span className="mb-3 inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full border border-[#d18452]/32 bg-[#14110e]/90 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.11em] text-[#e8d9c8]">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]"
-                    />
-                    <span>{PROFILE.availabilityBadge}</span>
-                  </span>
-                  <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#d18452]">
-                    {PROFILE.role}
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#d18452] sm:text-xs">
+                    <span ref={heroRoleRef} aria-hidden="true">
+                      {PROFILE.role}
+                    </span>
+                    <span className="sr-only">{PROFILE.role}</span>
                   </p>
-                  <h1 className="font-display mt-2 text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
-                    Nikola Ćehić
+                  <h1 className="font-display mt-1 text-[34px] font-extrabold uppercase leading-[0.98] tracking-[-0.03em] text-[#f3efe9] sm:mt-2 sm:text-5xl">
+                    <HeroKineticTitle text="Nikola Ćehić" />
                     <span className="sr-only"> — {PROFILE.role}</span>
                   </h1>
-                  <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8a7f74]">
-                    {PROFILE.location}
-                  </p>
-                  <p className="mt-2.5 font-mono text-[10px] uppercase tracking-[0.11em] text-[#c5b9ac]">
-                    8+ Yrs Prod · $30M+ Treasury · 300+ DAOs · $22M+ L1 Core
+                  <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.09em] text-[#b4aaa0] sm:text-[11px]">
+                    8+ Yrs <span className="text-[#d18452]">·</span> $30M+
+                    Treasury <span className="text-[#d18452]">·</span> 300+ DAOs{" "}
+                    <span className="text-[#d18452]">·</span> Go &amp; TS
                   </p>
                 </div>
 
                 <div className="flex flex-col lg:items-end">
-                  <span aria-hidden="true" className="mb-3.5 block h-0.5 w-8 bg-[#d18452]" />
-                  <p className="max-w-[34ch] text-pretty text-sm leading-[1.66] text-[#bfb5a9] sm:text-[15px]">
+                  <span
+                    aria-hidden="true"
+                    className="mb-3 hidden h-0.5 w-8 bg-[#d18452] sm:block"
+                  />
+                  <p className="max-w-[36ch] text-pretty text-[13px] leading-[1.6] text-[#c7bdb2] sm:max-w-[34ch] sm:text-[15px] sm:leading-[1.64]">
                     {PROFILE.heroLead}
                   </p>
 
-                  <div className="mt-6 flex flex-col gap-3.5 lg:items-end">
+                  <div className="mt-4 flex flex-col gap-3 sm:mt-6 sm:gap-3.5 lg:items-end">
                     <button
+                      ref={heroCtaRef}
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         trackCtaClick("hero", "book_call");
-                        openContactWith("booking");
+                        openContact();
                       }}
-                      className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e8a87c]/65 bg-[#d18452] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0b0a09] transition-colors hover:bg-[#e8a87c]"
-                      onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.92)}
+                      className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#e8a87c]/65 bg-[#d18452] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0b0a09] hover:bg-[#e8a87c] sm:w-fit"
+                      onPointerEnter={(e) =>
+                        triggerHoverFocus(e.currentTarget, 0.92)
+                      }
                       onPointerLeave={clearHoverFocus}
                     >
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Book 15-Min Call</span>
+                      <span>Book 15-Min Intro</span>
                     </button>
 
-                    <div className="flex flex-wrap items-center gap-6 lg:justify-end">
+                    <div className="flex items-center justify-between gap-4 sm:justify-start sm:gap-6 lg:justify-end">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           trackCtaClick("hero", "explore_work");
-                          skipIntro();
-                          goToStage(6);
+                          scrollToSection("projects");
                         }}
-                        className="action-link inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-[#f3efe9] hover:text-white"
-                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.88)}
+                        className="action-link inline-flex items-center gap-1.5 whitespace-nowrap py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#f3efe9] hover:text-white"
+                        onPointerEnter={(e) =>
+                          triggerHoverFocus(e.currentTarget, 0.88)
+                        }
                         onPointerLeave={clearHoverFocus}
                       >
                         <span>Explore Work</span>
-                        <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 text-[#d18452]"
+                          aria-hidden="true"
+                        />
                       </button>
-
-                      <a
-                        href={PROFILE.cvPath}
-                        download="Nikola_Cehic_CV.pdf"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          trackCvDownload("hero");
-                        }}
-                        className="action-link inline-flex items-center gap-1.5 py-1 text-sm font-medium text-[#c2b8ac] hover:text-white"
-                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.78)}
-                        onPointerLeave={clearHoverFocus}
-                      >
-                        <span>Download CV</span>
-                        <ArrowDownToLine className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-                      </a>
 
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           trackCtaClick("hero", "copy_email");
-                          handleCopyEmail();
+                          handleCopyEmail("hero");
                         }}
-                        className="action-link inline-flex items-center gap-1.5 py-1 font-mono text-xs uppercase tracking-[0.12em] text-[#e8a87c] hover:text-white"
-                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
+                        className="action-link inline-flex items-center gap-1.5 whitespace-nowrap py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#e8a87c] hover:text-white"
+                        onPointerEnter={(e) =>
+                          triggerHoverFocus(e.currentTarget, 0.72)
+                        }
                         onPointerLeave={clearHoverFocus}
                       >
-                        {copiedEmail ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Copied Email</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-                            <span>Copy Email</span>
-                          </>
-                        )}
+                        <CopyIconSwap copied={copiedEmail} />
+                        <span>{copiedEmail ? "Copied" : "Copy Email"}</span>
                       </button>
                     </div>
                   </div>
@@ -1616,7 +1278,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
             </div>
 
             {/* Bottom Architectural Bar */}
-            <div className="hero-materialize relative z-20 flex items-center justify-between gap-6 pt-3">
+            <div className="hero-materialize relative z-20 flex items-center justify-between gap-4 pt-2 sm:gap-6 sm:pt-3">
               <div className="flex items-center gap-4 text-[#9b9186] sm:gap-5">
                 <a
                   href={`mailto:${PROFILE.email}`}
@@ -1625,7 +1287,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                     e.stopPropagation();
                     trackOutboundClick("email", "hero_footer");
                   }}
-                  className="transition-colors hover:text-[#f3efe9]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-transparent transition-colors hover:border-[#d18452]/30 hover:text-[#f3efe9]"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -1633,99 +1295,579 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                   href={PROFILE.github}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="GitHub"
                   onClick={(e) => {
                     e.stopPropagation();
                     trackOutboundClick("github", "hero_footer");
                   }}
-                  className="font-mono text-xs transition-colors hover:text-[#f3efe9]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-transparent transition-colors hover:border-[#d18452]/30 hover:text-[#f3efe9]"
                 >
-                  GH
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                  </svg>
                 </a>
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="LinkedIn"
                   onClick={(e) => {
                     e.stopPropagation();
                     trackOutboundClick("linkedin", "hero_footer");
                   }}
-                  className="font-mono text-xs transition-colors hover:text-[#f3efe9]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-transparent transition-colors hover:border-[#d18452]/30 hover:text-[#f3efe9]"
                 >
-                  IN
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                  </svg>
                 </a>
-              </div>
-
-              <div
-                aria-hidden="true"
-                className="hidden h-[2px] w-56 overflow-hidden rounded-full bg-[#d18452]/20 sm:block"
-              >
-                <div
-                  className="h-full bg-[#d18452] transition-[width] duration-500"
-                  style={{ width: `${progressPct}%` }}
-                />
               </div>
 
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  skipIntro();
-                  goToStage(1);
+                  scrollToSection("projects");
                 }}
                 className="group inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#c5bbb0] transition-colors hover:text-white"
               >
-                <span>Scroll for more</span>
+                <span>Selected Systems</span>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d18452]/40 transition-colors group-hover:border-[#e8a87c]">
-                  <ArrowDown className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
+                  <ArrowDown
+                    className="h-3.5 w-3.5 text-[#d18452]"
+                    aria-hidden="true"
+                  />
                 </span>
               </button>
             </div>
           </div>
         </section>
 
-        {/* --------------------------------------------------------------
-            STAGE 1: SUMMARY — Z-AXIS CARD-OVER SHEET WITH ROUNDED CORNERS & PARTICLE BORDER
-           -------------------------------------------------------------- */}
+        {/* ------------------------------------------------------------------
+            CHAPTER 2: SELECTED SYSTEMS IN PRODUCTION (Visual Proof First!)
+           ------------------------------------------------------------------ */}
         <section
-          id="summary"
-          ref={setStageRef("summary")}
-          className="deck-stage-sheet z-sheet-surface"
+          id="projects"
+          ref={setSectionRef("projects")}
+          className="section-anchor band-atmospheric section-band"
         >
-          <SheetParticleBorder active={activeSheetId === "summary"} />
-          <div
-            ref={setScrollRef("summary")}
-            className="stage-scroll relative z-10 flex h-full w-full flex-col pt-8 pb-10 sm:pt-10 sm:pb-12"
-          >
-            <div className="mx-auto my-auto w-full max-w-[1280px] px-6 sm:px-10 lg:px-12">
-              <div className="max-w-4xl">
-              <h2 className="font-display text-balance text-3xl font-bold uppercase tracking-[-0.02em] text-[#f3efe9] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
-                {PROFILE.summary.headline}
-              </h2>
+          {/* MOBILE / TABLET VIEW (< lg): Vertical Stacked Production Showcase */}
+          <div className="reveal-band site-container lg:hidden">
+            <div className="grid grid-cols-1 items-end gap-5">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452]">
+                  Shipped Systems
+                </p>
+                <h2 className="font-display mt-2 text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
+                  Selected Systems in Production
+                </h2>
+              </div>
+              <p className="text-pretty text-sm leading-[1.65] text-[#9b9186] sm:text-base">
+                Production platforms across autonomous AI workflows, mainnet
+                blockchain explorers, on-chain treasuries, and enterprise
+                identity.
+              </p>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+            <div className="mt-10 divide-y divide-[#d18452]/18 border-y border-[#d18452]/18">
+              {PROFILE.projects.map((project) => {
+                const ProjIcon = PROJECT_ICONS[project.id] ?? Cpu;
+                return (
+                  <article
+                    key={project.id}
+                    className="editorial-row group py-9 sm:px-5 sm:py-10"
+                  >
+                    <div className="grid grid-cols-1 gap-7">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#e8a87c]">
+                          <ProjIcon
+                            className="h-3.5 w-3.5 text-[#d18452]"
+                            aria-hidden="true"
+                          />
+                          <span>{project.category}</span>
+                          <span aria-hidden="true" className="text-[#6d645b]">
+                            /
+                          </span>
+                          <span className="tabular-nums text-[#9b9186]">
+                            {project.period}
+                          </span>
+                        </div>
+
+                        <h3 className="font-display mt-2.5 text-2xl font-bold uppercase tracking-[-0.02em] text-[#f3efe9] sm:text-3xl">
+                          {project.name}
+                        </h3>
+
+                        <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#8a7f74]">
+                          {project.status}
+                        </p>
+
+                        <div className="mt-4 flex flex-wrap items-center gap-4">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              trackCaseStudyOpen(project.id, project.name);
+                              setSelectedCaseStudy(project);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#d18452]/40 bg-[#14110e] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white"
+                          >
+                            <span>Architecture &amp; Case Study</span>
+                            <ArrowUpRight
+                              className="h-3 w-3 text-[#d18452]"
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() =>
+                                trackOutboundClick(
+                                  `live_${project.id}`,
+                                  "projects_mobile"
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 py-0.5 font-mono text-xs text-[#e8a87c] underline decoration-[#d18452]/70 underline-offset-4 transition-colors hover:text-white"
+                            >
+                              <span>
+                                {project.liveUrl.replace("https://", "")}
+                              </span>
+                              <ArrowUpRight
+                                className="h-3.5 w-3.5 text-[#d18452]"
+                                aria-hidden="true"
+                              />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="text-pretty text-base font-medium leading-[1.58] text-[#ebe3d9]">
+                          {project.tagline}
+                        </p>
+                        <div className="mt-4">
+                          <ProjectVisualPreview
+                            project={project}
+                            onLightboxChange={setLightboxOpen}
+                          />
+                        </div>
+                        <p className="mt-3 text-pretty text-sm leading-[1.68] text-[#a59b90]">
+                          {project.architecture}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col justify-between gap-5">
+                        <ul className="space-y-2.5">
+                          {project.impact.map((point) => (
+                            <li
+                              key={point}
+                              className="flex items-start gap-2.5 text-pretty text-sm leading-[1.58] text-[#c5bbb0]"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#d18452]"
+                              />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <p className="font-mono text-[11px] leading-[1.7] text-[#c78b63]">
+                          {project.stack.join("  ·  ")}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* DESKTOP VIEW (>= lg): Interactive Layered Kinetic + Particle Showcase Deck (Never Hijacks Vertical Scroll) */}
+          {(() => {
+            const activeProj = PROFILE.projects[projIdx] ?? PROFILE.projects[0];
+            const ActiveProjIcon = PROJECT_ICONS[activeProj.id] ?? Cpu;
+            const projPct = ((projIdx + 1) / PROFILE.projects.length) * 100;
+            const nextProj = PROFILE.projects[projIdx + 1];
+            return (
+              <div className="reveal-band site-container hidden flex-col gap-8 lg:flex">
+                {/* Header + Interactive Project Switcher */}
+                <div>
+                  <div className="site-grid items-end">
+                    <div className="lg:col-span-7">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452]">
+                        Shipped Systems · 01 — 05
+                      </p>
+                      <h2 className="font-display mt-2 text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] xl:text-4xl">
+                        Selected Systems in Production
+                      </h2>
+                    </div>
+                    <p className="text-pretty text-sm leading-[1.58] text-[#9b9186] lg:col-span-5">
+                      Production platforms across autonomous AI workflows,
+                      mainnet explorers, on-chain treasuries, and enterprise
+                      identity.
+                    </p>
+                  </div>
+
+                  <div className="mt-6">
+                    <div className="row-inset flex items-center justify-between gap-8">
+                      {PROFILE.projects.map((p, idx) => {
+                        const isActive = idx === projIdx;
+                        const shortTitle =
+                          p.name === "SEDA Treasury & Governance"
+                            ? "SEDA Treasury"
+                            : p.name === "Enterprise DAO, DAOv2 & Hub"
+                              ? "Enterprise DAO"
+                              : p.name === "VeriFLY Identity WebViews"
+                                ? "VeriFLY"
+                                : p.name;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() =>
+                              stepDesktopItem(
+                                "projects",
+                                idx,
+                                idx >= projIdx ? 1 : -1
+                              )
+                            }
+                            className={`flex flex-col items-start gap-1 py-1 text-left transition-colors ${
+                              isActive
+                                ? "text-[#f3efe9]"
+                                : "text-[#7a7066] hover:text-[#cfc5ba]"
+                            }`}
+                          >
+                            <span className="font-display text-sm font-bold uppercase tracking-[0.04em]">
+                              {shortTitle}
+                            </span>
+                            <span
+                              className={`tabular-nums font-mono text-[10px] uppercase tracking-[0.12em] ${
+                                isActive ? "text-[#d18452]" : "text-[#8a8076]"
+                              }`}
+                            >
+                              {p.period}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="relative mt-2.5 h-px w-full bg-[#d18452]/18">
+                      <div
+                        className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#d18452] via-[#e8a87c] to-[#f3efe9] shadow-[0_0_12px_rgba(209,132,82,0.8)] transition-[width] duration-500 ease-out"
+                        style={{ width: `${projPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Symmetrical Architectural Showcase Card (locked height -> zero jump on arrow switch) */}
+                <div ref={projParallaxRef}>
+                <div
+                  ref={projCardRef}
+                  className="relative flex min-h-[540px] flex-col justify-center overflow-hidden rounded-[24px] border border-[#d18452]/24 bg-gradient-to-b from-[#161310]/96 to-[#0e0c0a]/98 p-6 shadow-[0_30px_90px_rgba(0,0,0,0.68)] lg:p-8 xl:min-h-[560px]"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#e8a87c]/75 to-transparent"
+                  />
+
+                  <div
+                    ref={projInnerRef}
+                    className="site-grid h-full items-start"
+                  >
+                    {/* Left Column */}
+                    <div className="flex flex-col justify-between gap-5 lg:col-span-5">
+                      <div>
+                        <div className="overflow-hidden">
+                          <div className="kinetic-label flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#e8a87c]">
+                            <ActiveProjIcon
+                              className="h-4 w-4 text-[#d18452]"
+                              aria-hidden="true"
+                            />
+                            <span>{activeProj.category}</span>
+                            <span aria-hidden="true" className="text-[#6d645b]">
+                              /
+                            </span>
+                            <span className="tabular-nums text-[#9b9186]">
+                              {activeProj.period}
+                            </span>
+                          </div>
+                        </div>
+
+                        <h3 className="font-display mt-2.5 text-3xl font-extrabold uppercase leading-[1.02] tracking-[-0.025em] text-[#f3efe9] xl:text-4xl">
+                          <KineticSplitTitle text={activeProj.name} />
+                        </h3>
+
+                        <div className="mt-2 overflow-hidden">
+                          <p className="kinetic-label font-mono text-xs uppercase tracking-[0.14em] text-[#8a7f74]">
+                            {activeProj.status}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap items-center gap-3.5 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              trackCaseStudyOpen(
+                                activeProj.id,
+                                activeProj.name
+                              );
+                              setSelectedCaseStudy(activeProj);
+                            }}
+                            className="kinetic-label inline-flex items-center gap-1.5 rounded-full border border-[#e8a87c]/45 bg-[#d18452]/16 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#f3efe9] transition-colors hover:bg-[#d18452] hover:text-[#0b0a09]"
+                          >
+                            <span>Architecture &amp; Case Study</span>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          {activeProj.liveUrl && (
+                            <a
+                              href={activeProj.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() =>
+                                trackOutboundClick(
+                                  `live_${activeProj.id}`,
+                                  "projects_desktop"
+                                )
+                              }
+                              className="kinetic-label inline-flex items-center gap-1.5 py-0.5 font-mono text-xs text-[#e8a87c] underline decoration-[#d18452]/70 underline-offset-4 transition-colors hover:text-white hover:decoration-[#f3efe9]"
+                            >
+                              <span>
+                                {activeProj.liveUrl.replace("https://", "")}
+                              </span>
+                              <ArrowUpRight
+                                className="h-3.5 w-3.5 text-[#d18452]"
+                                aria-hidden="true"
+                              />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="particle-content rounded-2xl border border-[#d18452]/18 bg-[#120f0d]/85 p-4">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d18452]">
+                          Production Stack
+                        </p>
+                        <p className="mt-2 font-mono text-xs leading-[1.8] text-[#dfd5c9]">
+                          {activeProj.stack.join("   ·   ")}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right Column: Tagline, Preview/Architecture Toggle & Impact */}
+                    <div className="flex flex-col justify-between gap-3 border-l border-[#d18452]/18 pl-8 lg:col-span-7">
+                      <div>
+                        <p className="particle-content text-pretty text-sm font-medium leading-[1.48] text-[#f3efe9] xl:text-[15px]">
+                          {activeProj.tagline}
+                        </p>
+
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#948a80]">
+                            {projViewMode === "architecture"
+                              ? "System Architecture Flow"
+                              : activeProj.visuals &&
+                                  activeProj.visuals.length > 0
+                                ? "Production Interface"
+                                : "Architecture Snapshot"}
+                          </span>
+                          <div
+                            role="tablist"
+                            aria-label="Project view mode"
+                            className="inline-flex shrink-0 rounded-lg border border-[#d18452]/22 bg-[#0b0a09] p-0.5"
+                          >
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={projViewMode === "preview"}
+                              onClick={() => setProjViewMode("preview")}
+                              className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors ${
+                                projViewMode === "preview"
+                                  ? "bg-[#d18452]/22 text-[#f3efe9]"
+                                  : "text-[#948a80] hover:text-[#d4c8ba]"
+                              }`}
+                            >
+                              Preview
+                            </button>
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={projViewMode === "architecture"}
+                              onClick={() => setProjViewMode("architecture")}
+                              className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors ${
+                                projViewMode === "architecture"
+                                  ? "bg-[#d18452]/22 text-[#f3efe9]"
+                                  : "text-[#948a80] hover:text-[#d4c8ba]"
+                              }`}
+                            >
+                              Architecture
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="particle-content mt-2.5 min-h-[234px]">
+                          {projViewMode === "preview" ? (
+                            <ProjectVisualPreview
+                              key={activeProj.id}
+                              project={activeProj}
+                              compact
+                              onLightboxChange={setLightboxOpen}
+                            />
+                          ) : (
+                            <ProjectArchitectureDiagram
+                              nodes={activeProj.caseStudy.flowNodes}
+                              compact
+                            />
+                          )}
+                        </div>
+                      </div>
+
+                      <ul className="space-y-1.5 border-t border-[#d18452]/16 pt-3">
+                        {activeProj.impact.map((point) => (
+                          <li
+                            key={point}
+                            className="particle-content flex items-start gap-2.5 text-pretty text-xs leading-[1.48] text-[#d4cabf]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d18452]"
+                            />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                </div>
+
+                {/* Bottom Card Controls */}
+                <div className="row-inset flex items-center justify-between border-t border-[#d18452]/16 pt-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={projIdx === 0}
+                      onClick={() =>
+                        stepDesktopItem("projects", projIdx - 1, -1)
+                      }
+                      aria-label="Previous project"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d18452]/35 text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={projIdx === PROFILE.projects.length - 1}
+                      onClick={() =>
+                        stepDesktopItem("projects", projIdx + 1, 1)
+                      }
+                      aria-label="Next project"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d18452]/35 text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <span className="ml-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8d8378]">
+                      Use ← / → or click tabs to inspect all{" "}
+                      {PROFILE.projects.length} systems
+                    </span>
+                  </div>
+
+                  {nextProj ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        stepDesktopItem("projects", projIdx + 1, 1)
+                      }
+                      className="action-link inline-flex items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c] hover:text-white"
+                    >
+                      <span>Next: {nextProj.name}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection("summary")}
+                      className="action-link inline-flex items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c] hover:text-white"
+                    >
+                      <span>Continue to Summary</span>
+                      <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+        </section>
+
+        {/* ------------------------------------------------------------------
+            CHAPTER 3: SUMMARY & METRICS (Seamless Full-Bleed Solid Band)
+           ------------------------------------------------------------------ */}
+        <section
+          id="summary"
+          ref={setSectionRef("summary")}
+          className="section-anchor band-solid section-band"
+        >
+          <div className="reveal-band site-container">
+            <div className="site-grid">
+              <div className="lg:col-span-9">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452]">
+                  Executive Summary
+                </p>
+                <h2
+                  ref={summaryThesisRef}
+                  className="font-display mt-2 text-balance text-3xl font-bold uppercase tracking-[-0.02em] text-[#f3efe9] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.04]"
+                >
+                  {PROFILE.summary.headline.split(" ").map((word, idx, arr) => (
+                    <span key={`${word}-${idx}`}>
+                      <span className="thesis-word inline-block">{word}</span>
+                      {idx < arr.length - 1 ? " " : null}
+                    </span>
+                  ))}
+                </h2>
+              </div>
+            </div>
+
+            <div className="site-grid mt-6">
               {PROFILE.summary.paragraphs.map((paragraph) => (
                 <p
                   key={paragraph}
-                  className="text-pretty text-sm leading-[1.68] text-[#aba196] sm:text-[15px] lg:col-span-6"
+                  className="max-w-[60ch] text-pretty text-sm leading-[1.68] text-[#b0a69b] sm:text-[15px] lg:col-span-6"
                 >
                   {paragraph}
                 </p>
               ))}
             </div>
 
-            {/* Single-line Monochrome Credibility Strip */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#d18452]/14 pt-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7a7066]">
+            {/* Single-line Monochrome Credibility Strip (12-column aligned + symmetrical inset padding) */}
+            <div className="row-inset mt-8 grid grid-cols-1 items-center gap-y-3 border-t border-[#d18452]/14 py-5 lg:grid-cols-12 lg:gap-x-8">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#948a80] lg:col-span-2">
                 Shipped With
               </span>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 lg:col-span-10 lg:justify-between">
                 {PROFILE.trustedCompanies.map((company) => (
-                  <div key={company.name} className="inline-flex items-baseline gap-1.5">
+                  <div
+                    key={company.name}
+                    className="inline-flex items-baseline gap-1.5"
+                  >
                     <span className="font-display text-xs font-bold uppercase tracking-[0.05em] text-[#d8cfc4]">
                       {company.name}
                     </span>
-                    <span className="hidden font-mono text-[10px] text-[#7c7267] xl:inline">
+                    <span className="hidden font-mono text-[10px] text-[#8f857a] xl:inline">
                       {company.detail}
                     </span>
                   </div>
@@ -1733,19 +1875,28 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
               </div>
             </div>
 
-            {/* Open hairline metrics strip with laser-straight lining tabular numerals */}
-            <div className="mt-5 grid grid-cols-2 divide-y divide-[#d18452]/16 border-y border-[#d18452]/18 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            {/* Open hairline metrics strip (true 12-column 4x3 grid with symmetrical inset padding) */}
+            <div
+              ref={metricsStripRef}
+              className="grid grid-cols-2 border-y border-[#d18452]/18 lg:grid-cols-12 lg:divide-x lg:divide-[#d18452]/16"
+            >
               {PROFILE.metrics.map((metric, idx) => {
                 const Icon = METRIC_ICONS[idx % METRIC_ICONS.length];
                 return (
                   <div
                     key={metric.label}
-                    className="editorial-row flex flex-col py-5 pr-4 sm:px-6 lg:first:pl-0 lg:last:pr-0"
-                    onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
+                    className="editorial-row row-inset flex flex-col py-5 lg:col-span-3 lg:py-6"
+                    onPointerEnter={(e) =>
+                      triggerHoverFocus(e.currentTarget, 0.72)
+                    }
                     onPointerLeave={clearHoverFocus}
                   >
-                    <Icon className="mb-2.5 h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                    <Icon
+                      className="mb-2.5 h-4 w-4 text-[#d18452]"
+                      aria-hidden="true"
+                    />
                     <div
+                      data-metric-value={metric.value}
                       className="font-display tabular-nums text-3xl font-bold leading-none tracking-[-0.02em] text-[#f3efe9] sm:text-4xl"
                       style={{ fontVariantNumeric: "lining-nums tabular-nums" }}
                     >
@@ -1754,7 +1905,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                     <div className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c]">
                       {metric.label}
                     </div>
-                    <p className="mt-1 text-pretty text-xs leading-[1.5] text-[#8d8378]">
+                    <p className="mt-1.5 text-pretty text-xs leading-[1.52] text-[#948a80]">
                       {metric.detail}
                     </p>
                   </div>
@@ -1762,7 +1913,8 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
               })}
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+            {/* Open editorial 2-column engagement paths (12-column 6+6 with uniform 32px gutter) */}
+            <div className="site-grid mt-8">
               {PROFILE.summary.audiences.map((item, idx) => {
                 const isHiring = idx === 0;
                 return (
@@ -1775,64 +1927,86 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                         isHiring ? "hiring_manager_path" : "founder_client_path"
                       );
                       if (isHiring) {
-                        goToStage(3);
+                        scrollToSection("experience");
                       } else {
-                        openContactWith(
-                          "booking",
-                          "Select Architecture Build",
-                          "Interested in discussing an AI or fullstack product build."
-                        );
+                        openContact();
                       }
                     }}
-                    className="editorial-row group flex flex-col justify-between rounded-2xl border border-[#d18452]/18 bg-[#120f0d]/80 p-5 text-left lg:col-span-6"
-                    onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
+                    className="editorial-row row-inset group flex flex-col justify-between border-l border-[#d18452]/28 py-3 text-left lg:col-span-6"
+                    onPointerEnter={(e) =>
+                      triggerHoverFocus(e.currentTarget, 0.72)
+                    }
                     onPointerLeave={clearHoverFocus}
                   >
                     <div>
-                      <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-[#e8d9c8]">
-                        {item.label}
+                      <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#d18452]">
+                        {item.eyebrow}
+                      </span>
+                      <h3 className="font-display mt-1.5 text-lg font-bold uppercase tracking-[-0.015em] text-[#f3efe9]">
+                        {item.label.startsWith("0 → 1 ") ? (
+                          <span className="inline-flex flex-wrap items-center">
+                            <span className="mr-2 inline-flex items-center gap-1.5">
+                              <span>0</span>
+                              <ArrowRight
+                                className="h-[0.82em] w-[0.82em] shrink-0 text-[#d18452]"
+                                aria-hidden="true"
+                              />
+                              <span>1</span>
+                            </span>
+                            <span>{item.label.slice("0 → 1 ".length)}</span>
+                          </span>
+                        ) : (
+                          item.label
+                        )}
                       </h3>
-                      <p className="mt-1.5 max-w-[54ch] text-pretty text-sm leading-[1.6] text-[#9b9186]">
+                      <p className="mt-1.5 max-w-[54ch] text-pretty text-sm leading-[1.6] text-[#aba196]">
                         {item.note}
                       </p>
                     </div>
                     <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#e8a87c] transition-colors group-hover:text-white">
-                      <span>
-                        {isHiring ? "Inspect Engineering Timeline" : "Book a 15-Min Architecture Intro"}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      <span>{item.cta}</span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </span>
                   </button>
                 );
               })}
             </div>
-            </div>
           </div>
         </section>
 
-        {/* --------------------------------------------------------------
-            STAGE 2: EXPERIENCE — DESKTOP ONE-BY-ONE DEMATERIALIZE SPOTLIGHT + MOBILE TIMELINE (UNTOUCHED)
-           -------------------------------------------------------------- */}
+        {/* ------------------------------------------------------------------
+            CHAPTER 4: ENGINEERING TIMELINE (Atmospheric Band)
+           ------------------------------------------------------------------ */}
         <section
           id="experience"
-          ref={setStageRef("experience")}
-          onScroll={handleExperienceScroll}
-          className="deck-stage open-stage-surface stage-scroll pt-24 pb-20 lg:overflow-hidden lg:pb-10"
+          ref={setSectionRef("experience")}
+          className="section-anchor band-atmospheric section-band"
         >
-          {/* MOBILE / PHONE VIEW (< lg): 100% Untouched Scrollable Timeline */}
-          <div className="mx-auto w-full max-w-[1280px] px-6 sm:px-10 lg:hidden">
-            <div className="grid grid-cols-1 items-end gap-6">
+          {/* MOBILE / TABLET VIEW (< lg): Continuous Vertical Timeline with ScrollTrigger Rail */}
+          <div className="reveal-band site-container lg:hidden">
+            <div className="grid grid-cols-1 items-end gap-5">
               <div>
-                <h2 className="font-display text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452]">
+                  Career Track · 2018 — 2026
+                </p>
+                <h2 className="font-display mt-2 text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
                   Engineering Timeline
                 </h2>
               </div>
               <p className="text-pretty text-sm leading-[1.65] text-[#9b9186] sm:text-base">
-                Eight years spanning real-time trading infrastructure, enterprise biometric identity, mainnet L1 blockchain protocols, and multi-agent AI operations.
+                Eight years spanning real-time trading infrastructure,
+                enterprise biometric identity, mainnet L1 blockchain protocols,
+                and multi-agent AI operations.
               </p>
             </div>
 
-            <div className="relative mt-12 pl-7 sm:pl-12">
+            <div
+              ref={mobileExpListRef}
+              className="relative mt-10 pl-7 sm:pl-12"
+            >
               <div
                 aria-hidden="true"
                 className="absolute top-3 bottom-3 left-2 w-px bg-[#d18452]/18 sm:left-3.5"
@@ -1844,7 +2018,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                 className="absolute top-3 bottom-3 left-2 w-px origin-top bg-gradient-to-b from-[#f3efe9] via-[#e8a87c] to-[#d18452] shadow-[0_0_12px_rgba(209,132,82,0.7)] sm:left-3.5"
               />
 
-              <div className="divide-y divide-[#d18452]/16 border-t border-b border-[#d18452]/16">
+              <div className="divide-y divide-[#d18452]/16 border-y border-[#d18452]/16">
                 {PROFILE.experience.map((entry) => {
                   const RoleIcon = EXPERIENCE_ICONS[entry.id] ?? Terminal;
                   return (
@@ -1860,8 +2034,11 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                       <div className="grid grid-cols-1 gap-6">
                         <div>
                           <div className="flex items-center gap-2.5">
-                            <RoleIcon className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-                            <time className="tabular-nums font-mono text-xs tracking-[0.12em] text-[#e8a87c] uppercase">
+                            <RoleIcon
+                              className="h-3.5 w-3.5 text-[#d18452]"
+                              aria-hidden="true"
+                            />
+                            <time className="tabular-nums font-mono text-xs uppercase tracking-[0.12em] text-[#e8a87c]">
                               {entry.period}
                             </time>
                           </div>
@@ -1905,43 +2082,37 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                 })}
               </div>
             </div>
-
-            <div className="mt-10 flex justify-end">
-              <button
-                type="button"
-                onClick={() => goToStage(4)}
-                className="action-link inline-flex items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c] hover:text-white"
-              >
-                <span>Continue to How I Work</span>
-                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
           </div>
 
-          {/* DESKTOP / WEB VIEW (>= lg): One-by-One Animated Fade & Dematerialize Spotlight */}
+          {/* DESKTOP VIEW (>= lg): Interactive Company Rail + Layered Kinetic Spotlight */}
           {(() => {
-            const activeExp = PROFILE.experience[expIdx] ?? PROFILE.experience[0];
+            const activeExp =
+              PROFILE.experience[expIdx] ?? PROFILE.experience[0];
             const ActiveExpIcon = EXPERIENCE_ICONS[activeExp.id] ?? Terminal;
             const expPct = ((expIdx + 1) / PROFILE.experience.length) * 100;
             const nextExp = PROFILE.experience[expIdx + 1];
             return (
-              <div className="mx-auto hidden h-full w-full max-w-[1280px] flex-col justify-between px-6 sm:px-10 lg:flex lg:px-12">
-                {/* Header + Unnumbered Interactive Company Timeline Rail */}
+              <div className="reveal-band site-container hidden flex-col gap-8 lg:flex">
                 <div>
-                  <div className="grid grid-cols-12 items-end gap-8">
-                    <div className="col-span-7">
-                      <h2 className="font-display text-balance text-5xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9]">
+                  <div className="site-grid items-end">
+                    <div className="lg:col-span-7">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452]">
+                        Career Track · 2018 — 2026
+                      </p>
+                      <h2 className="font-display mt-2 text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] xl:text-5xl">
                         Engineering Timeline
                       </h2>
                     </div>
-                    <p className="col-span-5 text-pretty text-sm leading-[1.65] text-[#9b9186] xl:text-base">
-                      Eight years spanning real-time trading infrastructure, enterprise biometric identity, mainnet L1 protocols, and multi-agent AI operations.
+                    <p className="text-pretty text-sm leading-[1.58] text-[#9b9186] lg:col-span-5 xl:text-base xl:leading-[1.65]">
+                      Eight years spanning real-time trading infrastructure,
+                      enterprise biometric identity, mainnet L1 protocols, and
+                      multi-agent AI operations.
                     </p>
                   </div>
 
                   {/* Clickable Company Rail + Smooth Copper Progress Beam */}
-                  <div className="mt-8">
-                    <div className="flex items-center justify-between gap-4">
+                  <div className="mt-6 xl:mt-8">
+                    <div className="row-inset flex items-center justify-between gap-8">
                       {PROFILE.experience.map((item, idx) => {
                         const isActive = idx === expIdx;
                         const shortCompany =
@@ -1955,7 +2126,11 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                             key={item.id}
                             type="button"
                             onClick={() =>
-                              stepDesktopItem("experience", idx, idx >= expIdx ? 1 : -1)
+                              stepDesktopItem(
+                                "experience",
+                                idx,
+                                idx >= expIdx ? 1 : -1
+                              )
                             }
                             className={`group flex flex-col items-start gap-1 py-1 text-left transition-colors ${
                               isActive
@@ -1968,7 +2143,7 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                             </span>
                             <span
                               className={`tabular-nums font-mono text-[10px] uppercase tracking-[0.12em] ${
-                                isActive ? "text-[#d18452]" : "text-[#5f564e]"
+                                isActive ? "text-[#d18452]" : "text-[#8a8076]"
                               }`}
                             >
                               {item.period.split("–")[0]?.trim()}
@@ -1986,15 +2161,18 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                   </div>
                 </div>
 
-                {/* Active Role Center Stage: Layer 1 Kinetic Labels & Titles + Layer 2 Particle Content Materialization */}
+                {/* Active Role Center Stage */}
                 <div
                   ref={expCardRef}
-                  className="my-auto grid grid-cols-12 items-start gap-8 py-6"
+                  className="site-grid min-h-[360px] items-start py-4 xl:py-6"
                 >
-                  <div className="col-span-4 flex flex-col justify-between">
+                  <div className="flex flex-col justify-between lg:col-span-4">
                     <div className="overflow-hidden">
                       <div className="kinetic-label flex items-center gap-2.5">
-                        <ActiveExpIcon className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                        <ActiveExpIcon
+                          className="h-4 w-4 text-[#d18452]"
+                          aria-hidden="true"
+                        />
                         <time className="tabular-nums font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c]">
                           {activeExp.period}
                         </time>
@@ -2025,15 +2203,15 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                   </div>
 
                   <div className="col-span-8 border-l border-[#d18452]/20 pl-8">
-                    <p className="particle-content max-w-[64ch] text-pretty text-lg font-medium leading-[1.6] text-[#ebe3d9] xl:text-xl">
+                    <p className="particle-content max-w-[64ch] text-pretty text-base font-medium leading-[1.54] text-[#ebe3d9] xl:text-xl xl:leading-[1.6]">
                       {activeExp.context}
                     </p>
 
-                    <ul className="mt-6 space-y-4">
+                    <ul className="mt-4 space-y-3 xl:mt-6 xl:space-y-4">
                       {activeExp.highlights.map((bullet) => (
                         <li
                           key={bullet.lead}
-                          className="particle-content flex items-start gap-3 max-w-[68ch] text-pretty text-sm leading-[1.68] text-[#b0a69b] xl:text-[15px]"
+                          className="particle-content flex max-w-[68ch] items-start gap-3 text-pretty text-[13px] leading-[1.56] text-[#b0a69b] xl:text-[15px] xl:leading-[1.68]"
                         >
                           <span
                             aria-hidden="true"
@@ -2051,42 +2229,58 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                   </div>
                 </div>
 
-                {/* Bottom Role Controls & Scroll Cue */}
-                <div className="flex items-center justify-between border-t border-[#d18452]/16 pt-5">
+                {/* Bottom Role Controls & 1-Page Brief Escape Hatch */}
+                <div className="row-inset flex items-center justify-between border-t border-[#d18452]/16 pt-4">
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       disabled={expIdx === 0}
-                      onClick={() => stepDesktopItem("experience", expIdx - 1, -1)}
+                      onClick={() =>
+                        stepDesktopItem("experience", expIdx - 1, -1)
+                      }
                       aria-label="Previous role"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d18452]/35 text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d18452]/35 text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
                     >
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       disabled={expIdx === PROFILE.experience.length - 1}
-                      onClick={() => stepDesktopItem("experience", expIdx + 1, 1)}
+                      onClick={() =>
+                        stepDesktopItem("experience", expIdx + 1, 1)
+                      }
                       aria-label="Next role"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d18452]/35 text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d18452]/35 text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
                     >
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackCtaClick("experience_escape", "open_brief");
+                        setBriefOpen(true);
+                      }}
+                      className="ml-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8d8378] transition-colors hover:text-[#e8a87c]"
+                    >
+                      View all 6 roles in 1-page Brief
                     </button>
                   </div>
 
                   {nextExp ? (
                     <button
                       type="button"
-                      onClick={() => stepDesktopItem("experience", expIdx + 1, 1)}
+                      onClick={() =>
+                        stepDesktopItem("experience", expIdx + 1, 1)
+                      }
                       className="action-link inline-flex items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c] hover:text-white"
                     >
-                      <span>Scroll for {nextExp.company}</span>
-                      <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Next: {nextExp.company}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   ) : (
                     <button
                       type="button"
-                      onClick={() => goToStage(4)}
+                      onClick={() => scrollToSection("how-i-work")}
                       className="action-link inline-flex items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c] hover:text-white"
                     >
                       <span>Continue to How I Work</span>
@@ -2099,477 +2293,90 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
           })()}
         </section>
 
-        {/* --------------------------------------------------------------
-            STAGE 3: HOW I WORK — Z-AXIS CARD-OVER SHEET WITH ROUNDED CORNERS & PARTICLE BORDER
-           -------------------------------------------------------------- */}
+        {/* ------------------------------------------------------------------
+            CHAPTER 5: HOW I WORK (Seamless Full-Bleed Solid Band)
+           ------------------------------------------------------------------ */}
         <section
           id="how-i-work"
-          ref={setStageRef("how-i-work")}
-          className="deck-stage-sheet z-sheet-surface"
+          ref={setSectionRef("how-i-work")}
+          className="section-anchor band-solid section-band"
         >
-          <SheetParticleBorder active={activeSheetId === "how-i-work"} />
-          <div
-            ref={setScrollRef("how-i-work")}
-            className="stage-scroll relative z-10 flex h-full w-full flex-col pt-10 pb-12 sm:pt-12 sm:pb-14"
-          >
-            <div className="mx-auto my-auto w-full max-w-[1280px] px-6 sm:px-10 lg:px-12">
-              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="reveal-band site-container">
+            <div className="site-grid items-end">
               <div className="lg:col-span-7">
-                <h2 className="font-display text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl lg:leading-[1.06]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452]">
+                  Engineering Philosophy
+                </p>
+                <h2 className="font-display mt-2 text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-4xl lg:text-5xl lg:leading-[1.04]">
                   Architecture built to stay calm under production load.
                 </h2>
               </div>
-              <p className="text-pretty text-base leading-[1.65] text-[#9b9186] lg:col-span-5">
-                Explicit invariants, one-command local reproducibility, and full-vertical ownership from database boundaries to browser frame rate.
+              <p className="text-pretty text-sm leading-[1.65] text-[#9b9186] sm:text-base lg:col-span-5">
+                Explicit invariants, one-command local reproducibility, and
+                full-vertical ownership from database boundaries to browser
+                frame rate.
               </p>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 divide-y divide-[#d18452]/16 border-y border-[#d18452]/18 md:grid-cols-2 md:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="mt-10 grid grid-cols-1 divide-y divide-[#d18452]/16 border-y border-[#d18452]/18 md:grid-cols-2 md:divide-y-0 lg:mt-12 lg:grid-cols-12 lg:divide-x">
               {PROFILE.principles.map((principle, idx) => {
                 const Icon = PRINCIPLE_ICONS[idx % PRINCIPLE_ICONS.length];
                 return (
                   <article
                     key={principle.id}
-                    className="editorial-row flex flex-col justify-between py-7 md:px-6 lg:first:pl-0 lg:last:pr-0"
-                    onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.74)}
+                    className="editorial-row row-inset flex flex-col justify-between py-6 lg:col-span-3 lg:py-8"
+                      onPointerEnter={(e) =>
+                      triggerHoverFocus(e.currentTarget, 0.74)
+                    }
                     onPointerLeave={clearHoverFocus}
                   >
                     <div>
-                      <Icon className="mb-4 h-5 w-5 text-[#d18452]" aria-hidden="true" />
+                      <Icon
+                        className="mb-3.5 h-4 w-4 text-[#d18452]"
+                        aria-hidden="true"
+                      />
                       <h3 className="font-display text-base font-bold uppercase tracking-[-0.01em] text-[#f3efe9]">
                         {principle.title}
                       </h3>
-                      <p className="mt-3 text-pretty text-sm leading-[1.66] text-[#a59b90]">
+                      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.11em] text-[#948a80]">
+                        {principle.rejectedAlternative}
+                      </p>
+                      <p className="mt-3 text-pretty text-[13px] leading-[1.65] text-[#aba196] sm:text-sm">
                         {principle.summary}
                       </p>
                     </div>
-                    <p className="mt-6 border-t border-[#d18452]/14 pt-4 font-mono text-xs leading-[1.6] text-[#e8a87c]">
+                    <p className="mt-5 border-t border-[#d18452]/14 pt-3.5 font-mono text-[11px] leading-[1.58] text-[#e8a87c]">
                       {principle.proof}
                     </p>
                   </article>
                 );
               })}
             </div>
-            </div>
           </div>
         </section>
 
-        {/* --------------------------------------------------------------
-            STAGE 4: PROJECTS & PRODUCTION APPS — DESKTOP SHOWCASE CARDS + MOBILE LIST (UNTOUCHED)
-           -------------------------------------------------------------- */}
-        <section
-          id="projects"
-          ref={setStageRef("projects")}
-          className="deck-stage open-stage-surface stage-scroll pt-24 pb-20 lg:overflow-hidden lg:pb-10"
-        >
-          {/* MOBILE / PHONE VIEW (< lg): 100% Untouched Scrollable Projects List */}
-          <div className="mx-auto w-full max-w-[1280px] px-6 sm:px-10 lg:hidden">
-            <div className="grid grid-cols-1 items-end gap-6">
-              <div>
-                <h2 className="font-display text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
-                  Selected Systems in Production
-                </h2>
-              </div>
-              <p className="text-pretty text-sm leading-[1.65] text-[#9b9186] sm:text-base">
-                Production platforms across autonomous AI workflows, mainnet blockchain explorers, on-chain treasuries, and enterprise identity.
-              </p>
-            </div>
-
-            <div className="mt-12 divide-y divide-[#d18452]/18 border-y border-[#d18452]/18">
-              {PROFILE.projects.map((project) => {
-                const ProjIcon = PROJECT_ICONS[project.id] ?? Cpu;
-                return (
-                  <article key={project.id} className="editorial-row group py-9 sm:px-5 sm:py-10">
-                    <div className="grid grid-cols-1 gap-8">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#e8a87c]">
-                          <ProjIcon className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-                          <span>{project.category}</span>
-                          <span aria-hidden="true" className="text-[#6d645b]">
-                            /
-                          </span>
-                          <span className="tabular-nums text-[#9b9186]">
-                            {project.period}
-                          </span>
-                        </div>
-
-                        <h3 className="font-display mt-2.5 text-2xl font-bold uppercase tracking-[-0.02em] text-[#f3efe9] sm:text-3xl">
-                          {project.name}
-                        </h3>
-
-                        <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#8a7f74]">
-                          {project.status}
-                        </p>
-
-                        <div className="mt-4 flex flex-wrap items-center gap-4">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              trackCaseStudyOpen(project.id, project.name);
-                              setSelectedCaseStudy(project);
-                            }}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#d18452]/40 bg-[#14110e] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white"
-                          >
-                            <span>Architecture &amp; Case Study</span>
-                            <ArrowUpRight className="h-3 w-3 text-[#d18452]" aria-hidden="true" />
-                          </button>
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => trackOutboundClick(`live_${project.id}`, "projects_mobile")}
-                              className="inline-flex items-center gap-1.5 py-0.5 font-mono text-xs text-[#e8a87c] underline decoration-[#d18452]/70 underline-offset-4 transition-colors hover:text-white hover:decoration-[#f3efe9]"
-                            >
-                              <span>{project.liveUrl.replace("https://", "")}</span>
-                              <ArrowUpRight className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-pretty text-base font-medium leading-[1.58] text-[#ebe3d9]">
-                          {project.tagline}
-                        </p>
-                        <div className="mt-4">
-                          <ProjectVisualPreview
-                            project={project}
-                            compact
-                            onLightboxChange={setLightboxOpen}
-                          />
-                        </div>
-                        <p className="mt-3 text-pretty text-sm leading-[1.68] text-[#a59b90]">
-                          {project.architecture}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-col justify-between gap-5">
-                        <ul className="space-y-2.5">
-                          {project.impact.map((point) => (
-                            <li
-                              key={point}
-                              className="flex items-start gap-2.5 text-pretty text-sm leading-[1.58] text-[#c5bbb0]"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#d18452]"
-                              />
-                              <span>{point}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <p className="font-mono text-[11px] leading-[1.7] text-[#c78b63]">
-                          {project.stack.join("  ·  ")}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            <div className="mt-10 flex justify-end">
-              <button
-                type="button"
-                onClick={() => goToStage(7)}
-                className="action-link inline-flex items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c] hover:text-white"
-              >
-                <span>Continue to Technologies</span>
-                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* DESKTOP / WEB VIEW (>= lg): One-by-One Layered Kinetic + Particle Showcase Card Deck */}
-          {(() => {
-            const activeProj = PROFILE.projects[projIdx] ?? PROFILE.projects[0];
-            const ActiveProjIcon = PROJECT_ICONS[activeProj.id] ?? Cpu;
-            const projPct = ((projIdx + 1) / PROFILE.projects.length) * 100;
-            const nextProj = PROFILE.projects[projIdx + 1];
-            return (
-              <div className="mx-auto hidden h-full w-full max-w-[1280px] flex-col justify-between px-6 sm:px-10 lg:flex lg:px-12">
-                {/* Header + Interactive Unnumbered Project Switcher */}
-                <div>
-                  <div className="grid grid-cols-12 items-end gap-8">
-                    <div className="col-span-7">
-                      <h2 className="font-display text-balance text-5xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9]">
-                        Selected Systems in Production
-                      </h2>
-                    </div>
-                    <p className="col-span-5 text-pretty text-sm leading-[1.65] text-[#9b9186] xl:text-base">
-                      Production platforms across autonomous AI workflows, mainnet explorers, on-chain treasuries, and enterprise identity.
-                    </p>
-                  </div>
-
-                  <div className="mt-7">
-                    <div className="flex items-center justify-between gap-4">
-                      {PROFILE.projects.map((p, idx) => {
-                        const isActive = idx === projIdx;
-                        const shortTitle =
-                          p.name === "SEDA Treasury & Governance"
-                            ? "SEDA Treasury"
-                            : p.name === "Enterprise DAO, DAOv2 & Hub"
-                              ? "Enterprise DAO"
-                              : p.name === "VeriFLY Identity WebViews"
-                                ? "VeriFLY"
-                                : p.name;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() =>
-                              stepDesktopItem("projects", idx, idx >= projIdx ? 1 : -1)
-                            }
-                            className={`flex flex-col items-start gap-1 py-1 text-left transition-colors ${
-                              isActive
-                                ? "text-[#f3efe9]"
-                                : "text-[#7a7066] hover:text-[#cfc5ba]"
-                            }`}
-                          >
-                            <span className="font-display text-sm font-bold uppercase tracking-[0.04em]">
-                              {shortTitle}
-                            </span>
-                            <span
-                              className={`tabular-nums font-mono text-[10px] uppercase tracking-[0.12em] ${
-                                isActive ? "text-[#d18452]" : "text-[#5f564e]"
-                              }`}
-                            >
-                              {p.period}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div className="relative mt-2.5 h-px w-full bg-[#d18452]/18">
-                      <div
-                        className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#d18452] via-[#e8a87c] to-[#f3efe9] shadow-[0_0_12px_rgba(209,132,82,0.8)] transition-[width] duration-500 ease-out"
-                        style={{ width: `${projPct}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Symmetrical Architectural Showcase Card: Layer 1 Kinetic Labels/Titles + Layer 2 Particle Content */}
-                <div
-                  ref={projCardRef}
-                  className="relative my-auto overflow-hidden rounded-[28px] border border-[#d18452]/26 bg-gradient-to-b from-[#171411]/95 to-[#0e0c0a]/98 p-6 shadow-[0_30px_90px_rgba(0,0,0,0.72)] lg:p-8"
-                >
-                  {/* Subtle top brushed copper edge shimmer */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#e8a87c]/75 to-transparent"
-                  />
-
-                  <div className="grid grid-cols-12 items-start gap-8">
-                    {/* Left Column: Kinetic Category/Title/Status + Live Link + Production Stack */}
-                    <div className="col-span-5 flex flex-col justify-between gap-6">
-                      <div>
-                        <div className="overflow-hidden">
-                          <div className="kinetic-label flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#e8a87c]">
-                            <ActiveProjIcon
-                              className="h-4 w-4 text-[#d18452]"
-                              aria-hidden="true"
-                            />
-                            <span>{activeProj.category}</span>
-                            <span aria-hidden="true" className="text-[#6d645b]">
-                              /
-                            </span>
-                            <span className="tabular-nums text-[#9b9186]">
-                              {activeProj.period}
-                            </span>
-                          </div>
-                        </div>
-
-                        <h3 className="font-display mt-3.5 text-4xl font-extrabold uppercase leading-[1.02] tracking-[-0.025em] text-[#f3efe9] xl:text-5xl">
-                          <KineticSplitTitle text={activeProj.name} />
-                        </h3>
-
-                        <div className="mt-2.5 overflow-hidden">
-                          <p className="kinetic-label font-mono text-xs uppercase tracking-[0.14em] text-[#8a7f74]">
-                            {activeProj.status}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 flex flex-wrap items-center gap-4 overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              trackCaseStudyOpen(activeProj.id, activeProj.name);
-                              setSelectedCaseStudy(activeProj);
-                            }}
-                            className="kinetic-label inline-flex items-center gap-1.5 rounded-full border border-[#e8a87c]/45 bg-[#d18452]/16 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#f3efe9] transition-colors hover:bg-[#d18452] hover:text-[#0b0a09]"
-                          >
-                            <span>Architecture &amp; Case Study</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-
-                          {activeProj.liveUrl && (
-                            <a
-                              href={activeProj.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => trackOutboundClick(`live_${activeProj.id}`, "projects_desktop")}
-                              className="kinetic-label inline-flex items-center gap-1.5 py-0.5 font-mono text-xs text-[#e8a87c] underline decoration-[#d18452]/70 underline-offset-4 transition-colors hover:text-white hover:decoration-[#f3efe9]"
-                            >
-                              <span>{activeProj.liveUrl.replace("https://", "")}</span>
-                              <ArrowUpRight
-                                className="h-3.5 w-3.5 text-[#d18452]"
-                                aria-hidden="true"
-                              />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="particle-content rounded-2xl border border-[#d18452]/18 bg-[#120f0d]/85 p-5">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#d18452]">
-                          Production Stack
-                        </p>
-                        <p className="mt-2.5 font-mono text-xs leading-[1.9] text-[#dfd5c9]">
-                          {activeProj.stack.join("   ·   ")}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Right Column: Particle-Materialized Tagline, Product Visual / Architecture Toggle & Impact */}
-                    <div className="col-span-7 flex flex-col justify-between gap-4 border-l border-[#d18452]/18 pl-8">
-                      <div>
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <p className="particle-content max-w-[46ch] text-pretty text-base font-medium leading-[1.52] text-[#f3efe9] xl:text-lg">
-                            {activeProj.tagline}
-                          </p>
-                          <div className="inline-flex shrink-0 rounded-lg border border-[#d18452]/22 bg-[#0b0a09] p-0.5">
-                            <button
-                              type="button"
-                              onClick={() => setProjViewMode("preview")}
-                              className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors ${
-                                projViewMode === "preview"
-                                  ? "bg-[#d18452]/22 text-[#f3efe9]"
-                                  : "text-[#8d8378] hover:text-[#d4c8ba]"
-                              }`}
-                            >
-                              Preview
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setProjViewMode("architecture")}
-                              className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.11em] transition-colors ${
-                                projViewMode === "architecture"
-                                  ? "bg-[#d18452]/22 text-[#f3efe9]"
-                                  : "text-[#8d8378] hover:text-[#d4c8ba]"
-                              }`}
-                            >
-                              Architecture
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="particle-content mt-3.5">
-                          {projViewMode === "preview" ? (
-                            <ProjectVisualPreview
-                              project={activeProj}
-                              compact
-                              onLightboxChange={setLightboxOpen}
-                            />
-                          ) : (
-                            <ProjectArchitectureDiagram
-                              nodes={activeProj.caseStudy.flowNodes}
-                              compact
-                            />
-                          )}
-                        </div>
-                      </div>
-
-                      <ul className="space-y-1.5 border-t border-[#d18452]/16 pt-3">
-                        {activeProj.impact.slice(0, 2).map((point) => (
-                          <li
-                            key={point}
-                            className="particle-content flex items-start gap-2.5 text-pretty text-xs leading-[1.55] text-[#d4cabf] xl:text-[13px]"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d18452]"
-                            />
-                            <span>{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Card Controls & Scroll Cue */}
-                <div className="flex items-center justify-between border-t border-[#d18452]/16 pt-5">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      disabled={projIdx === 0}
-                      onClick={() => stepDesktopItem("projects", projIdx - 1, -1)}
-                      aria-label="Previous project"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d18452]/35 text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-                    >
-                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={projIdx === PROFILE.projects.length - 1}
-                      onClick={() => stepDesktopItem("projects", projIdx + 1, 1)}
-                      aria-label="Next project"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d18452]/35 text-[#e8a87c] transition-colors hover:border-[#f3efe9] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-                    >
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  {nextProj ? (
-                    <button
-                      type="button"
-                      onClick={() => stepDesktopItem("projects", projIdx + 1, 1)}
-                      className="action-link inline-flex items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c] hover:text-white"
-                    >
-                      <span>Scroll for {nextProj.name}</span>
-                      <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => goToStage(7)}
-                      className="action-link inline-flex items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c] hover:text-white"
-                    >
-                      <span>Continue to Technologies</span>
-                      <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })()}
-        </section>
-
-        {/* --------------------------------------------------------------
-            STAGE 5: TECHNOLOGIES — Z-AXIS CARD-OVER SHEET WITH ROUNDED CORNERS & PARTICLE BORDER
-           -------------------------------------------------------------- */}
+        {/* ------------------------------------------------------------------
+            CHAPTER 6: TECHNOLOGIES (Atmospheric Band)
+           ------------------------------------------------------------------ */}
         <section
           id="technologies"
-          ref={setStageRef("technologies")}
-          className="deck-stage-sheet z-sheet-surface"
+          ref={setSectionRef("technologies")}
+          className="section-anchor band-atmospheric section-band"
         >
-          <SheetParticleBorder active={activeSheetId === "technologies"} />
-          <div
-            ref={setScrollRef("technologies")}
-            className="stage-scroll relative z-10 flex h-full w-full flex-col pt-10 pb-12 sm:pt-12 sm:pb-14"
-          >
-            <div className="mx-auto my-auto w-full max-w-[1280px] px-6 sm:px-10 lg:px-12">
-              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="reveal-band site-container">
+            <div className="site-grid items-end">
               <div className="lg:col-span-7">
-                <h2 className="font-display text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452]">
+                  Systems Toolkit
+                </p>
+                <h2 className="font-display mt-2 text-balance text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#f3efe9] sm:text-5xl">
                   Production Stack &amp; Systems Toolkit
                 </h2>
               </div>
               <p className="text-pretty text-base leading-[1.65] text-[#9b9186] lg:col-span-5">
-                Chosen for strict type safety, predictable concurrency, and long-term maintainability across browser, cloud, AI, and decentralized networks.
+                Chosen for strict type safety, predictable concurrency, and
+                long-term maintainability across browser, cloud, AI, and
+                decentralized networks.
               </p>
             </div>
 
@@ -2579,13 +2386,18 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                 return (
                   <div
                     key={group.id}
-                    className="editorial-row grid grid-cols-1 gap-4 py-6 lg:grid-cols-12 lg:items-baseline lg:gap-8"
-                    onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
+                    className="editorial-row site-grid row-inset py-6 lg:items-baseline"
+                    onPointerEnter={(e) =>
+                      triggerHoverFocus(e.currentTarget, 0.72)
+                    }
                     onPointerLeave={clearHoverFocus}
                   >
                     <div className="lg:col-span-4">
                       <div className="flex items-center gap-2.5">
-                        <TechIcon className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
+                        <TechIcon
+                          className="h-4 w-4 text-[#d18452]"
+                          aria-hidden="true"
+                        />
                         <h3 className="font-display text-base font-bold uppercase tracking-[-0.01em] text-[#f3efe9]">
                           {group.title}
                         </h3>
@@ -2601,160 +2413,169 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
                 );
               })}
             </div>
-            </div>
           </div>
         </section>
 
-        {/* --------------------------------------------------------------
-            STAGE 6: CONTACT — FINAL Z-AXIS CARD-OVER SHEET WITH ROUNDED CORNERS & PARTICLE BORDER
-           -------------------------------------------------------------- */}
+        {/* ------------------------------------------------------------------
+            CHAPTER 7: CONTACT & FOOTER (Direct Links Only — Zero Form Clutter)
+           ------------------------------------------------------------------ */}
         <section
           id="contact"
-          ref={setStageRef("contact")}
-          className="deck-stage-sheet z-sheet-surface"
+          ref={setSectionRef("contact")}
+          className="section-anchor band-solid section-band pb-14 sm:pb-16"
         >
-          <SheetParticleBorder active={activeSheetId === "contact"} />
-          <div
-            ref={setScrollRef("contact")}
-            className="stage-scroll relative z-10 flex h-full w-full flex-col pt-10 pb-12 sm:pt-12 sm:pb-14"
-          >
-            <div className="mx-auto my-auto w-full max-w-[1280px] px-6 sm:px-10 lg:px-12">
-              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-                {/* Left Column: Direct Editorial Identity & Instant Links */}
-                <div className="lg:col-span-6">
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#d18452]/30 bg-[#14110e] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.11em] text-[#e8d9c8]">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"
-                    />
-                    <span>{PROFILE.availabilityBadge}</span>
-                  </span>
-                  <h2 className="font-display mt-4 max-w-[15ch] text-balance text-4xl font-extrabold uppercase tracking-[-0.035em] text-[#f3efe9] sm:text-5xl lg:leading-[1.02]">
-                    Let’s build something resilient.
-                  </h2>
-                  <p className="mt-4 max-w-[50ch] text-pretty text-sm leading-[1.68] text-[#9b9186] sm:text-base">
-                    Open to senior, staff, and founding fullstack engineering roles, founder collaborations in AI and Web3, and focused B2B product builds outside the crypto/AI space.
-                  </p>
-
-                  {/* 10-Second Recruiter Screening Snapshot */}
-                  <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-[#d18452]/18 bg-[#120f0d]/85 p-3.5 font-mono text-[11px] sm:grid-cols-4">
-                    <div>
-                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#8a7f74]">Start</span>
-                      <span className="text-[#f3efe9]">Immediate</span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#8a7f74]">Tracks</span>
-                      <span className="text-[#f3efe9]">FTE or B2B</span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#8a7f74]">Overlap</span>
-                      <span className="text-[#f3efe9]">EU · UK · US-E</span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#8a7f74]">Response</span>
-                      <span className="text-[#e8a87c]">&lt; 24 Hours</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-8 divide-y divide-[#d18452]/18 border-y border-[#d18452]/18">
-                    <div className="editorial-row flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
-                      <a
-                        href={`mailto:${PROFILE.email}`}
-                        onClick={() => trackOutboundClick("email", "contact")}
-                        className="action-link inline-flex items-center gap-2.5 text-lg font-medium tracking-[-0.015em] text-[#f3efe9] sm:text-xl"
-                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.9)}
-                        onPointerLeave={clearHoverFocus}
-                      >
-                        <span>{PROFILE.email}</span>
-                        <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={handleCopyEmail}
-                        className="action-link inline-flex w-fit items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c] hover:text-white"
-                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.72)}
-                        onPointerLeave={clearHoverFocus}
-                      >
-                        {copiedEmail ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Copy</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    <a
-                      href={PROFILE.cvPath}
-                      download="Nikola_Cehic_CV.pdf"
-                      onClick={() => trackCvDownload("contact")}
-                      className="editorial-row group flex items-center justify-between py-4"
-                      onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.8)}
-                      onPointerLeave={clearHoverFocus}
-                    >
-                      <span className="text-base font-medium text-[#e2d9ce] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white">
-                        Download Latest CV (PDF)
-                      </span>
-                      <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c]">
-                        <span>CV PDF</span>
-                        <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </a>
-
-                    <div className="editorial-row flex items-center justify-between py-4">
-                      <a
-                        href={PROFILE.linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackOutboundClick("linkedin", "contact")}
-                        className="action-link inline-flex items-center gap-2 text-base font-medium text-[#e2d9ce] hover:text-white"
-                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.75)}
-                        onPointerLeave={clearHoverFocus}
-                      >
-                        <span>LinkedIn</span>
-                        <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
-                      </a>
-                      <a
-                        href={PROFILE.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackOutboundClick("github", "contact")}
-                        className="action-link inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-[#e8a87c] hover:text-white"
-                        onPointerEnter={(e) => triggerHoverFocus(e.currentTarget, 0.75)}
-                        onPointerLeave={clearHoverFocus}
-                      >
-                        <span>GitHub @NikolaCehic</span>
-                        <ArrowUpRight className="h-4 w-4 text-[#d18452]" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Column: Interactive Quick Message & 15-Min Intro Panel */}
-                <div className="lg:col-span-6">
-                  <ContactConversionPanel
-                    initialTab={contactTab}
-                    initialIntent={contactIntent}
-                    initialMessage={contactNote}
-                  />
-                </div>
+          <div className="reveal-band site-container">
+            <div className="site-grid items-start">
+              {/* Left 5 Columns: Direct Closing Statement */}
+              <div className="lg:col-span-5">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#d18452]">
+                  Direct Contact
+                </p>
+                <h2 className="font-display mt-2.5 max-w-[14ch] text-balance text-3xl font-extrabold uppercase tracking-[-0.035em] text-[#f3efe9] sm:text-5xl lg:leading-[1.02]">
+                  Let’s build something resilient.
+                </h2>
+                <p className="mt-4 max-w-[44ch] text-pretty text-sm leading-[1.68] text-[#a59b90] xl:text-base">
+                  Open to full-time remote Senior Fullstack &amp; Product
+                  Engineering roles or focused 4–8 week product and architecture
+                  builds.
+                </p>
+                <p className="mt-6 font-mono text-xs uppercase tracking-[0.12em] text-[#8d8378]">
+                  Belgrade (CET) · EU, UK &amp; US-East overlap
+                </p>
               </div>
 
-              <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#7c7267]">
-                <span>
-                  © 2026 {PROFILE.name} — {PROFILE.location}
-                </span>
-                <span className="text-[#8d8378]">
-                  Direct interviews &amp; technical intros · CET / US East overlap
-                </span>
-              </footer>
+              {/* Right 7 Columns: Clean Direct-Links Ledger (Email, CV, GitHub, LinkedIn) */}
+              <div className="lg:col-span-7">
+                <div className="divide-y divide-[#d18452]/18 border-y border-[#d18452]/18">
+                  {/* Email + Copy */}
+                  <div className="editorial-row row-inset flex flex-col justify-between gap-3 py-5 sm:flex-row sm:items-center">
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      onClick={() => trackOutboundClick("email", "contact")}
+                      className="action-link inline-flex items-center gap-3 text-base font-medium tracking-[-0.015em] text-[#f3efe9] sm:text-lg xl:text-xl"
+                      onPointerEnter={(e) =>
+                        triggerHoverFocus(e.currentTarget, 0.9)
+                      }
+                      onPointerLeave={clearHoverFocus}
+                    >
+                      <Mail
+                        className="h-4 w-4 shrink-0 text-[#d18452]"
+                        aria-hidden="true"
+                      />
+                      <span>{PROFILE.email}</span>
+                      <ArrowUpRight
+                        className="h-4 w-4 shrink-0 text-[#d18452]"
+                        aria-hidden="true"
+                      />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyEmail("contact")}
+                      className="action-link inline-flex w-fit items-center gap-2 py-1 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c] hover:text-white"
+                      onPointerEnter={(e) =>
+                        triggerHoverFocus(e.currentTarget, 0.72)
+                      }
+                      onPointerLeave={clearHoverFocus}
+                    >
+                      <CopyIconSwap copied={copiedEmail} />
+                      <span>{copiedEmail ? "Copied" : "Copy"}</span>
+                    </button>
+                  </div>
+
+                  {/* CV PDF */}
+                  <a
+                    href={PROFILE.cvPath}
+                    download="Nikola_Cehic_CV.pdf"
+                    onClick={() => trackCvDownload("contact")}
+                    className="editorial-row row-inset group flex items-center justify-between gap-4 py-5"
+                    onPointerEnter={(e) =>
+                      triggerHoverFocus(e.currentTarget, 0.8)
+                    }
+                    onPointerLeave={clearHoverFocus}
+                  >
+                    <span className="text-base font-medium text-[#e2d9ce] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white">
+                      Download Latest CV (PDF)
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c]">
+                      <span>CV PDF</span>
+                      <ArrowDownToLine
+                        className="h-4 w-4"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </a>
+
+                  {/* GitHub */}
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackOutboundClick("github", "contact")}
+                    className="editorial-row row-inset group flex items-center justify-between gap-4 py-5"
+                    onPointerEnter={(e) =>
+                      triggerHoverFocus(e.currentTarget, 0.75)
+                    }
+                    onPointerLeave={clearHoverFocus}
+                  >
+                    <span className="inline-flex items-center gap-3 text-base font-medium text-[#e2d9ce] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="h-4 w-4 shrink-0 text-[#d18452]"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                      </svg>
+                      <span>GitHub</span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-2 font-mono text-xs tracking-[0.06em] text-[#e8a87c]">
+                      <span>@NikolaCehic</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </a>
+
+                  {/* LinkedIn */}
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackOutboundClick("linkedin", "contact")}
+                    className="editorial-row row-inset group flex items-center justify-between gap-4 py-5"
+                    onPointerEnter={(e) =>
+                      triggerHoverFocus(e.currentTarget, 0.75)
+                    }
+                    onPointerLeave={clearHoverFocus}
+                  >
+                    <span className="inline-flex items-center gap-3 text-base font-medium text-[#e2d9ce] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="h-4 w-4 shrink-0 text-[#d18452]"
+                        aria-hidden="true"
+                      >
+                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                      </svg>
+                      <span>LinkedIn</span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-2 font-mono text-xs tracking-[0.06em] text-[#e8a87c]">
+                      <span>/in/nikolacehic</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </a>
+                </div>
+              </div>
             </div>
+
+            <footer className="row-inset mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#d18452]/14 pt-6 font-mono text-xs text-[#948a80]">
+              <span>
+                © 2026 {PROFILE.name} — {PROFILE.location}
+              </span>
+              <span>
+                Direct interviews &amp; technical intros · EU / UK / US-East
+                overlap
+              </span>
+            </footer>
           </div>
         </section>
       </main>
@@ -2763,13 +2584,27 @@ export function PortfolioShell({ heroAvatarSrc }: PortfolioShellProps) {
       <CaseStudyDrawer
         project={selectedCaseStudy}
         onClose={() => setSelectedCaseStudy(null)}
-        onBookWithContext={(proj) =>
-          openContactWith(
-            "booking",
-            "Senior / Staff Role",
-            `Reviewed the ${proj.name} case study—would love to schedule a 15-min intro.`
-          )
-        }
+        onBookWithContext={() => openContact()}
+      />
+
+      {/* 1-Page Recruiter & CTO Technical Brief Modal (/#brief) */}
+      <TechnicalBriefModal
+        open={briefOpen}
+        onClose={() => {
+          setBriefOpen(false);
+          if (
+            typeof window !== "undefined" &&
+            window.location.hash.startsWith("#brief")
+          ) {
+            const cleanUrl =
+              activeSectionRef.current !== "top"
+                ? `${window.location.pathname}${window.location.search}#${activeSectionRef.current}`
+                : `${window.location.pathname}${window.location.search}`;
+            window.history.replaceState(null, "", cleanUrl);
+          }
+        }}
+        onBookCall={() => openContact()}
+        onInspectProject={(proj) => setSelectedCaseStudy(proj)}
       />
     </div>
   );

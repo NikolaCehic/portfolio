@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
   const email = sanitizeSingleLine(body.email ?? "", 254);
   const name = sanitizeSingleLine(body.name ?? "", 120);
-  const intent = sanitizeSingleLine(body.intent ?? "Senior / Staff Role", 80);
+  const intent = sanitizeSingleLine(body.intent ?? "Senior Engineering Role", 80);
   const channel = body.channel === "booking" ? "booking" : "message";
   const preferredSlot = sanitizeSingleLine(body.preferredSlot ?? "", 140);
   const message = (body.message ?? "").trim().slice(0, 4000);

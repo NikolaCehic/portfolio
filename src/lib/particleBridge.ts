@@ -28,6 +28,17 @@ export interface ParticleBridgeState {
   bgDim: number;
 }
 
+/** Shared Angle 1 start camera for the 3-way orbital Hero intro (prevents Frame-0 camera snap). */
+export const INTRO_CAM_START = {
+  x: -9.2,
+  y: -2.6,
+  z: 5.6,
+  lx: 1.4,
+  ly: 0.2,
+  lz: -1.2,
+  gather: 1.0,
+} as const;
+
 export const particleBridge: ParticleBridgeState = {
   morphIndex: 0,
   scrollVelocity: 0,
@@ -41,13 +52,13 @@ export const particleBridge: ParticleBridgeState = {
   shockY: 0,
   shockEnergy: 0,
   introActive: true,
-  introGather: 1,
-  introCamX: -8.2,
-  introCamY: -2.4,
-  introCamZ: 6.4,
-  introLookX: 1.0,
-  introLookY: 0.1,
-  introLookZ: -1.0,
+  introGather: INTRO_CAM_START.gather,
+  introCamX: INTRO_CAM_START.x,
+  introCamY: INTRO_CAM_START.y,
+  introCamZ: INTRO_CAM_START.z,
+  introLookX: INTRO_CAM_START.lx,
+  introLookY: INTRO_CAM_START.ly,
+  introLookZ: INTRO_CAM_START.lz,
   bgDim: 0,
 };
 

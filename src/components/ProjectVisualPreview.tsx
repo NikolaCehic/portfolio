@@ -34,17 +34,17 @@ function ProductionArtifactFrame({
 }) {
   if (type === "treasury") {
     return (
-      <div className={`rounded-2xl border border-[#d18452]/24 bg-[#110e0c] ${compact ? "p-3.5" : "p-5"}`}>
-        <div className="flex items-center justify-between border-b border-[#d18452]/16 pb-2.5">
+      <div className={`rounded-2xl border border-[#d18452]/24 bg-[#110e0c] ${compact ? "flex min-h-[228px] flex-col justify-between p-4" : "p-5"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d18452]/16 pb-2.5">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#e8a87c]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#d18452]" aria-hidden="true" />
             <span>SEDA Treasury · Cosmos Group Multisig</span>
           </div>
           <span className="rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 font-mono text-[9px] uppercase text-emerald-300">
             3 / 5 Signed
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2.5">
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <div className="rounded-lg border border-[#d18452]/18 bg-[#171310] p-2.5">
             <div className="font-mono text-[9px] uppercase text-[#8d8378]">Treasury TVL</div>
             <div className="font-display mt-0.5 text-lg font-bold tabular-nums text-[#f3efe9]">$30M+</div>
@@ -67,17 +67,17 @@ function ProductionArtifactFrame({
 
   if (type === "dao") {
     return (
-      <div className={`rounded-2xl border border-[#d18452]/24 bg-[#110e0c] ${compact ? "p-3.5" : "p-5"}`}>
-        <div className="flex items-center justify-between border-b border-[#d18452]/16 pb-2.5">
+      <div className={`rounded-2xl border border-[#d18452]/24 bg-[#110e0c] ${compact ? "flex min-h-[228px] flex-col justify-between p-4" : "p-5"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d18452]/16 pb-2.5">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#e8a87c]">
-            <Layers className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
+            <Layers className="h-3.5 w-3.5 shrink-0 text-[#d18452]" aria-hidden="true" />
             <span>Enterprise DAOv2 &amp; Hub · Live Stream</span>
           </div>
           <span className="font-mono text-[9px] uppercase text-[#9b9186]">
             Apache Pulsar · CosmWasm
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2.5">
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <div className="rounded-lg border border-[#d18452]/18 bg-[#171310] p-2.5">
             <div className="font-mono text-[9px] uppercase text-[#8d8378]">Live DAOs</div>
             <div className="font-display mt-0.5 text-lg font-bold tabular-nums text-[#f3efe9]">300+</div>
@@ -91,39 +91,40 @@ function ProductionArtifactFrame({
             <div className="font-mono mt-1 text-[11px] text-[#f3efe9]">NestJS + Pulsar</div>
           </div>
         </div>
-        <div className="mt-2.5 flex items-center justify-between rounded-lg border border-[#d18452]/14 bg-[#0b0a09] px-3 py-2 font-mono text-[10px] text-[#b8aea2]">
+        <div className="mt-2.5 flex items-center rounded-lg border border-[#d18452]/14 bg-[#0b0a09] px-3 py-2 font-mono text-[10px] text-[#b8aea2]">
           <span>cross-chain.treasury.exec · 1-click staking</span>
-          <span className="text-emerald-400">● Mainnet</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`rounded-2xl border border-[#d18452]/24 bg-[#110e0c] ${compact ? "p-3.5" : "p-5"}`}>
-      <div className="flex items-center justify-between border-b border-[#d18452]/16 pb-2.5">
+    <div className={`rounded-2xl border border-[#d18452]/24 bg-[#110e0c] ${compact ? "flex min-h-[228px] flex-col p-4" : "p-5"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d18452]/16 pb-2.5">
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#e8a87c]">
-          <Fingerprint className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
+          <Fingerprint className="h-3.5 w-3.5 shrink-0 text-[#d18452]" aria-hidden="true" />
           <span>VeriFLY · Embedded Mobile WebView Bridge</span>
         </div>
         <span className="font-mono text-[9px] uppercase text-[#9b9186]">
           iOS · Android · Tier-1 Compliance
         </span>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2.5">
-        <div className="rounded-lg border border-[#d18452]/18 bg-[#171310] p-2.5">
-          <div className="font-mono text-[9px] uppercase text-[#8d8378]">Host SDK</div>
-          <div className="font-mono mt-1 text-[11px] text-[#f3efe9]">Biometric Capture</div>
-        </div>
-        <div className="rounded-lg border border-[#d18452]/18 bg-[#171310] p-2.5">
-          <div className="font-mono text-[9px] uppercase text-[#8d8378]">JS Bridge</div>
-          <div className="font-mono mt-1 text-[11px] text-[#e8a87c]">Encrypted Token</div>
-        </div>
-        <div className="rounded-lg border border-[#d18452]/18 bg-[#171310] p-2.5">
-          <div className="font-mono text-[9px] uppercase text-[#8d8378]">React WebView</div>
-          <div className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-emerald-300">
-            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-            <span>Pass Verified</span>
+      <div className={compact ? "flex flex-1 items-center py-3" : "mt-4"}>
+        <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div className="rounded-lg border border-[#d18452]/18 bg-[#171310] p-3">
+            <div className="font-mono text-[9px] uppercase text-[#8d8378]">Host SDK</div>
+            <div className="font-mono mt-1 text-[11px] text-[#f3efe9]">Biometric Capture</div>
+          </div>
+          <div className="rounded-lg border border-[#d18452]/18 bg-[#171310] p-3">
+            <div className="font-mono text-[9px] uppercase text-[#8d8378]">JS Bridge</div>
+            <div className="font-mono mt-1 text-[11px] text-[#e8a87c]">Encrypted Token</div>
+          </div>
+          <div className="rounded-lg border border-[#d18452]/18 bg-[#171310] p-3">
+            <div className="font-mono text-[9px] uppercase text-[#8d8378]">React WebView</div>
+            <div className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-emerald-300">
+              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+              <span>Pass Verified</span>
+            </div>
           </div>
         </div>
       </div>
@@ -140,9 +141,7 @@ export function ProjectVisualPreview({
   const [activeIdx, setActiveIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  useEffect(() => {
-    setActiveIdx(0);
-  }, [project.id]);
+  const safeIdx = activeIdx < visuals.length ? activeIdx : 0;
 
   useEffect(() => {
     onLightboxChange?.(lightboxOpen);
@@ -151,7 +150,12 @@ export function ProjectVisualPreview({
   useEffect(() => {
     if (!lightboxOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxOpen(false);
+      if (e.key === "Escape") {
+        // Capture-phase stop prevents CaseStudyDrawer beneath from closing simultaneously
+        e.preventDefault();
+        e.stopPropagation();
+        setLightboxOpen(false);
+      }
       if (e.key === "ArrowRight" && visuals.length > 1) {
         setActiveIdx((i) => (i + 1) % visuals.length);
       }
@@ -159,8 +163,8 @@ export function ProjectVisualPreview({
         setActiveIdx((i) => (i - 1 + visuals.length) % visuals.length);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [lightboxOpen, visuals.length]);
 
   if (visuals.length === 0) {
@@ -170,7 +174,7 @@ export function ProjectVisualPreview({
     return null;
   }
 
-  const current = visuals[activeIdx] ?? visuals[0];
+  const current = visuals[safeIdx] ?? visuals[0];
 
   return (
     <>
@@ -195,8 +199,8 @@ export function ProjectVisualPreview({
                     type="button"
                     onClick={() => setActiveIdx(idx)}
                     aria-label={`View screenshot ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all ${
-                      idx === activeIdx
+                    className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out ${
+                      idx === safeIdx
                         ? "w-4 bg-[#d18452]"
                         : "w-1.5 bg-[#d18452]/30 hover:bg-[#e8a87c]/70"
                     }`}
@@ -216,12 +220,12 @@ export function ProjectVisualPreview({
           </div>
         </div>
 
-        {/* Fixed Aspect Ratio Image Container (0 CLS, GPU-composited hover zoom) */}
+        {/* Fixed Aspect / Responsive Height Container (0 CLS, zero 1440x900/1280x720 card overflow!) */}
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
           className={`group relative block w-full overflow-hidden rounded-xl bg-[#0b0a09] text-left ${
-            compact ? "aspect-[2/1]" : "aspect-[16/10]"
+            compact ? "h-[192px]" : "aspect-[16/10]"
           }`}
         >
           <Image
@@ -229,7 +233,7 @@ export function ProjectVisualPreview({
             alt={current.alt}
             fill
             sizes={compact ? "(max-width: 1024px) 100vw, 620px" : "(max-width: 1024px) 100vw, 720px"}
-            className={`object-cover object-top transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03] ${
+            className={`object-cover object-top transition-[transform,filter] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] ${
               current.lightUi
                 ? "brightness-[0.94] contrast-[1.02] group-hover:brightness-100"
                 : ""

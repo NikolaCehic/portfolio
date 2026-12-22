@@ -24,6 +24,7 @@ interface ContentParticleMorphProps {
   slotRef: React.MutableRefObject<1 | 2>;
   progressRef: React.MutableRefObject<number>;
   activeRef: React.MutableRefObject<boolean>;
+  readyRef?: React.MutableRefObject<boolean>;
   slot1: MorphPairSpec;
   slot2: MorphPairSpec;
 }
@@ -294,6 +295,7 @@ export function ContentParticleMorph({
   slotRef,
   progressRef,
   activeRef,
+  readyRef,
   slot1,
   slot2,
 }: ContentParticleMorphProps) {
@@ -336,10 +338,10 @@ export function ContentParticleMorph({
     let geo1 = buildGeometryForPair(slot1, window.innerWidth, window.innerHeight, particleCount);
     let geo2: THREE.BufferGeometry | null = null;
 
-    // Build slot 2 geometry lazily on idle so mounting is instantaneous
+    // Build slot 2 geometry shortly after mount so How I Work <-> Projects is pre-warmed
     const idleTimer = window.setTimeout(() => {
       geo2 = buildGeometryForPair(slot2, window.innerWidth, window.innerHeight, particleCount);
-    }, 320);
+    }, 120);
 
     const uniforms = {
       uProgress: { value: 0 },
@@ -361,6 +363,7 @@ export function ContentParticleMorph({
     const points = new THREE.Points(geo1, material);
     scene.add(points);
     renderer.compile(scene, camera);
+    if (readyRef) readyRef.current = true;
 
     let ptrX = 0;
     let ptrY = 0;
@@ -430,6 +433,7 @@ export function ContentParticleMorph({
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      if (readyRef) readyRef.current = false;
       window.clearTimeout(idleTimer);
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onPointerMove);
@@ -442,7 +446,7 @@ export function ContentParticleMorph({
         host.removeChild(renderer.domElement);
       }
     };
-  }, [activeRef, progressRef, slot1, slot2, slotRef]);
+  }, [activeRef, progressRef, readyRef, slot1, slot2, slotRef]);
 
   return (
     <div

@@ -90,7 +90,7 @@ export function trackBookCallStarted(provider: "cal_com" | "fallback") {
 export function trackBookCallCompleted(params: {
   booking_uid?: string;
   event_title?: string;
-  provider: "cal_com";
+  provider: "cal_com" | "google_calendar_hold" | "ics_download" | "fallback";
 }) {
   trackEvent("book_call_completed", params);
 }

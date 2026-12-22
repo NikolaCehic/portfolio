@@ -7,7 +7,7 @@ GitHub: https://github.com/NikolaCehic
 LinkedIn: https://www.linkedin.com/in/nikolacehic/
 Email: nikola95cehic@gmail.com
 Location: Belgrade, Serbia (CET / UTC+1) · Remote Worldwide (EU, UK & US East Coast overlap)
-Availability: Immediate start (0-day notice) — open to full-time remote Senior, Staff, or Founding Fullstack & Product Engineering roles, or focused paid B2B architecture/v1 product engagements.
+Availability: Immediate start — open to full-time remote Senior Fullstack & Product Engineering roles, or focused 4–8 week B2B architecture and v1 product builds. Remote worldwide with EU, UK & US East overlap.
 Case Studies:
 - https://www.nikolacehic.xyz/case-studies/docket-console
 - https://www.nikolacehic.xyz/case-studies/seda-explorer
@@ -34,7 +34,11 @@ He has shipped production software for venture-backed AI and L1 Web3 infrastruct
   - Separated deterministic computation from LLM reasoning: TypeScript and integer-micro currency math compute every number and 372 audit rules with 90-day historical replay, while Bedrock/Anthropic generate explanations and drafts.
   - Enforced PostgreSQL 18 forced Row-Level Security on every tenant table behind a single `withBrand` transaction boundary, paired with an AWS Lambda Token Broker.
   - Built a custom WebAuthn passkey signing fork (`@docket/signing`) and Temporal replay gates so every outbound mutation requires a cryptographically signed approval and supports deterministic one-click undo.
-  - Delivered a 6-repo, 30-package boundary-enforced monorepo including React 19 web console, Mobile PWA with Pulse voice briefings, standalone OpenAPI-generated Amazon SP-API/Ads SDK, and a one-command synthetic local cloud for full-flow E2E testing.
+- **Hard Invariants & Trade-offs**:
+  - All tenant queries execute inside one `withBrand` transaction setting `SET LOCAL` tenant context under PostgreSQL 18 forced RLS; OAuth tokens stay inside an AWS Lambda Token Broker (prevents missed-WHERE cross-tenant leaks; accepts stricter PgBouncer transaction-pooling discipline).
+  - Zero LLM arithmetic or unguarded API writes—integer-micro math + 372 audit rules sit behind `@docket/signing` WebAuthn passkeys and Temporal replay gates (accepts explicit approval latency in exchange for zero unverified live mutations).
+  - Quota-brokered rate limiting + outbox puller on Temporal ECS workers, verified against a one-command synthetic local cloud (prevents SP-API throttling cascades and dual-write drift).
+- **Outcome**: 15 operational verticals, 6-repo / 30-package monorepo, one-command synthetic local cloud for full-flow E2E verification.
 
 ### 2. SEDA Explorer — Mainnet L1 Block & Oracle Explorer (2024 – 2026 · Senior Fullstack Engineer)
 - **Live URL**: https://explorer.seda.xyz
@@ -43,7 +47,10 @@ He has shipped production software for venture-backed AI and L1 Web3 infrastruct
 - **Key Architecture Decisions**:
   - Engineered Go KV-store event publishers streaming Protobuf payloads via AWS SQS into normalized PostgreSQL read models.
   - Exposed typed Node.js + Prisma APIs consumed by a signal-driven React/TypeScript frontend sharing versioned design-system tokens with SEDA Treasury.
-- **Outcome**: Owned the full vertical end-to-end (Go indexers → SQL read models → APIs → production mainnet UI) for a $22M+ backed L1 network (Coinbase Ventures, CoinFund, Hack VC).
+- **Hard Invariants & Trade-offs**:
+  - Chain ingestion decoupled from public reads via Go KV-store Protobuf publishers → AWS SQS → idempotent normalized PostgreSQL read models (prevents block bursts/backfills starving validator RPCs; accepts eventual consistency across the SQS hop).
+  - Typed contracts end-to-end from Protobuf schemas through PostgreSQL read models into Prisma/Node.js APIs (prevents silent schema drift across Cosmos SDK module upgrades).
+- **Outcome**: Primary engineer owning the full vertical end-to-end (Go indexers → SQL read models → APIs → production mainnet UI at https://explorer.seda.xyz).
 
 ### 3. SEDA Treasury & Governance — On-Chain Multisig Platform (2024 – 2026 · Senior Fullstack Engineer)
 - **Stack**: Cosmos SDK Group Module, CosmJS, Protobuf/Amino, React, TypeScript, Design Systems.
@@ -65,7 +72,7 @@ He has shipped production software for venture-backed AI and L1 Web3 infrastruct
 
 ## Career Timeline
 - **Apr 2026 – Present**: Docket — Founder & Principal Architect (Remote · AI Systems / Multi-Agent B2B SaaS)
-- **Apr 2024 – Apr 2026**: SEDA — Senior Fullstack Engineer (Remote · $22M+ L1 Data Infrastructure)
+- **Apr 2024 – Apr 2026**: SEDA — Senior Fullstack Engineer (Remote · Chain-Agnostic L1 Oracle & Data Infrastructure)
 - **Dec 2022 – Apr 2024**: Terraform Labs — Senior Fullstack Engineer (Remote · Governance & Real-Time Data)
 - **May 2022 – Dec 2022**: TX Services (JobCloud) — Frontend Engineer (Belgrade · Switzerland's largest recruitment marketplace; NestJS/GraphQL, Nx monorepo)
 - **Dec 2020 – May 2022**: Daon — Frontend Engineer & VeriFLY Frontend Lead (Belgrade · Biometric Identity & FinTech)
@@ -87,7 +94,7 @@ He has shipped production software for venture-backed AI and L1 Web3 infrastruct
 A: Nikola Ćehić is a Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across AI agent systems, Go/PostgreSQL distributed backends, L1 blockchain infrastructure, and enterprise biometric identity.
 
 **Q: What roles is Nikola Ćehić open to?**
-A: Immediately available (0-day notice) for full-time remote Senior, Staff, or Founding Fullstack / Product Engineer roles (EU, UK, and US East Coast overlap), or focused paid B2B engagements shipping a production v1 or stabilizing distributed backends.
+A: Immediately available (0-day notice) for full-time remote Senior Fullstack / Product Engineer roles (EU, UK, and US East Coast overlap), or focused paid B2B engagements shipping a production v1 or stabilizing distributed backends.
 
 **Q: What is Nikola Ćehić's primary tech stack?**
 A: TypeScript, React / Next.js, Go, Node.js / NestJS, PostgreSQL (including Row-Level Security), Temporal durable workflows, AWS (ECS, Lambda, SQS), WebAuthn, and production AI workflows (Anthropic / Amazon Bedrock).

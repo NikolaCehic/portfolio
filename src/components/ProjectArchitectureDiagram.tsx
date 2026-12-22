@@ -22,16 +22,21 @@ export function ProjectArchitectureDiagram({
 
   return (
     <div
+      data-overlay-scroll={compact ? "true" : undefined}
       aria-label="System architecture flow"
       className={`rounded-2xl border border-[#d18452]/20 bg-[#0d0b09]/95 ${
-        compact ? "p-4" : "p-5"
+        compact ? "max-h-[clamp(185px,25vh,256px)] overflow-y-auto p-3.5" : "p-5"
       }`}
     >
       <div className="mb-3 flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#d18452]">
-          System Architecture Flow
+        <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#d18452]">
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full bg-[#e8a87c] shadow-[0_0_8px_rgba(232,168,124,0.85)]"
+          />
+          <span>System Architecture Flow</span>
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6d645b]">
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#948a80]">
           01 → 0{nodes.length}
         </span>
       </div>
@@ -40,7 +45,7 @@ export function ProjectArchitectureDiagram({
         {nodes.map((node, idx) => (
           <div
             key={node.label}
-            className={`flex flex-col justify-between rounded-lg border border-[#d18452]/22 bg-[#15120f] ${
+            className={`group relative flex flex-col justify-between overflow-hidden rounded-lg border border-[#d18452]/22 bg-[#15120f] transition-colors duration-200 hover:border-[#e8a87c]/48 hover:bg-[#191511] ${
               compact ? "px-3 py-2" : "px-3.5 py-2.5"
             }`}
           >
@@ -49,12 +54,20 @@ export function ProjectArchitectureDiagram({
                 0{idx + 1}
               </span>
               {idx < nodes.length - 1 && (
-                <span
+                <div
                   aria-hidden="true"
-                  className="font-mono text-[10px] text-[#d18452]/55"
+                  className="flex flex-1 items-center gap-1.5 pl-2"
                 >
-                  →
-                </span>
+                  <div className="relative h-px flex-1 overflow-hidden bg-[#d18452]/20">
+                    <span
+                      className="arch-signal-pulse absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#e8a87c] to-[#f3efe9]"
+                      style={{ animationDelay: `${idx * 240}ms` }}
+                    />
+                  </div>
+                  <span className="font-mono text-[10px] text-[#d18452]/65">
+                    →
+                  </span>
+                </div>
               )}
             </div>
             <div className="mt-1">

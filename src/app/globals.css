@@ -11,6 +11,12 @@
   --accent-bronze: #5e3a23;
   --line-subtle: rgba(209, 132, 82, 0.16);
   --line-strong: rgba(232, 168, 124, 0.42);
+  /* Unified 12-column architectural grid & spacing tokens */
+  --grid-max-w: 1280px;
+  --grid-max-w-2xl: 1440px;
+  --grid-gutter: 2rem; /* 32px between all 12 columns on desktop */
+  --grid-pad-x: 1.5rem; /* 24px mobile -> 40px sm -> 48px lg */
+  --row-inset-x: 1rem; /* 16px mobile -> 24px sm+ inside bordered rows/bands */
 }
 
 @theme inline {
@@ -27,7 +33,7 @@ body {
   color: var(--ink-bone);
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .font-display {
@@ -39,83 +45,143 @@ body {
   color: #f8f5f0;
 }
 
-/* Fixed 100vh Stage Panels — ZERO overlapping ghost text ever */
-.deck-stage {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: center center;
-}
-
-/* Z-axis Card-Over Sheet: full-bleed horizontal edge so inner 12-col container aligns identically across all chapters */
-.deck-stage-sheet {
-  position: fixed;
-  top: 68px;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  transform-origin: center bottom;
-}
-
-@media (min-width: 640px) {
-  .deck-stage-sheet {
-    top: 72px;
-    left: 0;
-    right: 0;
+/* Prevent Hero text/portrait flash on SSR first paint before the rapid Hero reveal plays */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-materialize,
+  .hero-avatar-reveal {
+    opacity: 0;
   }
 }
 
-/* Solid carbon Z-axis card-over surface — NO backdrop-filter blur over WebGL (eliminates Retina GPU compositor freezes!) */
-.z-sheet-surface {
-  border-top-left-radius: 32px;
-  border-top-right-radius: 32px;
+/* Seamless full-bleed architectural section bands — ZERO rounded-corner WebGL particle edge bleed
+   and ZERO backdrop-filter blur over WebGL (keeps Retina GPU at locked 60fps). */
+.band-solid {
+  position: relative;
   background: linear-gradient(
     180deg,
-    rgba(20, 17, 15, 0.965) 0%,
-    rgba(11, 10, 9, 0.99) 100%
+    rgba(13, 12, 10, 0.985) 0%,
+    #0b0a09 14%,
+    #0b0a09 86%,
+    rgba(13, 12, 10, 0.985) 100%
   );
-  box-shadow: 0 -20px 70px rgba(0, 0, 0, 0.9);
-  overflow: hidden;
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-subtle);
   contain: layout paint;
 }
 
-@media (min-width: 640px) {
-  .z-sheet-surface {
-    border-top-left-radius: 44px;
-    border-top-right-radius: 44px;
-  }
-}
-
-/* Crisp translucent particle-stage chapter surface (NO backdrop-filter blur -> sharper 38k background particles & 0 GPU stall!) */
-.open-stage-surface {
+.band-atmospheric {
+  position: relative;
   background: linear-gradient(
     180deg,
-    rgba(11, 10, 9, 0.78) 0%,
-    rgba(11, 10, 9, 0.88) 100%
+    rgba(11, 10, 9, 0.88) 0%,
+    rgba(11, 10, 9, 0.66) 16%,
+    rgba(11, 10, 9, 0.68) 84%,
+    rgba(11, 10, 9, 0.92) 100%
   );
   contain: layout paint;
 }
 
-/* Subtle custom copper scrollbar for internal tall chapters (Experience / Projects) */
-.stage-scroll {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(209, 132, 82, 0.35) transparent;
+/* Clean scroll-target offset below the fixed 64px header */
+.section-anchor {
+  scroll-margin-top: 64px;
 }
 
-.stage-scroll::-webkit-scrollbar {
-  width: 5px;
-}
+/* Unified 12-column architectural grid primitives (identical margins, gutters & row insets everywhere) */
+@layer components {
+  .site-container {
+    width: 100%;
+    max-width: var(--grid-max-w);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--grid-pad-x);
+    padding-right: var(--grid-pad-x);
+  }
 
-.stage-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
+  @media (min-width: 640px) {
+    .site-container {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+  }
 
-.stage-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(209, 132, 82, 0.32);
-  border-radius: 9999px;
+  @media (min-width: 1024px) {
+    .site-container {
+      padding-left: 3rem;
+      padding-right: 3rem;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .site-container {
+      max-width: var(--grid-max-w-2xl);
+    }
+  }
+
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    row-gap: 1.5rem;
+    column-gap: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .site-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gutter);
+      row-gap: var(--grid-gutter);
+    }
+  }
+
+  .section-band {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  @media (min-width: 640px) {
+    .section-band {
+      padding-top: 6rem;
+      padding-bottom: 6rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .section-band {
+      padding-top: 7rem;
+      padding-bottom: 7rem;
+    }
+  }
+
+  .row-inset {
+    padding-left: var(--row-inset-x);
+    padding-right: var(--row-inset-x);
+  }
+
+  @media (min-width: 640px) {
+    .row-inset {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  .stage-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(209, 132, 82, 0.35) transparent;
+  }
+
+  .stage-scroll::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .stage-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .stage-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(209, 132, 82, 0.32);
+    border-radius: 9999px;
+  }
 }
 
 /* Kinetic editorial underline links (no transition-all) */
@@ -141,8 +207,7 @@ body {
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.action-link:hover::after,
-.action-link:focus-visible::after {
+.action-link:hover::after {
   transform: scaleX(1);
 }
 
@@ -161,6 +226,58 @@ body {
   border-color: rgba(232, 168, 124, 0.38);
 }
 
+/* Tactile press feedback (exact 0.96 scale, excluded when disabled) */
+.btn-press {
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.btn-press:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* Contextual icon cross-fade (Copy -> Check): scale 0.25 -> 1, opacity 0 -> 1, blur 4px -> 0px over 300ms */
+.icon-swap-layer {
+  transition-property: opacity, transform, filter;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.icon-swap-visible {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.icon-swap-hidden {
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(4px);
+}
+
+/* Animated copper signal pulse along ProjectArchitectureDiagram connectors (GPU transform-only) */
+@keyframes arch-signal-travel {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(320%);
+    opacity: 0;
+  }
+}
+
+.arch-signal-pulse {
+  animation: arch-signal-travel 2.2s linear infinite;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -168,7 +285,81 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .action-link,
   .action-link::after,
-  .editorial-row {
+  .editorial-row,
+  .icon-swap-layer {
     transition-duration: 0.01ms !important;
+  }
+
+  .icon-swap-hidden {
+    transform: none;
+    filter: none;
+  }
+
+  .arch-signal-pulse {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* Scoped White-Paper Print Stylesheet ONLY when printing the 1-Page Brief modal (never blanks normal Cmd+P!) */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body.printing-brief,
+  body.printing-brief html {
+    background: #ffffff !important;
+    color: #141210 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body.printing-brief #portfolio-root {
+    height: auto !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  body.printing-brief .print-hide,
+  body.printing-brief canvas,
+  body.printing-brief main,
+  body.printing-brief header,
+  body.printing-brief aside {
+    display: none !important;
+  }
+
+  body.printing-brief .print-brief-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  body.printing-brief .print-brief-sheet {
+    position: static !important;
+    max-height: none !important;
+    max-width: none !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #141210 !important;
+  }
+
+  body.printing-brief .print-brief-body {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  body.printing-brief .print-brief-sheet * {
+    color: #1c1917 !important;
+    border-color: #d6d3d1 !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
 }

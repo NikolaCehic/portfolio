@@ -318,13 +318,15 @@ export function ParticleStage() {
         powerPreference: "high-performance",
       });
     } catch {
-      setWebglFailed(true);
+      queueMicrotask(() => setWebglFailed(true));
       return;
     }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
@@ -335,7 +337,21 @@ export function ParticleStage() {
       0.1,
       100
     );
-    camera.position.set(0, 0.15, 10.8);
+    if (particleBridge.introActive && reduced < 0.5) {
+      camera.position.set(
+        particleBridge.introCamX,
+        particleBridge.introCamY,
+        particleBridge.introCamZ
+      );
+      camera.lookAt(
+        particleBridge.introLookX,
+        particleBridge.introLookY,
+        particleBridge.introLookZ
+      );
+    } else {
+      camera.position.set(0, 0.15, 10.8);
+      camera.lookAt(0, -0.1, -1.2);
+    }
 
     const isMobile = window.innerWidth < 768;
 

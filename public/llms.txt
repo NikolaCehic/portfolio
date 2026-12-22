@@ -1,13 +1,14 @@
 # Nikola Ćehić — Senior Fullstack & Product Engineer
 
-> Senior / Staff / Founding Fullstack & Product Engineer with 8+ years shipping production software across autonomous AI agent platforms, $22M+ backed L1 blockchain infrastructure, $30M+ on-chain multisig treasuries, 300+ live DAOs, and Tier-1 enterprise biometric identity. Immediately available (0-day notice) from Belgrade, Serbia (CET / UTC+1), working remote worldwide with EU, UK, and US East Coast overlap.
+> Senior Fullstack & Product Engineer with 8+ years shipping production software across autonomous AI agent platforms, mainnet L1 blockchain infrastructure (`explorer.seda.xyz`), $30M+ on-chain multisig treasuries, 300+ live DAOs, and Tier-1 enterprise biometric identity. Immediately available from Belgrade, Serbia (CET/CEST), working remote worldwide with EU, UK, and US East Coast overlap across full-time Senior engineering roles or focused 4–8 week B2B product and architecture builds.
 
 ## Core Identity & Availability
 - **Name**: Nikola Ćehić (Nikola Cehic)
-- **Role**: Senior / Staff / Founding Fullstack & Product Engineer
+- **Role**: Senior Fullstack & Product Engineer
 - **Availability**: Immediate start (0-day notice) — open to full-time remote engineering roles or focused paid B2B architecture/v1 product builds
 - **Location**: Belgrade, Serbia (CET) · Remote Worldwide (EU, UK & US East overlap)
 - **Website**: https://www.nikolacehic.xyz
+- **1-Page Technical & Recruiter Brief**: https://www.nikolacehic.xyz/#brief
 - **CV / Resume (PDF)**: https://www.nikolacehic.xyz/Nikola_Cehic_CV.pdf
 - **GitHub**: https://github.com/NikolaCehic
 - **LinkedIn**: https://www.linkedin.com/in/nikolacehic/
@@ -17,7 +18,7 @@
 - **8+ years** shipping mission-critical production systems across AI, L1 infrastructure, fintech, and Tier-1 enterprise
 - **$30M+** on-chain treasury governed via Cosmos SDK Group Module multisig workflows (SEDA Treasury)
 - **300+ live DAOs** shipped supporting **$10M+ peak TVL** (Terraform Labs — Enterprise DAO & DAOv2)
-- **$22M+ backed L1 Core** — primary fullstack engineer owning SEDA mainnet explorer (`explorer.seda.xyz`) and Go event indexers
+- **Full-Stack Mainnet Explorer Owner** — primary fullstack engineer owning SEDA mainnet explorer (`explorer.seda.xyz`) from Go/Protobuf/SQS indexers through Postgres & React UI
 - **15 operational verticals & 372-rule deterministic AI Audit** with PostgreSQL 18 forced RLS and WebAuthn passkey approvals (Docket)
 
 ## Indexable Production Case Studies

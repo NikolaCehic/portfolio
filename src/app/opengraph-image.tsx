@@ -43,31 +43,6 @@ export default function OpenGraphImage() {
           >
             <span>NIKOLA ĆEHIĆ</span>
           </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              padding: "8px 18px",
-              borderRadius: "999px",
-              border: "1px solid rgba(209, 132, 82, 0.4)",
-              background: "rgba(20, 17, 14, 0.9)",
-              fontSize: "15px",
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              color: "#e8d9c8",
-            }}
-          >
-            <div
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "999px",
-                background: "#34d399",
-              }}
-            />
-            <span>Immediate Start · Senior / Staff · CET &amp; US Overlap</span>
-          </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
@@ -91,7 +66,7 @@ export default function OpenGraphImage() {
               maxWidth: "940px",
             }}
           >
-            8+ years shipping autonomous AI workflows, $22M+ L1 infrastructure, $30M+ on-chain treasuries, 300+ live DAOs, and Tier-1 biometric identity.
+            8+ years shipping autonomous AI workflows, SEDA mainnet explorer &amp; Go indexers, $30M+ on-chain treasuries, 300+ live DAOs, and Tier-1 biometric identity.
           </div>
         </div>
 

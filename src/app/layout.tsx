@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     "Nikola Ćehić",
     "Nikola Cehic",
     "Senior Fullstack Engineer",
-    "Staff Fullstack Engineer",
+    "Senior Product Engineer",
     "Product Engineer",
     "Principal Architect",
     "TypeScript",
@@ -135,7 +135,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#profilepage`,
       url: SITE_URL,
       name: `${PROFILE.name} — ${PROFILE.role}`,
-      dateModified: "2026-12-21",
+      dateModified: "2026-12-22",
       mainEntity: { "@id": `${SITE_URL}/#person` },
     },
     {
@@ -173,7 +173,7 @@ const jsonLd = {
           name: "Who is Nikola Ćehić?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Nikola Ćehić is a Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across autonomous AI systems (Docket), $22M+ L1 blockchain infrastructure (SEDA), 300+ DAOs (Terraform Labs), and Tier-1 enterprise biometric identity (Daon / VeriFLY).",
+            text: "Nikola Ćehić is a Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across autonomous AI systems (Docket), L1 blockchain explorers and Go indexers (SEDA), 300+ DAOs (Terraform Labs), and Tier-1 enterprise biometric identity (Daon / VeriFLY).",
           },
         },
         {
@@ -181,7 +181,7 @@ const jsonLd = {
           name: "What production systems has Nikola Ćehić built?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Nikola architected Docket (15-vertical multi-agent AI operations platform with Temporal, PostgreSQL 18 forced RLS, and WebAuthn passkeys), owned SEDA Mainnet Explorer (explorer.seda.xyz) end-to-end across Go indexers, AWS SQS, PostgreSQL, and React, delivered SEDA Treasury ($30M+ Cosmos multisig), shipped Enterprise DAO & DAOv2 (300+ DAOs, $10M+ peak TVL), and led VeriFLY embedded mobile identity WebViews at Daon.",
+            text: "Nikola architected Docket (15-vertical multi-agent AI operations platform with Temporal, PostgreSQL 18 forced RLS, and WebAuthn passkeys), owned SEDA Mainnet Explorer end-to-end across Go indexers, AWS SQS, PostgreSQL, and React, delivered SEDA Treasury ($30M+ Cosmos multisig), shipped Enterprise DAO & DAOv2 (300+ DAOs, $10M+ peak TVL), and led VeriFLY embedded mobile identity WebViews at Daon.",
           },
         },
         {
@@ -194,10 +194,10 @@ const jsonLd = {
         },
         {
           "@type": "Question",
-          name: "Is Nikola Ćehić available for Senior or Staff engineering roles?",
+          name: "Is Nikola Ćehić available for Senior engineering roles?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes — Nikola is immediately available (0-day notice) across two dedicated tracks: full-time remote Senior, Staff, or Founding Fullstack and Product Engineer roles, or focused paid B2B engagements helping teams ship a production v1 or stabilize distributed systems. Based in Belgrade (CET) with strong EU, UK, and US East Coast overlap. Contact directly at nikola95cehic@gmail.com or https://www.nikolacehic.xyz/#contact.",
+            text: "Yes — Nikola is immediately available (0-day notice) across two dedicated tracks: full-time remote Senior Fullstack and Product Engineer roles, or focused paid B2B engagements helping teams ship a production v1 or stabilize distributed systems. Based in Belgrade (CET) with strong EU, UK, and US East Coast overlap. Contact directly at nikola95cehic@gmail.com or https://www.nikolacehic.xyz/#act-contact.",
           },
         },
       ],
@@ -215,7 +215,7 @@ export default function RootLayout({
       lang="en"
       className={`${barlowSemiCondensed.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} dark antialiased`}
     >
-      <body className="bg-[#0b0a09] text-[#f3efe9] overflow-x-hidden">
+      <body className="bg-[#0b0a09] text-[#f3efe9] overflow-x-clip">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

@@ -22,8 +22,15 @@ export interface ExperienceItem {
 export interface PrincipleItem {
   id: string;
   title: string;
+  rejectedAlternative: string;
   summary: string;
   proof: string;
+}
+
+export interface RampStepItem {
+  window: string;
+  title: string;
+  detail: string;
 }
 
 export interface ArchitectureNode {
@@ -39,9 +46,16 @@ export interface ProjectVisual {
   lightUi?: boolean;
 }
 
+export interface ProjectInvariant {
+  invariant: string;
+  failureModeAvoided: string;
+  tradeoff: string;
+}
+
 export interface ProjectCaseStudy {
   problem: string;
   decisions: string[];
+  invariants: ProjectInvariant[];
   flowNodes: ArchitectureNode[];
   outcomeHighlight: string;
 }
@@ -76,12 +90,11 @@ export const PROFILE = {
   role: "Senior Fullstack & Product Engineer",
   subRole: "AI Systems · Distributed Apps · Web3 Infrastructure",
   location: "Belgrade, Serbia (CET) · Remote Worldwide",
-  availability: "Immediate start — open to Senior, Staff, or Founding Fullstack & Product Engineering roles and select B2B architecture builds",
-  availabilityBadge: "Immediate Start · Senior / Staff · CET & US Overlap",
+  availability: "Immediate start · Full-time remote (Senior Fullstack / Product Engineer) or focused B2B builds",
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "",
   trustedCompanies: [
     { name: "Docket", detail: "Founder · AI Systems" },
-    { name: "SEDA", detail: "$22M+ L1 Oracle" },
+    { name: "SEDA", detail: "Mainnet Explorer & Go Indexers" },
     { name: "Terraform Labs", detail: "300+ DAOs · $10M+ TVL" },
     { name: "TX Services", detail: "JobCloud · CH" },
     { name: "Daon / VeriFLY", detail: "Tier-1 Biometric ID" },
@@ -91,22 +104,28 @@ export const PROFILE = {
   github: "https://github.com/NikolaCehic",
   cvPath: "/Nikola_Cehic_CV.pdf",
   heroLead:
-    "Eight years shipping production software across autonomous AI workflows, L1 blockchain infrastructure, enterprise biometric identity, and real-time trading platforms.",
+    "Full-vertical Senior engineer building AI workflows, Go/Postgres backends, and React interfaces across L1 protocols, identity, and live trading.",
   summary: {
     headline:
       "Production systems built for clarity, correctness, and real-world scale.",
     paragraphs: [
-      "I work across the full vertical—from PostgreSQL isolation boundaries, Go event indexers, and durable Temporal workflows to versioned React design systems and low-latency interfaces.",
-      "Whether partnering with venture-backed Web3 and AI founders or regulated enterprise teams in banking, aviation, and recruitment, I focus on architectures that survive real traffic, strict audits, and rapid product iteration.",
+      "I own features across the full vertical—from PostgreSQL isolation boundaries, Go event indexers, and durable Temporal workflows to calm, legible React interfaces that stay fast under live traffic.",
+      "Across autonomous AI systems, mainnet L1 infrastructure, and regulated banking and aviation platforms, my default is explicit invariants, reproducible local stacks, and clean handoffs teams can own.",
     ],
     audiences: [
       {
-        label: "Engineering Teams & Hiring Managers",
-        note: "End-to-end ownership across TypeScript, Go, React, and cloud infrastructure—ready to lead high-leverage product surfaces from day one.",
+        eyebrow: "Full-Time · Remote",
+        label: "Senior Fullstack / Product Engineer",
+        note: "High-ownership IC carrying architecture end-to-end across TypeScript, Go, Postgres, AI workflows, and React from week one.",
+        proofLine: "Belgrade (CET) · EU, UK & US-East overlap · Immediate start",
+        cta: "Inspect Timeline",
       },
       {
-        label: "Founders & Product Clients",
-        note: "Zero-to-one execution across both frontier AI/Web3 protocols and conventional B2B SaaS, fintech, or enterprise web applications.",
+        eyebrow: "Focused B2B · 4–8 Weeks",
+        label: "0 → 1 Product Build or Architecture",
+        note: "Shipping a production v1, architecting a deterministic AI workflow stack, or stabilizing a high-stakes distributed backend.",
+        proofLine: "Fixed milestones · Reproducible local stack · Clean team handoff",
+        cta: "Book 15-Min Intro",
       },
     ],
   },
@@ -114,7 +133,7 @@ export const PROFILE = {
     {
       value: "8+",
       label: "Years in Production",
-      detail: "AI agents, L1 protocols, fintech, and Tier-1 enterprise",
+      detail: "AI workflows, L1 indexers, biometric identity, and live trading",
     },
     {
       value: "$30M+",
@@ -127,9 +146,9 @@ export const PROFILE = {
       detail: "Supporting $10M+ peak TVL across Enterprise DAO & DAOv2",
     },
     {
-      value: "$22M+",
-      label: "Backed L1 Core",
-      detail: "Primary fullstack engineer on SEDA mainnet explorer & Go indexers",
+      value: "15",
+      label: "AI Agent Verticals",
+      detail: "Docket autonomous ops behind Postgres 18 RLS & WebAuthn passkeys",
     },
   ] as MetricItem[],
   experience: [
@@ -178,7 +197,7 @@ export const PROFILE = {
       location: "Remote",
       domain: "Web3 · L1 Data Infrastructure",
       context:
-        "$22M+ backed programmable oracle network and chain-agnostic L1 data layer (Coinbase Ventures, CoinFund, Hack VC).",
+        "Chain-agnostic L1 programmable oracle network and verifiable data layer powering live mainnet data requests, staking, and oracle programs.",
       highlights: [
         {
           lead: "SEDA Explorer (mainnet production)",
@@ -304,43 +323,64 @@ export const PROFILE = {
   ] as ExperienceItem[],
   principles: [
     {
-      id: "ownership",
-      title: "Vertical System Ownership",
-      summary:
-        "I rarely stop at the API boundary. Understanding the database transaction, message queue, and browser rendering pipeline together prevents the handoff bugs that slow teams down.",
-      proof: "Owned Go indexers, Postgres read models, APIs, and React UI end-to-end on SEDA Explorer and Docket.",
-    },
-    {
       id: "determinism",
-      title: "Determinism & Guardrails Before Scale",
+      title: "Deterministic Code + LLM Drafts",
+      rejectedAlternative: "vs. Unguarded Autonomous Agents",
       summary:
-        "AI agents, financial treasuries, and multi-tenant data fail silently unless invariants are enforced in code—not conventions.",
-      proof: "Enforced Postgres Row-Level Security behind one transaction boundary, Temporal replay gates, and automated prompt evals.",
+        "LLMs never compute money or mutate live external state. Integer-micro math and 372 deterministic rules compute every figure; models only draft explanations behind WebAuthn passkey approval and Temporal replay gates.",
+      proof: "Enforced across 15 operational verticals in Docket with deterministic 24h rollback.",
     },
     {
-      id: "verification",
-      title: "Synthetic Local Stacks & Fast Feedback",
+      id: "rls-isolation",
+      title: "Forced Postgres RLS in One Tx",
+      rejectedAlternative: "vs. App-Layer WHERE Clauses",
       summary:
-        "High velocity comes from confidence. If an entire distributed flow can be reproduced locally in one command, shipping stops being stressful.",
-      proof: "Built Docket's one-command synthetic cloud (Postgres 18, PgBouncer, Temporal, fake Amazon SP-API/Ads & mock LLM server) for full-flow E2E verification.",
+        "Relying on developer discipline in every ORM query eventually leaks tenant data. Enforcing PostgreSQL 18 forced Row-Level Security inside a single transaction wrapper makes cross-tenant reads structurally impossible.",
+      proof: "withBrand transaction boundary + AWS Lambda Token Broker isolating every tenant credential.",
     },
     {
-      id: "product-craft",
-      title: "Interface Precision for Complex Domains",
+      id: "decoupled-pipelines",
+      title: "Decoupled Event Indexers",
+      rejectedAlternative: "vs. Synchronous Chain / API Reads",
       summary:
-        "Whether inspecting L1 oracle proofs, signing a $30M multisig proposal, or reviewing AI audit diffs, dense technical workflows deserve calm, legible UI.",
-      proof: "Architected shared versioned React design systems and accessible primitives consumed across multiple production apps.",
+        "Querying L1 RPCs or rate-limited APIs directly collapses under burst traffic and backfills. Go Protobuf publishers feeding AWS SQS and normalized Postgres read models isolate ingestion spikes from public read latency.",
+      proof: "Owned Go indexers → SQS → Postgres → React UI end-to-end on explorer.seda.xyz.",
+    },
+    {
+      id: "synthetic-cloud",
+      title: "One-Command Synthetic Cloud",
+      rejectedAlternative: "vs. Shared Flaky Staging Envs",
+      summary:
+        "Distributed race conditions hide until production if local dev mocks everything away. Booting Postgres 18, PgBouncer, Temporal, fake SP-API/Ads, and a mock LLM server locally in one command makes E2E verification fast.",
+      proof: "Single-command Docket local stack: Postgres 18, PgBouncer, Temporal, fake SP-API/Ads & mock LLM for deterministic E2E.",
     },
   ] as PrincipleItem[],
+  rampSteps: [
+    {
+      window: "Days 1–3",
+      title: "Context & Local Stack",
+      detail: "Audit architecture, lock a reproducible local setup, and write a tight scope + risk plan.",
+    },
+    {
+      window: "Week 1",
+      title: "First Vertical Slice Live",
+      detail: "Ship an end-to-end production slice—schema, API/workers, UI, and tests—to align on velocity and code bar.",
+    },
+    {
+      window: "Weeks 2–4",
+      title: "Hardened & Ownable",
+      detail: "Harden production paths, close edge cases & observability gaps, and document invariants for team ownership.",
+    },
+  ] as RampStepItem[],
   projects: [
     {
       id: "docket-console",
       name: "Docket",
       category: "AI Systems · Multi-Agent Operations",
-      status: "Founder · Active Build",
+      status: "Principal Architect · Active Build",
       period: "2026",
       tagline:
-        "“Your agents. Your call.” Autonomous multi-agent operations console for Amazon brands across 15 verticals—nothing reaches Amazon until you sign off.",
+        "Autonomous multi-agent operations console for Amazon brands across 15 verticals—nothing reaches Amazon without passkey sign-off.",
       architecture:
         "6-repo, 30-package boundary-enforced TypeScript monorepo: Temporal on AWS ECS, PostgreSQL 18 forced RLS behind one transaction boundary, AWS Lambda Token Broker, custom WebAuthn passkey fork, Bedrock/Anthropic reasoning, standalone Amazon SP-API/Ads SDK, and a Three.js Radiant Core web experience.",
       impact: [
@@ -364,21 +404,21 @@ export const PROFILE = {
           src: "/projects/docket-command.png",
           alt: "Docket Command Inbox showing multi-agent proposals, ACoS trend chart, and passkey approval bar",
           caption: "Command Inbox — 12 queued multi-agent proposals with deterministic impact math and explicit human sign-off.",
-          routeLabel: "console.docket.ai/command",
+          routeLabel: "docket (private preview) · /command",
           lightUi: true,
         },
         {
           src: "/projects/docket-approval.png",
           alt: "Docket Edit and Approve modal with live impact simulator, guardrails, and 24-hour rollback window",
           caption: "Passkey Approval & Guardrail Gate — live Impact Simulator (+$203/wk), policy rules, Brand Memory, and 24h undo.",
-          routeLabel: "console.docket.ai/approvals/sign",
+          routeLabel: "docket (private preview) · /approvals/sign",
           lightUi: true,
         },
         {
           src: "/projects/docket-dashboard.png",
           alt: "Docket Brand Performance Dashboard with SP-API and Ads API trends and Profit Bridge",
           caption: "Brand Overview — SP-API/Ads telemetry, Profit Bridge breakdown, and autonomous agent drafts.",
-          routeLabel: "console.docket.ai/overview",
+          routeLabel: "docket (private preview) · /overview",
           lightUi: true,
         },
       ],
@@ -389,6 +429,23 @@ export const PROFILE = {
           "Split deterministic computation from LLM reasoning: TypeScript + integer-micro currency math compute every dollar and rule, while Bedrock/Anthropic draft human-readable explanations and action proposals.",
           "Enforced PostgreSQL 18 forced Row-Level Security behind a single withBrand transaction boundary so cross-tenant leaks are structurally impossible.",
           "Built a custom WebAuthn passkey signing fork (@docket/signing) and Temporal replay gates so every outbound Amazon mutation is cryptographically approved and deterministically reversible.",
+        ],
+        invariants: [
+          {
+            invariant: "All tenant queries execute inside one withBrand transaction setting SET LOCAL tenant context under PostgreSQL 18 forced RLS; OAuth tokens stay inside an AWS Lambda Token Broker.",
+            failureModeAvoided: "Silent cross-tenant data leaks from missed WHERE clauses, PgBouncer session bleed, or exposed refresh tokens in app workers.",
+            tradeoff: "Stricter PgBouncer transaction-pooling discipline in exchange for structural isolation.",
+          },
+          {
+            invariant: "Zero LLM arithmetic or unguarded API writes—integer-micro math + 372 audit rules calculate impact behind @docket/signing WebAuthn passkeys and Temporal replay gates.",
+            failureModeAvoided: "Hallucinated bid/pricing mutations burning ad spend or corrupting live Amazon listings without rollback.",
+            tradeoff: "Explicit human approval latency and passkey enrollment friction in exchange for zero unverified live mutations.",
+          },
+          {
+            invariant: "Quota-brokered rate limiting + transactional outbox puller on Temporal ECS workers, verified against a one-command synthetic local cloud.",
+            failureModeAvoided: "SP-API/Ads throttling cascades and dual-write drift between Postgres commits and external API dispatch during worker crashes.",
+            tradeoff: "Upfront investment maintaining synthetic API/LLM fixtures to guarantee deterministic local E2E runs.",
+          },
         ],
         flowNodes: [
           { label: "Amazon SP-API & Ads", sublabel: "Quota-Brokered Sync" },
@@ -443,6 +500,18 @@ export const PROFILE = {
           "Modeled normalized PostgreSQL read models served via typed Node.js + Prisma APIs for sub-second search across blocks, transactions, and oracle requests.",
           "Built a signal-driven React/TypeScript frontend sharing versioned design-system tokens with SEDA Treasury.",
         ],
+        invariants: [
+          {
+            invariant: "Chain ingestion decoupled from public reads via Go KV-store Protobuf publishers → AWS SQS → idempotent normalized PostgreSQL read models.",
+            failureModeAvoided: "Mainnet block bursts, duplicate SQS deliveries, or historical backfills starving live explorer queries and validator RPC nodes.",
+            tradeoff: "Eventual consistency across the SQS hop and extra pipeline plumbing for durable, sub-second SQL reads.",
+          },
+          {
+            invariant: "Typed contracts end-to-end from Protobuf schemas through PostgreSQL read models into Prisma/Node.js APIs.",
+            failureModeAvoided: "Silent schema drift across rapid Cosmos SDK module upgrades (group, staking, batching, vesting).",
+            tradeoff: "Coordinated Go + TypeScript schema codegen releases to keep mainnet inspection accurate.",
+          },
+        ],
         flowNodes: [
           { label: "SEDA L1 Mainnet", sublabel: "Cosmos KV-Store Events" },
           { label: "Go Event Publisher", sublabel: "Protobuf Encoding" },
@@ -479,6 +548,18 @@ export const PROFILE = {
           "Designed calm, human-verifiable proposal inspection diffs so signers verify exact amounts, recipients, and execution paths before signing.",
           "Extracted a versioned React component library consumed across both SEDA Treasury and SEDA Explorer.",
         ],
+        invariants: [
+          {
+            invariant: "Deterministic Protobuf/Amino message conversion wired directly to Keplr/CosmJS signing with human-verifiable pre-sign diffs.",
+            failureModeAvoided: "Blind-signing opaque CLI payloads or malformed serialization on $30M+ multisig treasury proposals.",
+            tradeoff: "Maintaining custom converters across SDK upgrades rather than delegating treasury ops to brittle CLI scripts.",
+          },
+          {
+            invariant: "On-chain Cosmos SDK Group Module threshold and execution policy enforcement with pre-broadcast message validation.",
+            failureModeAvoided: "Unilateral treasury transfers, malformed multi-message proposals, or failed execution windows across founder and security orgs.",
+            tradeoff: "Multi-party signing latency and explicit policy versioning in exchange for auditable on-chain quorum guarantees.",
+          },
+        ],
         flowNodes: [
           { label: "Org Signers (Keplr)", sublabel: "Multisig Approvals" },
           { label: "Protobuf / Amino", sublabel: "Typed Converters" },
@@ -514,6 +595,18 @@ export const PROFILE = {
           "Extended NestJS middleware with Apache Pulsar pub/sub streaming for real-time analytics across Enterprise Hub.",
           "Operated as a production first responder debugging live contract-state, middleware, and client edge cases.",
         ],
+        invariants: [
+          {
+            invariant: "Real-time token, NFT, and wallet analytics decoupled onto Apache Pulsar pub/sub streams feeding NestJS aggregation middleware.",
+            failureModeAvoided: "Polling CosmWasm contract state per user request and stalling live dashboards across 300+ DAOs.",
+            tradeoff: "Operating a streaming broker layer and consumer recovery paths instead of naive request-response caching.",
+          },
+          {
+            invariant: "Schema-validated CosmWasm proposal templates paired with pre-sign payload checks across chain state, middleware, and UI.",
+            failureModeAvoided: "Misconfigured governance or cross-chain treasury proposals locking DAO funds during live operational windows.",
+            tradeoff: "Opinionated creation guardrails over arbitrary raw contract execution for standard operators.",
+          },
+        ],
         flowNodes: [
           { label: "CosmWasm Contracts", sublabel: "DAO & Treasury Logic" },
           { label: "Apache Pulsar", sublabel: "Pub/Sub Streaming" },
@@ -548,6 +641,13 @@ export const PROFILE = {
           "Engineered React/TypeScript embedded WebViews synchronized with native iOS and Android host bridges for resilient passenger flows.",
           "Led the VeriFLY frontend team across sprint scoping, PR reviews, and onboarding under strict enterprise compliance.",
           "Built Angular enterprise administration consoles and internal React tooling that shortened release cycles.",
+        ],
+        invariants: [
+          {
+            invariant: "Explicit, versioned JS-to-Native handshake contract synchronizing React/TypeScript WebViews with iOS and Android biometric host SDKs.",
+            failureModeAvoided: "Silent bridge desyncs, dropped biometric callbacks, or stuck passenger verification states across fragmented OS versions.",
+            tradeoff: "Strict bridge contract verification across native releases in exchange for shipping compliance UI without App Store review delays.",
+          },
         ],
         flowNodes: [
           { label: "iOS / Android Host", sublabel: "Native Biometric SDK" },

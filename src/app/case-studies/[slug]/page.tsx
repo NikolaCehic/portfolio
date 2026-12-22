@@ -150,7 +150,7 @@ export default async function CaseStudyPage({
               <ArrowDownToLine className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
             </a>
             <Link
-              href="/#contact"
+              href="/#contact?tab=booking"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#e8a87c]/60 bg-[#d18452] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0b0a09] transition-colors hover:bg-[#e8a87c]"
             >
               <Calendar className="h-3 w-3" aria-hidden="true" />
@@ -248,19 +248,49 @@ export default async function CaseStudyPage({
             </ul>
           </section>
 
+          {/* Hard Invariants & Architectural Trade-offs */}
+          <section className="space-y-4">
+            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-[#e8a87c]">
+              03 · Hard Invariants &amp; Trade-offs
+            </h2>
+            <div className="space-y-3.5">
+              {project.caseStudy.invariants.map((item) => (
+                <div
+                  key={item.invariant}
+                  className="rounded-xl border border-[#d18452]/20 bg-[#13100e] p-5"
+                >
+                  <p className="text-sm font-medium leading-[1.65] text-[#f3efe9] sm:text-base">
+                    {item.invariant}
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#d18452]/14 pt-3 text-xs leading-[1.65] sm:grid-cols-2">
+                    <div>
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#d18452]">
+                        Failure Mode Prevented
+                      </span>
+                      <span className="text-[#c5bbb0]">{item.failureModeAvoided}</span>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#8d8378]">
+                        Trade-off Accepted
+                      </span>
+                      <span className="text-[#a59b90]">{item.tradeoff}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* Production Outcome */}
           <section className="rounded-2xl border border-[#d18452]/26 bg-[#13100e] p-6 sm:p-8">
             <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-[#d18452]">
-              03 · Measured Production Outcome
+              04 · Measured Production Outcome
             </h2>
-            <p className="mt-3 text-base font-medium leading-[1.65] text-[#f3efe9]">
-              {project.caseStudy.outcomeHighlight}
-            </p>
-            <ul className="mt-4 space-y-2 border-t border-[#d18452]/16 pt-4">
+            <ul className="mt-4 space-y-2.5">
               {project.impact.map((point) => (
                 <li
                   key={point}
-                  className="font-mono text-xs leading-[1.65] text-[#c5bbb0]"
+                  className="font-mono text-xs leading-[1.65] text-[#dfd5c9]"
                 >
                   — {point}
                 </li>
@@ -280,26 +310,19 @@ export default async function CaseStudyPage({
 
           {/* Interview Conversion Banner */}
           <section className="rounded-2xl border border-[#d18452]/35 bg-[#15110e] p-6 sm:p-8">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#d18452]/32 bg-[#0b0a09] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#e8d9c8]">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-emerald-400"
-              />
-              <span>Immediate Availability · Senior / Staff / Founding · CET &amp; US Overlap</span>
-            </span>
-            <h2 className="font-display mt-4 text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#f3efe9] sm:text-3xl">
-              Hiring for a similar architecture or 0→1 product build?
+            <h2 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#f3efe9] sm:text-3xl">
+              Hiring for a similar architecture or 0-to-1 product build?
             </h2>
             <p className="mt-2 max-w-[56ch] text-sm leading-[1.68] text-[#a59b90]">
               I reply within 24 hours. Book a 15-minute intro, send a quick email with your role or scope, or grab my latest CV PDF directly.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3.5">
               <Link
-                href="/#contact"
+                href="/#contact?tab=booking"
                 className="inline-flex items-center gap-2 rounded-full bg-[#d18452] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0b0a09] transition-colors hover:bg-[#e8a87c]"
               >
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Book 15-Min Call</span>
+                <span>Propose 15-Min Intro</span>
               </Link>
               <a
                 href={`mailto:${PROFILE.email}?subject=${mailtoSubject}&body=${mailtoBody}`}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, Check, Copy, Download, Mail, Send, X } from "lucide-react";
+import { ArrowUpRight, Calendar, Check, Copy, Download, Mail, Send, X } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import {
   buildBookingEmailBody,
@@ -31,8 +31,8 @@ interface IntroBookingModalProps {
 const INTENTS = [
   "Senior Fullstack / AI Product Role",
   "Founding / Staff Engineer Role",
-  "0 → 1 Product / Architecture Build",
-  "Web3 / Protocol Engineering",
+  "Staff / Principal Systems Role",
+  "Web3 / Protocol Product Role",
 ] as const;
 
 export function IntroBookingModal({
@@ -74,11 +74,17 @@ function IntroBookingModalContent({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [emailReady, setEmailReady] = useState<boolean | null>(null);
 
   useEffect(() => {
     openedAtRef.current = Date.now();
-    trackBookCallStarted("fallback");
+    trackBookCallStarted(PROFILE.bookingUrl ? "cal_com" : "fallback");
     sheetRef.current?.focus({ preventScroll: true });
+
+    fetch("/api/contact")
+      .then((r) => r.json())
+      .then((d: { emailDelivery?: string }) => setEmailReady(d.emailDelivery === "resend"))
+      .catch(() => setEmailReady(false));
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -199,7 +205,7 @@ function IntroBookingModalContent({
         return;
       }
       trackContactSubmit(intent, mode === "calendar" ? "booking" : "message");
-      if (data.mode === "preview") {
+      if (data.mode === "preview" || data.mode === "mailto_fallback") {
         const body = buildBookingEmailBody({
           intent,
           context,
@@ -211,9 +217,9 @@ function IntroBookingModalContent({
           subject: `[Portfolio · ${intent}] ${name || email}`,
           body,
         });
-        setStatusMsg("Opening your email client with the pre-filled intro note.");
+        setStatusMsg("Opened your email client with the pre-filled intro note (direct Resend delivery activates once RESEND_API_KEY is set).");
       } else {
-        setStatusMsg("Sent — Nikola replies within 24 hours (CET).");
+        setStatusMsg("Delivered directly to Nikola — replies within 24 hours (CET).");
         setEmail("");
         setName("");
       }
@@ -267,6 +273,32 @@ function IntroBookingModalContent({
         </div>
 
         <div className="stage-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5 sm:px-8">
+          {PROFILE.bookingUrl && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d18452]/38 bg-[#d18452]/12 px-4 py-3">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e8a87c]">
+                  Instant Live Availability
+                </p>
+                <p className="mt-0.5 text-xs text-[#f3efe9]">
+                  Pick a confirmed 15-min slot directly on Nikola&apos;s live calendar.
+                </p>
+              </div>
+              <a
+                href={PROFILE.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  trackCtaClick("booking_modal", "instant_booking_url");
+                  trackBookCallCompleted({ provider: "cal_com", event_title: intent });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#d18452] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0b0a09] transition-colors hover:bg-[#e8a87c]"
+              >
+                <span>Open Live Calendar</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          )}
+
           <div className="flex gap-2 border-b border-[#d18452]/14 pb-3">
             <button
               type="button"
@@ -495,7 +527,13 @@ function IntroBookingModalContent({
                   className="inline-flex items-center gap-2 rounded-full bg-[#d18452] px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0b0a09] hover:bg-[#e8a87c] disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{submitting ? "Sending..." : "Send Note"}</span>
+                  <span>
+                    {submitting
+                      ? "Sending..."
+                      : emailReady === false
+                        ? "Compose Pre-Filled Email"
+                        : "Send Note"}
+                  </span>
                 </button>
                 <button
                   type="button"

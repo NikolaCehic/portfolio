@@ -38,6 +38,13 @@ function sanitizeSingleLine(value: string, maxLen: number): string {
   return value.replace(/[\r\n]+/g, " ").trim().slice(0, maxLen);
 }
 
+export async function GET() {
+  return NextResponse.json({
+    emailDelivery: process.env.RESEND_API_KEY ? "resend" : "mailto_fallback",
+    bookingUrlConfigured: Boolean((process.env.NEXT_PUBLIC_BOOKING_URL || "").trim()),
+  });
+}
+
 export async function POST(request: Request) {
   let body: ContactPayload;
   try {
@@ -162,6 +169,6 @@ export async function POST(request: Request) {
     }
   }
 
-  console.info("[portfolio/contact] Received inquiry (preview mode):\n" + textBody);
-  return NextResponse.json({ ok: true, mode: "preview" });
+  console.info("[portfolio/contact] Received inquiry (no RESEND_API_KEY configured — returning mailto_fallback):\n" + textBody);
+  return NextResponse.json({ ok: true, mode: "mailto_fallback" });
 }

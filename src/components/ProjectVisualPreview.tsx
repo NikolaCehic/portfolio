@@ -10,6 +10,8 @@ import {
   Expand,
   Fingerprint,
   Layers,
+  Pause,
+  Play,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -140,12 +142,24 @@ export function ProjectVisualPreview({
   const visuals: ProjectVisual[] = project.visuals ?? [];
   const [activeIdx, setActiveIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [playing, setPlaying] = useState(visuals.length > 1);
+  const [pausedByHover, setPausedByHover] = useState(false);
 
   const safeIdx = activeIdx < visuals.length ? activeIdx : 0;
 
   useEffect(() => {
     onLightboxChange?.(lightboxOpen);
   }, [lightboxOpen, onLightboxChange]);
+
+  // Smooth interactive walkthrough auto-advance for multi-frame product reels (e.g., Docket 6-scene tour)
+  useEffect(() => {
+    if (visuals.length <= 1 || !playing || pausedByHover || lightboxOpen) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setActiveIdx((i) => (i + 1) % visuals.length);
+    }, 3600);
+    return () => window.clearInterval(timer);
+  }, [visuals.length, playing, pausedByHover, lightboxOpen]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -178,35 +192,37 @@ export function ProjectVisualPreview({
 
   return (
     <>
-      <div className="rounded-2xl border border-[#d18452]/25 bg-[#12100e] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
-        {/* Minimal Dark Brushed-Carbon Browser Chrome */}
-        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+      <div
+        onMouseEnter={() => setPausedByHover(true)}
+        onMouseLeave={() => setPausedByHover(false)}
+        className="rounded-2xl border border-[#d18452]/25 bg-[#12100e] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+      >
+        {/* Minimal Dark Brushed-Carbon Browser Chrome + Walkthrough Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5">
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#d18452]/45" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-[#d18452]/55" aria-hidden="true" />
             <span className="h-2 w-2 rounded-full bg-[#9b9186]/30" aria-hidden="true" />
             <span className="h-2 w-2 rounded-full bg-[#9b9186]/20" aria-hidden="true" />
-            <span className="ml-2 font-mono text-[10px] tracking-[0.06em] text-[#9b9186]">
-              {current.routeLabel}
+            <span className="ml-2 font-mono text-[10px] tracking-[0.06em] text-[#e8a87c]">
+              {visuals.length > 1 ? `Walkthrough · ${current.routeLabel}` : current.routeLabel}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             {visuals.length > 1 && (
-              <div className="flex items-center gap-1">
-                {visuals.map((v, idx) => (
-                  <button
-                    key={v.src}
-                    type="button"
-                    onClick={() => setActiveIdx(idx)}
-                    aria-label={`View screenshot ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out ${
-                      idx === safeIdx
-                        ? "w-4 bg-[#d18452]"
-                        : "w-1.5 bg-[#d18452]/30 hover:bg-[#e8a87c]/70"
-                    }`}
-                  />
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+                aria-label={playing ? "Pause walkthrough reel" : "Play walkthrough reel"}
+                className="inline-flex items-center gap-1 rounded-md border border-[#d18452]/30 bg-[#0b0a09] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#f3efe9] transition-colors hover:border-[#e8a87c]"
+              >
+                {playing ? (
+                  <Pause className="h-2.5 w-2.5 text-[#d18452]" aria-hidden="true" />
+                ) : (
+                  <Play className="h-2.5 w-2.5 text-[#d18452]" aria-hidden="true" />
+                )}
+                <span>{playing ? "Pause" : "Play"}</span>
+              </button>
             )}
             <button
               type="button"
@@ -220,7 +236,7 @@ export function ProjectVisualPreview({
           </div>
         </div>
 
-        {/* Fixed Aspect / Responsive Height Container (0 CLS, zero 1440x900/1280x720 card overflow!) */}
+        {/* Fixed Aspect / Responsive Height Container (0 CLS) */}
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
@@ -229,11 +245,12 @@ export function ProjectVisualPreview({
           }`}
         >
           <Image
+            key={current.src}
             src={current.src}
             alt={current.alt}
             fill
             sizes={compact ? "(max-width: 1024px) 100vw, 620px" : "(max-width: 1024px) 100vw, 720px"}
-            className={`object-cover object-top transition-[transform,filter] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] ${
+            className={`object-cover object-top transition-[transform,filter,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] ${
               current.lightUi
                 ? "brightness-[0.94] contrast-[1.02] group-hover:brightness-100"
                 : ""
@@ -241,15 +258,41 @@ export function ProjectVisualPreview({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0b0a09]/80 via-[#0b0a09]/25 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0b0a09]/85 via-[#0b0a09]/30 to-transparent"
           />
           <span className="pointer-events-none absolute right-3 bottom-2.5 rounded-full border border-[#d18452]/40 bg-[#0b0a09]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#e8d9c8] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
             Click to inspect full resolution ↗
           </span>
         </button>
 
+        {/* Interactive Chapter Scrub Rail for Multi-Scene Walkthroughs */}
+        {visuals.length > 1 && !compact && (
+          <div className="mt-2 grid grid-cols-3 gap-1 px-1 sm:grid-cols-6">
+            {visuals.map((v, idx) => {
+              const isActive = idx === safeIdx;
+              return (
+                <button
+                  key={v.src}
+                  type="button"
+                  onClick={() => {
+                    setActiveIdx(idx);
+                    setPlaying(false);
+                  }}
+                  className={`rounded-md border px-2 py-1 text-left font-mono text-[9.5px] uppercase tracking-[0.06em] transition-colors ${
+                    isActive
+                      ? "border-[#e8a87c] bg-[#d18452]/20 text-[#f3efe9]"
+                      : "border-[#d18452]/14 bg-[#0b0a09]/70 text-[#8d8378] hover:border-[#d18452]/40 hover:text-[#dfd5c9]"
+                  }`}
+                >
+                  {v.routeLabel}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {!compact && (
-          <p className="mt-2 px-2 pb-1 font-mono text-[11px] leading-relaxed text-[#9b9186]">
+          <p className="mt-2 px-2 pb-1 font-mono text-[11px] leading-relaxed text-[#b8aea2]">
             {current.caption}
           </p>
         )}

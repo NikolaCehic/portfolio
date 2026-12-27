@@ -100,12 +100,12 @@ export const PROFILE = {
   location: "Belgrade, Serbia (CET) · Remote Worldwide",
   timezoneOverlap: "Belgrade (CET) · EU, UK, US (EST–PST) & APAC overlap",
   availability:
-    "Immediate start · Full-time remote Senior Fullstack / AI Product Engineer or focused 4–8 week B2B builds",
+    "Immediate start · Full-time remote Senior / Staff / Founding Fullstack, AI Product, or Web3 Systems Engineer",
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "",
   trustedCompanies: [
+    { name: "Docket", detail: "Founder · 6-Agent AI Console" },
     { name: "SEDA", detail: "Mainnet Explorer & Go Indexers" },
     { name: "Terraform Labs", detail: "300+ DAOs · $10M+ TVL" },
-    { name: "Docket", detail: "Founder · 56-Agent AI Platform" },
     { name: "TX Services", detail: "JobCloud · CH" },
     { name: "Daon / VeriFLY", detail: "Tier-1 Biometric ID" },
   ],
@@ -115,7 +115,7 @@ export const PROFILE = {
   github: "https://github.com/NikolaCehic",
   cvPath: "/Nikola_Cehic_CV.pdf",
   heroLead:
-    "Senior fullstack and AI product engineer (8+ years) shipping production systems across TypeScript, Go, Python, React 19, TanStack Start, Temporal, AWS, and PostgreSQL 18—from $30M+ on-chain treasuries and Go L1 indexers to 56-agent AI workflows, RAG, guardrails, and passkey-signed approvals.",
+    "Senior fullstack and AI product engineer (8+ years) shipping production systems across TypeScript, Go, Python, React 19, TanStack Start, Temporal, AWS, and PostgreSQL 18—from $30M+ on-chain treasuries and Go L1 indexers to multi-agent AI operations consoles with deterministic guardrails and WebAuthn passkey approvals.",
   summary: {
     headline:
       "Production systems built for clarity, correctness, and real-world scale.",
@@ -132,10 +132,10 @@ export const PROFILE = {
         cta: "Inspect Timeline",
       },
       {
-        eyebrow: "Focused B2B · 4–8 Weeks",
-        label: "0 → 1 Product Build or Architecture",
-        note: "Shipping a production v1, architecting a multi-agent AI workflow with deterministic guardrails, or stabilizing a high-stakes distributed backend.",
-        proofLine: "Fixed milestones · OpenTofu AWS IaC · Clean team handoff",
+        eyebrow: "Full-Time · AI & Web3 Startups",
+        label: "Founding / Staff Systems & Product Engineer",
+        note: "Owning 0 → 1 architecture and shipping production multi-agent AI workflows, durable Temporal backends, forced-RLS Postgres, or Web3 indexers and treasury UX.",
+        proofLine: "Remote Worldwide · Direct B2B or EOR (Deel / Remote) · Immediate start",
         cta: "Book 15-Min Intro",
       },
     ],
@@ -157,9 +157,9 @@ export const PROFILE = {
       detail: "Supporting $10M+ peak TVL across Enterprise DAO & DAOv2.",
     },
     {
-      value: "56",
-      label: "Specialist AI Agents",
-      detail: "16-vertical Docket platform with Pulse 3D briefings & passkey guardrails.",
+      value: "15",
+      label: "Operational Verticals",
+      detail: "6-agent Docket AI console with Dual-Plane Voice Pulse & passkey guardrails.",
     },
   ] as MetricItem[],
   experience: [
@@ -171,39 +171,39 @@ export const PROFILE = {
       location: "Remote",
       domain: "AI Systems · Multi-Agent Operations Console",
       context:
-        "Multi-agent operations console for Amazon brands across 16 verticals—56 specialist AI agents powered by Claude via Amazon Bedrock (Direct IAM) with Pulse voice-and-visual briefings, durable Temporal execution, and passkey-signed approvals.",
+        "Multi-agent operations console for Amazon brands across 15 operational verticals—6 surface agents (Pulse, Command, Plays, Workflows, Strategy, Memory) on Amazon Bedrock with Dual-Plane Voice, Temporal Cloud durable execution, PostgreSQL 18 forced RLS, and hardware WebAuthn passkey approvals.",
       highlights: [
         {
-          lead: "Multi-agent AI platform & Pulse briefings",
+          lead: "Multi-agent kernel & Dual-Plane Voice (Pulse)",
           detail:
-            "Architected a 56-agent operations platform on Claude via Amazon Bedrock (Direct IAM, zero payload/invocation logging) with typed exact-query grounding, natural-language plays replayed over 90-day brand history, per-brand memory and learned rules, and Pulse—a voice-and-visual briefing experience with live evidence cards and a 3D Three.js Radiant Core.",
+            "Architected 6 surface agents across 15 operational verticals and 17 isolated domain packages on Amazon Bedrock (Direct IAM, zero payload logging) with exact bigint currency arithmetic, closed-Zod zero-prose GenUI, Brand Memory, and Pulse—live two-way voice briefings (Bedrock Nova 2 Sonic + AWS Polly Neural + Three.js Radiant Core) with 0% drift between spoken and displayed figures.",
         },
         {
-          lead: "Durable Temporal engine & 3-stage guardrail execution",
+          lead: "3-stage deterministic guardrails & 35-op Change Executor",
           detail:
-            "Built a Temporal workflow engine on AWS ECS Fargate (ARM64) with transactional outbox delivery, a 3-stage deterministic guardrail pipeline (policy gate, platform guardrails, brand strict rules), and an idempotent Change Executor with read-back receipts, 24-hour undo, and 7/30-day outcome scoring.",
+            "Built Temporal Cloud workers and an outbox puller on private ARM64 ECS Fargate tasks, 3-stage pure-TypeScript deterministic guardrails (policy, safety, brand-to-keyword strategy bounds), an idempotent 35-operation Change Executor with live pre-flight reads, read-back receipts, 24-hour Undo, and 7/30/75-day attribution scoring.",
         },
         {
-          lead: "Multi-tenant PostgreSQL 18, AWS KMS & passkey approvals",
+          lead: "PostgreSQL 18 forced RLS, Split KMS & WebAuthn passkeys",
           detail:
-            "Designed multi-tenant isolation on Amazon RDS PostgreSQL 18 (PgBouncer, Drizzle ORM) with forced Row-Level Security on every tenant table behind a single transaction boundary, an AWS Lambda Token Broker backed by AWS KMS encryption and DynamoDB quota counters, Better Auth, WebAuthn passkey-signed canonical-diff approvals (SimpleWebAuthn), and S3 Object Lock audit anchors via OpenTofu.",
+            "Designed hard multi-brand isolation on RDS PostgreSQL 18 (110 SQL migrations, PgBouncer 1.26, Drizzle ORM, mandatory FORCE ROW LEVEL SECURITY with zero BYPASSRLS, brand-partitioned Postgres Unicode BM25), split KMS Token Broker Lambdas (encrypt-only exchange / decrypt-only mint), SimpleWebAuthn passkey-signed canonical diffs, S3 Object Lock evidence anchors, and OpenTofu AWS IaC.",
         },
         {
-          lead: "Full product suite, typed APIs & Amazon SDK",
+          lead: "Desktop Console, Phone PWA & official Amazon SDK",
           detail:
-            "Shipped the desktop console and installable mobile PWA (React 19, TanStack Start/Router/Query/Table/Form/Virtual, Tailwind CSS v4, Base UI, Recharts, WebSockets/SSE), an oRPC + Zod typed API layer, the Vercel marketing site with Stripe billing and GSAP/Three.js, and a standalone TypeScript SDK generated from Amazon SP-API and Ads OpenAPI specs with Apache Parquet archives.",
+            "Shipped TanStack Start + React 19 desktop Console and installable Phone PWA sharing @docket/ui (Base UI, Tailwind CSS 4, Recharts 3), Node 24 oRPC + Zod 4 APIs with SSE sync, Stripe Checkout billing, AWS SES v2 transactional email, and standalone @docket/amazon-clients generated from official Seller Central & Ads OpenAPI specs.",
         },
       ],
       stack: [
-        "TypeScript",
+        "TypeScript 6",
         "React 19",
         "TanStack Start",
-        "Temporal",
+        "Temporal Cloud",
         "PostgreSQL 18 RLS",
         "AWS ECS / KMS",
-        "Claude / Bedrock",
+        "Amazon Bedrock",
         "WebAuthn",
-        "oRPC / Zod",
+        "oRPC / Zod 4",
         "OpenTofu",
       ],
     },
@@ -412,94 +412,6 @@ export const PROFILE = {
   ] as RampStepItem[],
   projects: [
     {
-      id: "docket-console",
-      name: "Docket",
-      category: "AI Systems · 56-Agent Operations Platform",
-      status: "Founder & Principal Architect · Active Product",
-      period: "2026",
-      tagline:
-        "Multi-agent operations console for Amazon brands across 16 verticals—56 specialist AI agents on Claude / Amazon Bedrock with Pulse 3D briefings, Temporal workflows, and WebAuthn passkey-signed approvals.",
-      architecture:
-        "56 specialist AI agents on Claude via Amazon Bedrock (Direct IAM, zero payload logging) with typed exact-query grounding, Temporal on AWS ECS Fargate (ARM64) with transactional outbox, 3-stage deterministic guardrail pipeline, idempotent Change Executor with 24h undo & 7/30-day outcome scoring, RDS PostgreSQL 18 forced RLS (PgBouncer, Drizzle ORM), AWS Lambda Token Broker (KMS + DynamoDB), Better Auth + SimpleWebAuthn passkeys, S3 Object Lock via OpenTofu, React 19 + TanStack Start console & mobile PWA, oRPC + Zod APIs, Stripe billing, and standalone Amazon SP-API/Ads OpenAPI SDK with Apache Parquet archives.",
-      impact: [
-        "56 specialist AI agents across 16 operational verticals with Pulse voice-and-visual briefings & 3D Three.js Radiant Core",
-        "3-stage deterministic guardrail pipeline + idempotent Change Executor with read-back receipts, 24h undo & 7/30-day outcome scoring",
-        "Amazon RDS PostgreSQL 18 forced RLS, AWS KMS Token Broker, WebAuthn passkey-signed approvals & S3 Object Lock via OpenTofu",
-      ],
-      stack: [
-        "TypeScript",
-        "React 19",
-        "TanStack Start",
-        "Temporal",
-        "PostgreSQL 18 RLS",
-        "AWS ECS / KMS",
-        "Claude / Bedrock",
-        "WebAuthn",
-        "oRPC / Zod",
-        "OpenTofu",
-        "Three.js",
-        "Stripe",
-      ],
-      visuals: [
-        {
-          src: "/projects/docket-command.png",
-          alt: "Docket Command Inbox showing multi-agent proposals, ACoS trend chart, and passkey approval bar",
-          caption: "Command Inbox — multi-agent proposals with typed exact-query grounding, 3-stage guardrails, and passkey sign-off.",
-          routeLabel: "docket · /command",
-          lightUi: true,
-        },
-        {
-          src: "/projects/docket-approval.png",
-          alt: "Docket Edit and Approve modal with live impact simulator, guardrails, and 24-hour rollback window",
-          caption: "Passkey Approval & Guardrail Gate — canonical-diff WebAuthn signing, brand rules, and 24-hour undo.",
-          routeLabel: "docket · /approvals/sign",
-          lightUi: true,
-        },
-        {
-          src: "/projects/docket-dashboard.png",
-          alt: "Docket Brand Performance Dashboard with SP-API and Ads API trends and Profit Bridge",
-          caption: "Brand Overview — Amazon SP-API/Ads telemetry, Profit Bridge breakdown, and 7/30-day outcome scoring.",
-          routeLabel: "docket · /overview",
-          lightUi: true,
-        },
-      ],
-      caseStudy: {
-        problem:
-          "Amazon brands manage 16 fragmented operational verticals across ads, pricing, inventory, and listing health, yet autonomous AI agents cannot safely mutate live marketplace state without deterministic guardrails, strict tenant isolation, and cryptographically signed human approvals.",
-        decisions: [
-          "Architected 56 specialist AI agents on Claude via Amazon Bedrock (Direct IAM, zero payload/invocation logging) with typed exact-query grounding, natural-language plays replayed over 90-day brand history, per-brand memory, and Pulse voice-and-visual briefings with a 3D Three.js Radiant Core.",
-          "Enforced Amazon RDS PostgreSQL 18 forced Row-Level Security (PgBouncer, Drizzle ORM) on every tenant table behind a single transaction boundary, paired with an AWS Lambda Token Broker backed by AWS KMS encryption and DynamoDB quota counters.",
-          "Built a Temporal workflow engine on AWS ECS Fargate (ARM64) with transactional outbox delivery, a 3-stage deterministic guardrail pipeline, an idempotent Change Executor with read-back receipts, 24-hour undo, 7/30-day outcome scoring, and SimpleWebAuthn passkey-signed approvals.",
-        ],
-        invariants: [
-          {
-            invariant: "Every tenant query runs inside one transaction setting tenant context under PostgreSQL 18 forced RLS; marketplace OAuth credentials stay sealed inside an AWS Lambda Token Broker encrypted via dedicated AWS KMS.",
-            failureModeAvoided: "Cross-tenant data leaks from missed WHERE clauses, PgBouncer session bleed, or exposed refresh tokens in application workers.",
-            tradeoff: "Strict PgBouncer transaction-pooling discipline in exchange for structural database and credential isolation.",
-          },
-          {
-            invariant: "A 3-stage deterministic guardrail pipeline (policy gate, platform guardrails, brand strict rules) and WebAuthn passkey-signed canonical-diff approvals gate every Change Executor dispatch.",
-            failureModeAvoided: "Unguarded AI mutations burning ad spend or corrupting live Amazon listings without verifiable receipts and rollback.",
-            tradeoff: "Explicit passkey sign-off for sensitive mutations in exchange for zero unverified writes and guaranteed 24-hour undo.",
-          },
-          {
-            invariant: "DynamoDB quota counters + Temporal transactional outbox on ARM64 ECS Fargate + S3 Object Lock audit anchors provisioned with OpenTofu.",
-            failureModeAvoided: "SP-API/Ads rate-limit cascades, dual-write drift during worker restarts, and mutable audit trails.",
-            tradeoff: "Higher upfront AWS & Temporal infrastructure discipline for immutable auditability and predictable throughput.",
-          },
-        ],
-        flowNodes: [
-          { label: "Amazon SP-API & Ads", sublabel: "OpenAPI SDK + Parquet" },
-          { label: "56 Bedrock Agents", sublabel: "Direct IAM + Pulse 3D" },
-          { label: "3-Stage Guardrails", sublabel: "Temporal ECS Outbox" },
-          { label: "PostgreSQL 18 RLS", sublabel: "AWS KMS Token Broker" },
-          { label: "Passkey Executor", sublabel: "24h Undo + Scoring" },
-        ],
-        outcomeHighlight:
-          "56 specialist AI agents across 16 verticals, desktop console + mobile PWA (React 19, TanStack Start, oRPC + Zod), Stripe billing, and standalone Amazon OpenAPI SDK.",
-      },
-    },
-    {
       id: "seda-explorer",
       name: "SEDA Explorer",
       category: "Web3 Infrastructure · Mainnet App",
@@ -562,6 +474,109 @@ export const PROFILE = {
         ],
         outcomeHighlight:
           "Owned full vertical end-to-end—Go indexers, SQL read models, typed APIs, Jest/Playwright coverage, and production mainnet explorer UI.",
+      },
+    },
+    {
+      id: "docket-console",
+      name: "Docket",
+      category: "AI Systems · Multi-Agent Operations Console",
+      status: "Founder & Principal Architect · Pre-Launch on Main",
+      period: "2026",
+      tagline:
+        "Multi-agent operations console for Amazon brands across 15 verticals—6 surface agents on Amazon Bedrock with Dual-Plane Voice (Pulse), Temporal Cloud durability, PostgreSQL 18 forced RLS, and hardware WebAuthn passkey approvals.",
+      architecture:
+        "6 surface agents (Pulse, Command, Plays, Workflows, Strategy, Memory) across 15 operational verticals and 17 isolated domain packages on Amazon Bedrock (Direct IAM, logging off) + Nova 2 Sonic / AWS Polly Neural voice, Temporal Cloud workers & outbox puller on private ARM64 ECS Fargate, 3-stage pure-TypeScript deterministic guardrails, 35-operation idempotent Change Executor with 24h Undo & 7/30/75-day attribution scoring, RDS PostgreSQL 18 forced RLS (110 SQL migrations, PgBouncer 1.26, Drizzle ORM, brand-partitioned Postgres Unicode BM25), split KMS Token Broker Lambdas, SimpleWebAuthn passkey-signed canonical diffs, S3 Object Lock evidence anchors via OpenTofu, TanStack Start + React 19 desktop Console & Phone PWA, Node 24 oRPC + Zod 4 APIs, and standalone official Amazon OpenAPI SDK.",
+      impact: [
+        "6 surface agents across 15 verticals & 17 domain packages with Dual-Plane Voice Pulse (0% spoken/displayed figure drift) & Three.js Radiant Core",
+        "3-stage deterministic TypeScript guardrails + 35-op idempotent Change Executor with read-back receipts, 24h Undo & 7/30/75-day attribution scoring",
+        "PostgreSQL 18 FORCE ROW LEVEL SECURITY (110 migrations), Split KMS Token Broker Lambdas, WebAuthn passkeys & OpenTofu AWS IaC",
+      ],
+      stack: [
+        "TypeScript 6",
+        "React 19",
+        "TanStack Start",
+        "Temporal Cloud",
+        "PostgreSQL 18 RLS",
+        "AWS ECS / KMS",
+        "Amazon Bedrock",
+        "WebAuthn",
+        "oRPC / Zod 4",
+        "OpenTofu",
+        "Three.js",
+        "Stripe",
+      ],
+      visuals: [
+        {
+          src: "/projects/docket/home.webp",
+          alt: "Docket Pulse Home console showing live morning briefing, exact KPI telemetry, and voice assistant Radiant Core",
+          caption: "01 · Pulse Briefings — Dual-Plane Voice (Nova 2 Sonic + Polly Neural) with synchronized visual cards and 0% figure drift.",
+          routeLabel: "01 · Pulse",
+        },
+        {
+          src: "/projects/docket/command.webp",
+          alt: "Docket Command queue showing prioritized multi-agent proposals, deterministic guardrail checks, and WebAuthn passkey approval bar",
+          caption: "02 · Command Queue — Structured zero-prose proposals, 3-stage deterministic guardrails, and hardware WebAuthn passkey sign-off.",
+          routeLabel: "02 · Command",
+        },
+        {
+          src: "/projects/docket/verticals.webp",
+          alt: "Docket 15-vertical operational workspaces covering advertising, inventory, Buy Box pricing, listings, and unit economics",
+          caption: "03 · 15 Verticals — Unified brand-isolated data fabric over Seller Central & Amazon Ads with exact bigint currency arithmetic.",
+          routeLabel: "03 · Verticals",
+        },
+        {
+          src: "/projects/docket/automations.webp",
+          alt: "Docket Plays and Workflows compiler turning natural language rules into deterministic Temporal Cloud workflows",
+          caption: "04 · Plays & Workflows — Natural-language automations compiled into deterministic rules and replayed over historical brand data.",
+          routeLabel: "04 · Plays",
+        },
+        {
+          src: "/projects/docket/runs.webp",
+          alt: "Docket Change Executor execution receipts, 24-hour one-action undo controls, and 7/30/75-day outcome scoring",
+          caption: "05 · Receipts & 24h Undo — 35-op idempotent Change Executor with pre-flight reads, immutable S3 Object Lock receipts, and 7/30/75d scoring.",
+          routeLabel: "05 · Receipts",
+        },
+        {
+          src: "/projects/docket/phones.webp",
+          alt: "Docket installable Phone PWA with Pulse voice briefings and hardware passkey approval anywhere",
+          caption: "06 · Phone PWA — Installable mobile companion sharing @docket/ui and WebAuthn passkeys to hear Pulse briefings and sign changes on the go.",
+          routeLabel: "06 · Phone PWA",
+        },
+      ],
+      caseStudy: {
+        problem:
+          "Amazon brands coordinate 15 operational verticals across ads, inventory, Buy Box pricing, listings, promotions, and unit economics—point tools optimize silos in isolation while unconstrained AI automation risks real margin without hard guardrails, tenant isolation, and cryptographic human authority.",
+        decisions: [
+          "Architected 6 surface agents (Pulse, Command, Plays, Workflows, Strategy, Memory) over 17 strictly isolated domain packages on Amazon Bedrock (Direct IAM, zero payload logging) with exact bigint arithmetic, Brand Memory, and Dual-Plane Voice (Nova 2 Sonic + Polly Neural).",
+          "Enforced Amazon RDS PostgreSQL 18 mandatory FORCE ROW LEVEL SECURITY across all 110 SQL migrations (PgBouncer 1.26, Drizzle ORM, zero BYPASSRLS roles, brand-partitioned Postgres Unicode BM25) plus split KMS Token Broker Lambdas (encrypt-only exchange, decrypt-only mint).",
+          "Built Temporal Cloud workers on private ARM64 ECS Fargate tasks with 3-stage pure-TypeScript deterministic guardrails, a 35-operation idempotent Change Executor with live pre-flight reads, read-back receipts, 24-hour Undo, 7/30/75-day attribution scoring, and WebAuthn passkey signing.",
+        ],
+        invariants: [
+          {
+            invariant: "Every database transaction runs through scoped helpers under mandatory PostgreSQL 18 FORCE ROW LEVEL SECURITY (zero BYPASSRLS), while OAuth refresh tokens stay envelope-encrypted inside split KMS Token Broker Lambdas with single-use HMAC nonces.",
+            failureModeAvoided: "Cross-brand data leaks from missed WHERE clauses, PgBouncer session bleed, or credential exposure in application workers.",
+            tradeoff: "Strict PgBouncer transaction-pooling discipline and split Lambda boundaries in exchange for structural database and KMS isolation.",
+          },
+          {
+            invariant: "Three pure-TypeScript deterministic guardrail stages (system policy, safety rules, hierarchical brand-to-keyword strategy bounds & MAP floors) plus hardware WebAuthn passkey canonical-diff signing gate every Change Executor write.",
+            failureModeAvoided: "Prompt-only safety bypasses, unguarded AI mutations burning ad spend, or untraceable marketplace changes.",
+            tradeoff: "Zero LLM involvement in safety enforcement and explicit passkey ceremonies in exchange for verifiable receipts and 24-hour Undo.",
+          },
+          {
+            invariant: "Temporal Cloud + transactional outbox on zero-public-ingress ARM64 ECS Fargate + immutable S3 Object Lock audit/evidence storage provisioned with OpenTofu.",
+            failureModeAvoided: "Amazon API rate-limit cascades, dual-write drift across worker restarts, and mutable compliance logs.",
+            tradeoff: "Higher upfront OpenTofu & Temporal discipline for deterministic replay, 30-day multi-store purge guarantees, and auditability.",
+          },
+        ],
+        flowNodes: [
+          { label: "Amazon SP-API & Ads", sublabel: "Official OpenAPI SDK" },
+          { label: "6 Surface Agents", sublabel: "Bedrock + Pulse Voice" },
+          { label: "3-Stage Guardrails", sublabel: "Pure-TS Deterministic" },
+          { label: "PostgreSQL 18 RLS", sublabel: "Split KMS Broker" },
+          { label: "35-Op Executor", sublabel: "Temporal + 24h Undo" },
+        ],
+        outcomeHighlight:
+          "6 surface agents across 15 verticals, 17 domain packages, 110 PG18 migrations, desktop Console + Phone PWA, Dual-Plane Voice Pulse, and complete OpenTofu AWS IaC.",
       },
     },
     {
@@ -822,7 +837,7 @@ export const PROFILE = {
     {
       question: "Is Nikola Ćehić available for Senior engineering roles?",
       answer:
-        "Yes — Nikola is immediately available (0-day notice) for full-time remote Senior Fullstack, Staff, Founding, or Applied AI Product Engineer roles, or focused 4–8 week B2B product and architecture builds. Based in Belgrade (CET), working seamlessly across EU, UK, US (EST–PST), and APAC timezones. Contact directly at nikola95cehic@gmail.com or book a 15-minute intro at https://www.nikolacehic.xyz/#act-contact.",
+        "Yes — Nikola is immediately available (0-day notice) for full-time remote Senior Fullstack, Staff, Founding, Applied AI Product, or Web3 Systems Engineer roles (via EOR or direct B2B entity). Based in Belgrade (CET), working seamlessly across EU, UK, US (EST–PST), and APAC timezones. Contact directly at nikola95cehic@gmail.com or book a 15-minute intro at https://www.nikolacehic.xyz/#act-contact.",
     },
   ] as FaqItem[],
 } as const;

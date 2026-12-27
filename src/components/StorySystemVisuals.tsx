@@ -4,34 +4,34 @@ import { useEffect, useState } from "react";
 
 const DOCKET_STEPS = [
   {
-    label: "Ground",
-    sub: "SP-API & Ads · OpenAPI SDK",
-    detail: "Typed exact-query grounding across 16 operational Amazon verticals & Apache Parquet archives.",
+    label: "Observe",
+    sub: "15 Verticals · Official SDK",
+    detail: "Unified brand-isolated data fabric over Seller Central & Amazon Ads with exact bigint arithmetic.",
   },
   {
-    label: "Analyze",
-    sub: "56 Agents · Bedrock Direct IAM",
-    detail: "56 specialist AI agents on Claude with 90-day play replay, brand memory & Pulse 3D briefings.",
+    label: "Reason",
+    sub: "6 Surface Agents · Bedrock",
+    detail: "Pulse, Command, Plays, Workflows, Strategy & Memory with Dual-Plane Voice (Nova 2 Sonic + Polly).",
   },
   {
     label: "Guard",
-    sub: "3-Stage Deterministic Pipeline",
-    detail: "Policy gate, platform guardrails, and strict brand rules validate every proposed action.",
+    sub: "3-Stage Pure-TS Gates",
+    detail: "Deterministic policy, safety, and hierarchical brand-to-keyword bounds with zero LLM enforcement.",
   },
   {
     label: "Approve",
-    sub: "SimpleWebAuthn · Passkeys",
-    detail: "WebAuthn passkey-signed canonical-diff approvals with Better Auth & AWS KMS Token Broker.",
+    sub: "WebAuthn Passkeys · KMS",
+    detail: "Hardware passkey-signed canonical diffs (@simplewebauthn) & split KMS Token Broker Lambdas.",
   },
   {
     label: "Execute",
-    sub: "Temporal ECS · 24h Undo",
-    detail: "Idempotent Change Executor with read-back receipts, 24h undo & 7/30-day outcome scoring.",
+    sub: "Temporal Cloud · 24h Undo",
+    detail: "35-operation idempotent Change Executor with live pre-flight reads, receipts & 7/30/75-day scoring.",
   },
   {
     label: "Isolate",
     sub: "Postgres 18 Forced RLS",
-    detail: "Amazon RDS PostgreSQL 18 (PgBouncer, Drizzle) + S3 Object Lock audit anchors via OpenTofu.",
+    detail: "110 SQL migrations, PgBouncer 1.26, zero BYPASSRLS, S3 Object Lock & OpenTofu AWS IaC.",
   },
 ];
 

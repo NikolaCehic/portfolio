@@ -76,6 +76,37 @@
 }
 
 /* --------------------------------------------------------------------------
+   Zero-FOUC Initial Hero Gate (Prevents 1-frame flash before GSAP takes over)
+   -------------------------------------------------------------------------- */
+.story-root:not(.hero-ready) .hero-char,
+.story-root:not(.hero-ready) .hero-meta-top,
+.story-root:not(.hero-ready) .hero-bottom-reveal,
+.story-root:not(.hero-ready) .hero-railway,
+.story-root:not(.hero-ready) #heroPortrait,
+.story-root:not(.hero-ready) .genesis-logo-path,
+.story-root:not(.hero-ready) .genesis-logo-core {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-root:not(.hero-ready) .hero-char,
+  .story-root:not(.hero-ready) .hero-meta-top,
+  .story-root:not(.hero-ready) .hero-bottom-reveal,
+  .story-root:not(.hero-ready) #heroPortrait {
+    opacity: 1;
+    visibility: visible;
+  }
+  .story-root:not(.hero-ready) .hero-railway {
+    opacity: 0.2;
+    visibility: visible;
+  }
+  .genesis-overlay {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Black Hole Singularity Genesis Overlay
    -------------------------------------------------------------------------- */
 .genesis-overlay {

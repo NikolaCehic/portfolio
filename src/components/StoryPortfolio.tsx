@@ -32,6 +32,7 @@ import {
   triggerHoverFocus,
   triggerShockwave,
 } from "@/lib/storyBridge";
+import { buildRecruiterForwardSummary } from "@/lib/calendar";
 
 /* --------------------------------------------------------------------------
    Verified Portfolio Data — Single Source of Truth from src/data/profile.ts
@@ -64,7 +65,7 @@ const STORY_BEATS: StoryBeat[] = [
     company: docketExp.company,
     period: docketExp.period,
     headline:
-      "56 specialist AI agents across 16 verticals with Pulse 3D briefings and passkey-signed approvals.",
+      "6 surface agents across 15 verticals with Dual-Plane Voice (Pulse), Temporal Cloud, and passkey-signed approvals.",
     narrative: docketExp.context,
     highlights: [
       {
@@ -160,17 +161,11 @@ const STORY_BEATS: StoryBeat[] = [
 ];
 
 const PROJECTS = PROFILE.projects;
-const PRINCIPLES = PROFILE.principles;
 const STACK_DISCIPLINES = PROFILE.technologies;
 
-const MANIFESTO_WORDS =
-  "Great software is quiet. It holds up under real traffic, makes the hard path obvious, and respects the engineers who inherit it.".split(
-    " "
-  );
-
 const RAILWAY_ITEMS = [
-  "56-AGENT AI PLATFORM · DOCKET",
   "L1 GO INDEXERS & $30M+ TREASURY · SEDA",
+  "6-AGENT / 15-VERTICAL AI CONSOLE · DOCKET",
   "300+ LIVE DAOS · TERRAFORM LABS",
   "BIOMETRIC MOBILE WEBVIEWS · DAON",
   "REAL-TIME TRADING FLOORS · WEBSOCKETS",
@@ -184,12 +179,9 @@ export function StoryPortfolio() {
   const storyStRef = useRef<ScrollTrigger | null>(null);
   const systemsStRef = useRef<ScrollTrigger | null>(null);
   const activeStoryIdxRef = useRef(0);
-  const principleDetailRef = useRef<HTMLDivElement>(null);
   const stackDetailRef = useRef<HTMLDivElement>(null);
-  const didMountPrincipleRef = useRef(false);
   const didMountStackRef = useRef(false);
 
-  const [activePrincipleId, setActivePrincipleId] = useState(PRINCIPLES[0].id);
   const [activeStackId, setActiveStackId] = useState(STACK_DISCIPLINES[0].id);
   const [openCaseStudy, setOpenCaseStudy] = useState<ProjectItem | null>(null);
   const [briefOpen, setBriefOpen] = useState(false);
@@ -197,8 +189,8 @@ export function StoryPortfolio() {
   const [bookingContext, setBookingContext] = useState("");
   const [copiedHeroEmail, setCopiedHeroEmail] = useState(false);
   const [copiedContactEmail, setCopiedContactEmail] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
-  const activePrinciple = PRINCIPLES.find((p) => p.id === activePrincipleId) ?? PRINCIPLES[0];
   const activeStack = STACK_DISCIPLINES.find((d) => d.id === activeStackId) ?? STACK_DISCIPLINES[0];
 
   /* ------------------------------------------------------------------------
@@ -250,22 +242,6 @@ export function StoryPortfolio() {
   /* ------------------------------------------------------------------------
      Interactive Tab Transitions (skip initial mount so ScrollTrigger reveal owns first entry)
      ------------------------------------------------------------------------ */
-  useEffect(() => {
-    if (!didMountPrincipleRef.current) {
-      didMountPrincipleRef.current = true;
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = principleDetailRef.current;
-    if (el) {
-      gsap.fromTo(
-        el.children,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.44, stagger: 0.07, ease: "power3.out", overwrite: true }
-      );
-    }
-  }, [activePrincipleId]);
-
   useEffect(() => {
     if (!didMountStackRef.current) {
       didMountStackRef.current = true;
@@ -435,6 +411,17 @@ export function StoryPortfolio() {
     }
   }, []);
 
+  const handleCopySummary = useCallback(async (location: "hero" | "contact") => {
+    trackCtaClick(location, "copy_hiring_summary");
+    try {
+      await navigator.clipboard.writeText(buildRecruiterForwardSummary());
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2200);
+    } catch {
+      // Clipboard unavailable
+    }
+  }, []);
+
   const openBooking = useCallback((ctx = "", location = "portfolio") => {
     trackCtaClick(location, "book_intro");
     setBookingContext(ctx);
@@ -562,14 +549,12 @@ export function StoryPortfolio() {
 
       if (REDUCED) {
         if (overlay) overlay.style.display = "none";
+        root.classList.add("hero-ready");
         storyBridge.introActive = false;
         storyBridge.introGather = 0;
         storyBridge.introConverge = 0;
         storyBridge.introExplode = 0;
         storyBridge.strandReveal = 1.25;
-        root.querySelectorAll<HTMLElement>(".manifesto-word").forEach((w) => {
-          w.style.opacity = "1";
-        });
         return;
       }
 
@@ -592,27 +577,31 @@ export function StoryPortfolio() {
       gsap.ticker.lagSmoothing(0);
 
       /* --------------------------------------------------------------------
-         B. Black Hole Singularity Collapse -> Big-Bang Explosion Into Hero
+         B. Snappy Black Hole Singularity -> Hero Reveal (Zero-FOUC Gate)
          -------------------------------------------------------------------- */
       if (overlay) {
+        // Lock GSAP starting states BEFORE lifting CSS .hero-ready gate (eliminates initial flicker)
         gsap.set(
           [".hero-word-left .hero-char", ".hero-word-right .hero-char", ".hero-meta-top", ".hero-bottom-reveal", ".hero-railway"],
           { opacity: 0 }
         );
         gsap.set("#heroPortrait", {
           opacity: 0,
-          y: 44,
-          scale: 1.12,
+          y: 36,
+          scale: 1.09,
           clipPath: "inset(100% 0% 0% 0%)",
-          filter: "brightness(1.65) contrast(1.15) blur(10px)",
+          filter: "brightness(1.5) contrast(1.12) blur(8px)",
         });
 
         const logoPaths = Array.from(overlay.querySelectorAll<SVGPathElement>(".genesis-logo-path"));
         logoPaths.forEach((p) => {
           const len = p.getTotalLength ? p.getTotalLength() : 90;
-          gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+          gsap.set(p, { opacity: 1, strokeDasharray: len, strokeDashoffset: len });
         });
         gsap.set(".genesis-logo-core", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" });
+
+        // Safe to lift CSS initial visibility gate now that GSAP owns every hero element
+        root.classList.add("hero-ready");
 
         const cam = {
           x: storyBridge.introCamX,
@@ -673,9 +662,9 @@ export function StoryPortfolio() {
 
         const tl = gsap.timeline({ onComplete: () => revealHeroNow(false) });
 
-        // PHASE 1 (0.0s -> 2.48s): Waves of 38k particles + 26 contour lines spiral into the INVISIBLE BLACK HOLE SINGULARITY
-        tl.to(logoPaths, { strokeDashoffset: 0, duration: 0.65, stagger: 0.08, ease: "power3.out" }, 0.06)
-          .to(".genesis-logo-core", { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(1.7)" }, 0.3)
+        // PHASE 1 (0.0s -> 1.32s): Balanced cinematic singularity gather + logo stroke draw
+        tl.to(logoPaths, { strokeDashoffset: 0, duration: 0.56, stagger: 0.06, ease: "power3.out" }, 0.04)
+          .to(".genesis-logo-core", { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.7)" }, 0.22)
           .to(
             cam,
             {
@@ -686,7 +675,7 @@ export function StoryPortfolio() {
               ly: 0.0,
               lz: -1.2,
               converge: 1.0,
-              duration: 2.46,
+              duration: 1.3,
               ease: "power2.in",
               onUpdate: sync,
             },
@@ -695,35 +684,33 @@ export function StoryPortfolio() {
           .to(
             "#genesisLogoWrap",
             {
-              scale: 0.02,
+              scale: 0.03,
               opacity: 0,
-              rotate: 90,
-              duration: 0.65,
+              rotate: 85,
+              duration: 0.44,
               ease: "power3.in",
             },
-            1.82
+            0.9
           );
 
-        // BREATH (2.48s -> 2.64s): 160ms pitch-black gravitational stillness
-
-        // PHASE 2 (2.64s -> 4.45s): BIG-BANG EXPLOSION -> CHOREOGRAPHED HERO RENDERING ANIMATION
+        // PHASE 2 (1.38s -> 2.72s): Shockwave burst -> Weighty, crisp hero reveal
         tl.add(() => {
           triggerShockwave(window.innerWidth * 0.5, window.innerHeight * 0.5);
           cam.strand = 0.0;
           sync();
-        }, 2.64)
-          .fromTo("#genesisCoreFlash", { scale: 0.04, opacity: 1.0 }, { scale: 4.2, opacity: 0, duration: 0.95, ease: "expo.out" }, 2.64)
+        }, 1.38)
+          .fromTo("#genesisCoreFlash", { scale: 0.05, opacity: 1.0 }, { scale: 4.0, opacity: 0, duration: 0.78, ease: "expo.out" }, 1.38)
           .to(
             overlay,
             {
               opacity: 0,
-              duration: 0.55,
+              duration: 0.44,
               ease: "power2.out",
               onComplete: () => {
                 overlay.style.display = "none";
               },
             },
-            2.86
+            1.56
           )
           .to(
             cam,
@@ -738,13 +725,12 @@ export function StoryPortfolio() {
               converge: 0.0,
               explode: 1.0,
               strand: 1.25,
-              duration: 1.45,
+              duration: 1.15,
               ease: "expo.out",
               onUpdate: sync,
             },
-            2.65
+            1.38
           )
-          // HERO AVATAR RENDERING: Optical energy emergence -> studio aperture focus
           .to(
             "#heroPortrait",
             {
@@ -753,84 +739,82 @@ export function StoryPortfolio() {
               scale: 1,
               clipPath: "inset(0% 0% 0% 0%)",
               filter: "brightness(1) contrast(1) blur(0px)",
-              duration: 1.28,
+              duration: 1.02,
               ease: "expo.out",
               clearProps: "clipPath,filter,transform",
             },
-            2.74
+            1.46
           )
-          // HERO NAME RENDERING: NIKOLA radiates center-to-left (from: "end") behind Nikola's head
           .fromTo(
             "#heroGiantName .hero-word-left .hero-char",
-            { yPercent: 118, rotateX: -66, scaleY: 1.24, filter: "blur(8px)", opacity: 0 },
+            { yPercent: 115, rotateX: -62, scaleY: 1.22, filter: "blur(7px)", opacity: 0 },
             {
               yPercent: 0,
               rotateX: 0,
               scaleY: 1,
               filter: "blur(0px)",
               opacity: 1,
-              duration: 0.95,
-              stagger: { each: 0.055, from: "end" },
+              duration: 0.82,
+              stagger: { each: 0.044, from: "end" },
               ease: "expo.out",
               clearProps: "transform,filter,opacity",
             },
-            2.86
+            1.54
           )
           .fromTo(
             "#heroGiantNameGhost .hero-word-left .hero-char",
-            { yPercent: 118, rotateX: -66, scaleY: 1.24, filter: "blur(8px)", opacity: 0 },
+            { yPercent: 115, rotateX: -62, scaleY: 1.22, filter: "blur(7px)", opacity: 0 },
             {
               yPercent: 0,
               rotateX: 0,
               scaleY: 1,
               filter: "blur(0px)",
               opacity: 1,
-              duration: 0.95,
-              stagger: { each: 0.055, from: "end" },
+              duration: 0.82,
+              stagger: { each: 0.044, from: "end" },
               ease: "expo.out",
               clearProps: "transform,filter,opacity",
             },
-            2.86
+            1.54
           )
-          // ĆEHIĆ radiates center-to-right (from: "start") in mirror symmetry
           .fromTo(
             "#heroGiantName .hero-word-right .hero-char",
-            { yPercent: 118, rotateX: -66, scaleY: 1.24, filter: "blur(8px)", opacity: 0 },
+            { yPercent: 115, rotateX: -62, scaleY: 1.22, filter: "blur(7px)", opacity: 0 },
             {
               yPercent: 0,
               rotateX: 0,
               scaleY: 1,
               filter: "blur(0px)",
               opacity: 1,
-              duration: 0.95,
-              stagger: { each: 0.055, from: "start" },
+              duration: 0.82,
+              stagger: { each: 0.044, from: "start" },
               ease: "expo.out",
               clearProps: "transform,filter,opacity",
             },
-            2.86
+            1.54
           )
           .fromTo(
             "#heroGiantNameGhost .hero-word-right .hero-char",
-            { yPercent: 118, rotateX: -66, scaleY: 1.24, filter: "blur(8px)", opacity: 0 },
+            { yPercent: 115, rotateX: -62, scaleY: 1.22, filter: "blur(7px)", opacity: 0 },
             {
               yPercent: 0,
               rotateX: 0,
               scaleY: 1,
               filter: "blur(0px)",
               opacity: 1,
-              duration: 0.95,
-              stagger: { each: 0.055, from: "start" },
+              duration: 0.82,
+              stagger: { each: 0.044, from: "start" },
               ease: "expo.out",
               clearProps: "transform,filter,opacity",
             },
-            2.86
+            1.54
           )
-          .to(".hero-railway", { opacity: 0.2, duration: 0.95, ease: "power2.out" }, 3.22)
+          .to(".hero-railway", { opacity: 0.2, duration: 0.82, ease: "power2.out" }, 1.84)
           .fromTo(
             [".hero-meta-top", ".hero-bottom-reveal"],
-            { y: 18, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.72, stagger: 0.12, ease: "power3.out", clearProps: "transform,opacity" },
-            3.32
+            { y: 16, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.62, stagger: 0.1, ease: "power3.out", clearProps: "transform,opacity" },
+            1.88
           );
 
         const skipNow = () => {
@@ -843,10 +827,12 @@ export function StoryPortfolio() {
           skipBtn?.removeEventListener("click", skipNow);
           overlay.removeEventListener("wheel", skipNow);
         };
+      } else {
+        root.classList.add("hero-ready");
       }
 
       /* --------------------------------------------------------------------
-         C. Desktop Pinned Scroll Choreography (Hero Split, Experience Arc, Shipped Systems)
+         C. Desktop Pinned Scroll Choreography (Hero -> Shipped Systems -> Experience Arc)
          -------------------------------------------------------------------- */
       const mm = gsap.matchMedia();
 
@@ -873,31 +859,7 @@ export function StoryPortfolio() {
           .to(".hero-word-right", { xPercent: 30, opacity: 0.08, ease: "none" }, 0)
           .to("#heroPortrait", { y: -56, scale: 1.07, opacity: 0.08, ease: "none" }, 0);
 
-        const progressFill = root.querySelector<HTMLElement>("#storyProgressFill");
-        storyStRef.current = ScrollTrigger.create({
-          trigger: "#storyPinViewport",
-          pin: "#storyPinViewport",
-          start: "top top",
-          end: "+=440%",
-          scrub: true,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            const p = self.progress;
-            const idx = Math.min(STORY_BEATS.length - 1, Math.max(0, Math.round(p * (STORY_BEATS.length - 1))));
-            setActiveStoryBeat(idx);
-            if (progressFill) progressFill.style.transform = `scaleY(${Math.max(0.08, p)})`;
-
-            storyBridge.morphIndex = 0.85 + p * 1.2;
-            storyBridge.bgDim = 0.1;
-            const angle = p * Math.PI * 1.1;
-            storyBridge.camTargetX = Math.cos(angle) * 2.8;
-            storyBridge.camTargetY = 0.75 - p * 1.05;
-            storyBridge.camTargetZ = 8.9 + Math.sin(angle) * 1.1;
-            storyBridge.lookTargetX = -1.1 + p * 0.6;
-            storyBridge.lookTargetY = -0.1;
-          },
-        });
-
+        // Act 2: Shipped Systems (Proof FIRST)
         const track = root.querySelector<HTMLElement>("#systemsHorizontalTrack");
         if (track) {
           const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth);
@@ -914,7 +876,7 @@ export function StoryPortfolio() {
               invalidateOnRefresh: true,
               onUpdate: (self) => {
                 const p = self.progress;
-                storyBridge.morphIndex = 2.05 + p * 0.95;
+                storyBridge.morphIndex = 0.85 + p * 1.15;
                 storyBridge.bgDim = 0.24;
                 storyBridge.galleryPan = (p - 0.5) * 1.35;
                 storyBridge.camTargetX = 0;
@@ -946,41 +908,41 @@ export function StoryPortfolio() {
           });
           systemsStRef.current = hTween.scrollTrigger ?? null;
         }
+
+        // Act 3: Experience Arc (Exact CV Order)
+        const progressFill = root.querySelector<HTMLElement>("#storyProgressFill");
+        storyStRef.current = ScrollTrigger.create({
+          trigger: "#storyPinViewport",
+          pin: "#storyPinViewport",
+          start: "top top",
+          end: "+=440%",
+          scrub: true,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const p = self.progress;
+            const idx = Math.min(STORY_BEATS.length - 1, Math.max(0, Math.round(p * (STORY_BEATS.length - 1))));
+            setActiveStoryBeat(idx);
+            if (progressFill) progressFill.style.transform = `scaleY(${Math.max(0.08, p)})`;
+
+            storyBridge.morphIndex = 2.0 + p * 1.0;
+            storyBridge.bgDim = 0.12;
+            const angle = p * Math.PI * 1.1;
+            storyBridge.camTargetX = Math.cos(angle) * 2.8;
+            storyBridge.camTargetY = 0.75 - p * 1.05;
+            storyBridge.camTargetZ = 8.9 + Math.sin(angle) * 1.1;
+            storyBridge.lookTargetX = -1.1 + p * 0.6;
+            storyBridge.lookTargetY = -0.1;
+          },
+        });
       });
 
       /* --------------------------------------------------------------------
          D. Kinetic Scroll Entrances (Pre-hidden before arrival)
          -------------------------------------------------------------------- */
-      gsap.set(["#storyYear", ".story-chapter-btn", "#storyBeatsStage"], { opacity: 0 });
       gsap.set(["#systemsTitle", ".systems-jump-btn", "#systemsTrackViewport"], { opacity: 0 });
-      gsap.set([".principle-tab-btn", "#principleDetailCard"], { opacity: 0 });
-      gsap.set("#principleSpine", { scaleY: 0 });
-      gsap.set([".team-title", ".team-col"], { opacity: 0 });
+      gsap.set(["#storyYear", ".story-chapter-btn", "#storyBeatsStage"], { opacity: 0 });
       gsap.set(["#footprintTitle", ".metric-col", ".footprint-stack-wrap", "#engagementTitle", ".track-col"], { opacity: 0 });
       gsap.set(["#contactTitle", ".direct-link-row"], { opacity: 0 });
-
-      ScrollTrigger.create({
-        trigger: "#act-story",
-        start: "top 76%",
-        once: true,
-        onEnter: () => {
-          gsap.fromTo(
-            "#storyYear",
-            { yPercent: 108, rotateX: -38, opacity: 0 },
-            { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.78, ease: "power4.out", clearProps: "transform" }
-          );
-          gsap.fromTo(
-            ".story-chapter-btn",
-            { x: -20, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.56, stagger: 0.06, ease: "power3.out", clearProps: "transform" }
-          );
-          gsap.fromTo(
-            "#storyBeatsStage",
-            { y: 30, clipPath: "inset(0 0 18% 0)", opacity: 0 },
-            { y: 0, clipPath: "inset(0 0 0% 0)", opacity: 1, duration: 0.78, ease: "power3.out", clearProps: "clipPath,transform" }
-          );
-        },
-      });
 
       ScrollTrigger.create({
         trigger: "#act-systems",
@@ -1010,58 +972,25 @@ export function StoryPortfolio() {
         },
       });
 
-      const manifestoWords = root.querySelectorAll(".manifesto-word");
-      if (manifestoWords.length > 0) {
-        gsap.to(manifestoWords, {
-          opacity: 1,
-          stagger: 0.05,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#act-craft",
-            start: "top 80%",
-            end: "top 24%",
-            scrub: 0.45,
-            onEnter: () => {
-              storyBridge.morphIndex = 3.0;
-              storyBridge.bgDim = 0.22;
-            },
-          },
-        });
-      }
-
       ScrollTrigger.create({
-        trigger: ".principle-workbench",
-        start: "top 82%",
+        trigger: "#act-story",
+        start: "top 76%",
         once: true,
         onEnter: () => {
           gsap.fromTo(
-            ".principle-tab-btn",
-            { x: -26, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.65, stagger: 0.08, ease: "power3.out", clearProps: "transform,opacity" }
-          );
-          gsap.to("#principleSpine", { scaleY: 1, duration: 0.85, ease: "power3.out" });
-          gsap.fromTo(
-            "#principleDetailCard",
-            { y: 28, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.75, delay: 0.14, ease: "power3.out", clearProps: "transform" }
-          );
-        },
-      });
-
-      ScrollTrigger.create({
-        trigger: ".team-band",
-        start: "top 84%",
-        once: true,
-        onEnter: () => {
-          gsap.fromTo(
-            ".team-title",
-            { yPercent: 108, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.72, ease: "power4.out", clearProps: "transform" }
+            "#storyYear",
+            { yPercent: 108, rotateX: -38, opacity: 0 },
+            { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.78, ease: "power4.out", clearProps: "transform" }
           );
           gsap.fromTo(
-            ".team-col",
-            { y: 28, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.68, stagger: 0.1, delay: 0.12, ease: "power3.out", clearProps: "transform" }
+            ".story-chapter-btn",
+            { x: -20, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.56, stagger: 0.06, ease: "power3.out", clearProps: "transform" }
+          );
+          gsap.fromTo(
+            "#storyBeatsStage",
+            { y: 30, clipPath: "inset(0 0 18% 0)", opacity: 0 },
+            { y: 0, clipPath: "inset(0 0 0% 0)", opacity: 1, duration: 0.78, ease: "power3.out", clearProps: "clipPath,transform" }
           );
         },
       });
@@ -1238,14 +1167,11 @@ export function StoryPortfolio() {
           </a>
 
           <nav className="header-nav" aria-label="Primary sections">
-            <a href="#act-story" className="nav-item" data-act-nav="story" onClick={(e) => handleJumpTo("#act-story", e)}>
-              Experience
-            </a>
             <a href="#act-systems" className="nav-item" data-act-nav="systems" onClick={(e) => handleJumpTo("#act-systems", e)}>
               Systems
             </a>
-            <a href="#act-craft" className="nav-item" data-act-nav="craft" onClick={(e) => handleJumpTo("#act-craft", e)}>
-              Philosophy
+            <a href="#act-story" className="nav-item" data-act-nav="story" onClick={(e) => handleJumpTo("#act-story", e)}>
+              Experience
             </a>
             <a href="#act-footprint" className="nav-item" data-act-nav="footprint" onClick={(e) => handleJumpTo("#act-footprint", e)}>
               Footprint
@@ -1256,6 +1182,9 @@ export function StoryPortfolio() {
           </nav>
 
           <div className="header-utils">
+            <button type="button" className="action-link" onClick={() => handleCopySummary("hero")}>
+              {copiedSummary ? "Copied ✓" : "Copy Summary"}
+            </button>
             <button type="button" className="action-link" onClick={() => openBrief("header")}>
               Brief
             </button>
@@ -1287,9 +1216,8 @@ export function StoryPortfolio() {
       <aside className="story-rail" aria-label="Section navigation">
         {[
           { key: "hero", label: "Intro", target: "#act-hero" },
-          { key: "story", label: "Experience", target: "#act-story" },
           { key: "systems", label: "Systems", target: "#act-systems" },
-          { key: "craft", label: "Philosophy", target: "#act-craft" },
+          { key: "story", label: "Experience", target: "#act-story" },
           { key: "footprint", label: "Footprint", target: "#act-footprint" },
           { key: "contact", label: "Contact", target: "#act-contact" },
         ].map((item, idx) => (
@@ -1382,8 +1310,8 @@ export function StoryPortfolio() {
           <div className="hero-sub-caption">
             <div className="site-container hero-bottom-bar hero-bottom-reveal">
               <div>
-                <p className="body-story" style={{ fontSize: "0.94rem", maxWidth: "46ch" }}>
-                  8+ years owning full-vertical production systems—56-agent AI platforms, Go L1 indexers, $30M+ treasuries, and Tier-1 biometric identity.
+                <p className="body-story" style={{ fontSize: "0.94rem", maxWidth: "52ch" }}>
+                  8+ years shipping full-vertical production systems—Go L1 indexers, $30M+ treasuries, 6-agent / 15-vertical AI operations consoles, and Tier-1 biometric identity.
                 </p>
                 <div className="hero-cta-row">
                   <button
@@ -1395,30 +1323,37 @@ export function StoryPortfolio() {
                     <span>Book 15-Min Intro →</span>
                   </button>
                   <a
-                    href="#act-systems"
-                    className="action-link"
-                    onClick={(e) => {
-                      trackCtaClick("hero", "shipped_systems");
-                      handleJumpTo("#act-systems", e);
-                    }}
+                    href="https://explorer.seda.xyz"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pill-cta btn-press"
+                    onClick={() => trackOutboundClick("live_seda_explorer", "hero")}
                     {...hoverFocusProps}
                   >
-                    Shipped Systems
+                    <span>Live Mainnet Proof ↗</span>
                   </a>
                   <a
                     href={PROFILE.cvPath}
                     download="Nikola_Cehic_CV.pdf"
-                    className="action-link"
+                    className="pill-cta btn-press"
                     onClick={() => trackCvDownload("hero")}
                     {...hoverFocusProps}
                   >
-                    CV.pdf
+                    <span>CV.pdf</span>
                   </a>
+                  <button
+                    type="button"
+                    className="pill-cta btn-press"
+                    onClick={() => handleCopySummary("hero")}
+                    {...hoverFocusProps}
+                  >
+                    <span>{copiedSummary ? "Copied Summary ✓" : "Copy Slack Summary"}</span>
+                  </button>
                 </div>
               </div>
 
-              <a href="#act-story" className="hero-scroll-cue" onClick={(e) => handleJumpTo("#act-story", e)}>
-                <span>Explore</span>
+              <a href="#act-systems" className="hero-scroll-cue" onClick={(e) => handleJumpTo("#act-systems", e)}>
+                <span>Shipped Systems</span>
                 <span className="scroll-line-pulse" aria-hidden="true" />
               </a>
 
@@ -1472,78 +1407,7 @@ export function StoryPortfolio() {
         </section>
 
         {/* =================================================================
-            EXPERIENCE ARC (Strongest First: 2026 -> 2019)
-           ================================================================= */}
-        <section id="act-story" className="act-story" data-act="story">
-          <div id="storyPinViewport" className="story-pin-viewport">
-            <div className="site-container">
-              <div className="site-grid" style={{ alignItems: "center" }}>
-                <div className="lg-col-4">
-                  <h2 className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    Experience
-                  </h2>
-                  <div className="reveal-mask" style={{ perspective: "600px" }}>
-                    <div id="storyYear" className="story-year-readout">
-                      2026
-                    </div>
-                  </div>
-
-                  <div className="story-chapter-wrap">
-                    <div className="story-progress-track" aria-hidden="true">
-                      <div id="storyProgressFill" className="story-progress-fill" />
-                    </div>
-                    <div className="story-chapter-list" id="storyChapterNav">
-                      {STORY_BEATS.map((b, idx) => (
-                        <button
-                          key={b.year}
-                          type="button"
-                          className={`story-chapter-btn ${idx === 0 ? "is-active" : ""}`}
-                          data-beat-jump={idx}
-                          onClick={() => handleBeatJump(idx)}
-                        >
-                          <span className="tabular-nums" style={{ color: "var(--accent-copper)" }}>
-                            {b.year}
-                          </span>
-                          <span>{b.short}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg-col-8">
-                  <div id="storyBeatsStage" className="story-beats-stage">
-                    {STORY_BEATS.map((b, idx) => (
-                      <article
-                        key={b.year}
-                        className={`story-beat-slide ${idx === 0 ? "is-active" : ""}`}
-                        data-beat-slide={idx}
-                      >
-                        <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                          {b.company} · {b.period}
-                        </div>
-                        <h3 className="story-quote-lead">{b.headline}</h3>
-                        <p className="body-story">{b.narrative}</p>
-                        <div className="story-highlights-grid">
-                          {b.highlights.map((h) => (
-                            <div key={h.title}>
-                              <div className="story-highlight-title">{h.title}</div>
-                              <p className="story-highlight-body">{h.body}</p>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="story-stack-line">{b.stack}</div>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =================================================================
-            SHIPPED SYSTEMS — Open Horizontal Exhibition Over Live WebGL Field
+            SHIPPED SYSTEMS — Proof First (Immediately Below Hero)
            ================================================================= */}
         <section id="act-systems" className="act-systems" data-act="systems">
           <div id="systemsPinWrap" className="systems-pin-wrap">
@@ -1600,13 +1464,29 @@ export function StoryPortfolio() {
                           {p.stack.join(" · ")}
                         </div>
                         <div style={{ marginTop: "1.1rem", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.95rem" }}>
+                          {p.liveUrl ? (
+                            <a
+                              href={p.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="pill-cta pill-cta-solid btn-press"
+                              onClick={() => trackOutboundClick(`live_${p.id}`, "systems_card")}
+                              {...hoverFocusProps}
+                            >
+                              <span>Live Mainnet ↗</span>
+                            </a>
+                          ) : null}
                           <button
                             type="button"
-                            className="pill-cta btn-press"
+                            className={`pill-cta btn-press ${p.id === "docket-console" ? "pill-cta-solid" : ""}`}
                             onClick={() => handleOpenCaseStudy(p, "systems_card")}
                             {...hoverFocusProps}
                           >
-                            <span>Inspect Architecture ↗</span>
+                            <span>
+                              {p.id === "docket-console"
+                                ? "Walkthrough & Architecture ↗"
+                                : "Inspect Architecture ↗"}
+                            </span>
                           </button>
                           <Link
                             href={`/case-studies/${p.id}`}
@@ -1616,18 +1496,6 @@ export function StoryPortfolio() {
                           >
                             Full Case Study →
                           </Link>
-                          {p.liveUrl ? (
-                            <a
-                              href={p.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="action-link"
-                              onClick={() => trackOutboundClick(`live_${p.id}`, "systems_card")}
-                              {...hoverFocusProps}
-                            >
-                              Live App ↗
-                            </a>
-                          ) : null}
                         </div>
                       </div>
                     </div>
@@ -1642,122 +1510,70 @@ export function StoryPortfolio() {
         </section>
 
         {/* =================================================================
-            ENGINEERING PHILOSOPHY — Open Editorial Stage
+            EXPERIENCE ARC (Exact CV Order: SEDA -> Terraform -> Docket -> Daon -> IBS)
            ================================================================= */}
-        <section id="act-craft" className="act-craft" data-act="craft">
-          <div className="site-container">
-            <div className="site-grid">
-              <div className="lg-col-10">
-                <div className="meta-label" style={{ color: "var(--accent-tungsten)", marginBottom: "1rem" }}>
-                  Engineering Philosophy
-                </div>
-                <h2 id="manifestoQuote" className="manifesto-quote" style={{ marginTop: 0 }}>
-                  {MANIFESTO_WORDS.map((word, idx) => (
-                    <span key={`${word}-${idx}`}>
-                      <span className="manifesto-word">{word}</span>
-                      {idx < MANIFESTO_WORDS.length - 1 ? " " : ""}
-                    </span>
-                  ))}
-                </h2>
-              </div>
-            </div>
+        <section id="act-story" className="act-story" data-act="story">
+          <div id="storyPinViewport" className="story-pin-viewport">
+            <div className="site-container">
+              <div className="site-grid" style={{ alignItems: "center" }}>
+                <div className="lg-col-4">
+                  <h2 className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
+                    Experience
+                  </h2>
+                  <div className="reveal-mask" style={{ perspective: "600px" }}>
+                    <div id="storyYear" className="story-year-readout">
+                      {STORY_BEATS[0].year}
+                    </div>
+                  </div>
 
-            {/* Open Architectural Principle Ledger + Borderless Evidence Monograph */}
-            <div className="site-grid principle-workbench">
-              <div className="lg-col-5">
-                <div id="principleNavList" className="principle-nav-list" role="tablist" aria-label="Engineering principles">
-                  {PRINCIPLES.map((p) => {
-                    const active = p.id === activePrinciple.id;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        className={`principle-tab-btn ${active ? "is-active" : ""}`}
-                        onClick={() => setActivePrincipleId(p.id)}
+                  <div className="story-chapter-wrap">
+                    <div className="story-progress-track" aria-hidden="true">
+                      <div id="storyProgressFill" className="story-progress-fill" />
+                    </div>
+                    <div className="story-chapter-list" id="storyChapterNav">
+                      {STORY_BEATS.map((b, idx) => (
+                        <button
+                          key={b.short}
+                          type="button"
+                          className={`story-chapter-btn ${idx === 0 ? "is-active" : ""}`}
+                          data-beat-jump={idx}
+                          onClick={() => handleBeatJump(idx)}
+                        >
+                          <span className="tabular-nums" style={{ color: "var(--accent-copper)" }}>
+                            {b.year}
+                          </span>
+                          <span>{b.short}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg-col-8">
+                  <div id="storyBeatsStage" className="story-beats-stage">
+                    {STORY_BEATS.map((b, idx) => (
+                      <article
+                        key={b.short}
+                        className={`story-beat-slide ${idx === 0 ? "is-active" : ""}`}
+                        data-beat-slide={idx}
                       >
-                        <span className="principle-tab-text">
-                          <span className="principle-tab-title">{p.title}</span>
-                          <span className="principle-tab-cue">{p.cue}</span>
-                        </span>
-                        <span className="principle-tab-arrow" aria-hidden="true">
-                          →
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="lg-col-7">
-                <div className="principle-monograph-wrap">
-                  <div id="principleSpine" className="principle-spine" aria-hidden="true" />
-                  <div id="principleDetailCard" ref={principleDetailRef} className="principle-monograph">
-                    <div>
-                      <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                        {activePrinciple.cue}
-                      </div>
-                      <h3 className="h3-story" style={{ fontSize: "clamp(1.8rem, 2.5vw, 2.35rem)", marginTop: "0.5rem" }}>
-                        {activePrinciple.title}
-                      </h3>
-                      <p className="body-story" style={{ marginTop: "1rem", fontSize: "1.08rem", color: "var(--ink-bone)" }}>
-                        {activePrinciple.summary}
-                      </p>
-                    </div>
-                    <div className="principle-proof-grid">
-                      <div>
-                        <div className="meta-label" style={{ color: "var(--accent-copper)" }}>
-                          Proven In Production
+                        <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
+                          {b.company} · {b.period}
                         </div>
-                        <p className="body-story" style={{ marginTop: "0.5rem", fontSize: "0.92rem" }}>
-                          {activePrinciple.practice}
-                        </p>
-                      </div>
-                      <div>
-                        <div className="meta-label" style={{ color: "var(--accent-copper)" }}>
-                          Why Teams Value It
+                        <h3 className="story-quote-lead">{b.headline}</h3>
+                        <p className="body-story">{b.narrative}</p>
+                        <div className="story-highlights-grid">
+                          {b.highlights.map((h) => (
+                            <div key={h.title}>
+                              <div className="story-highlight-title">{h.title}</div>
+                              <p className="story-highlight-body">{h.body}</p>
+                            </div>
+                          ))}
                         </div>
-                        <p className="body-story" style={{ marginTop: "0.5rem", fontSize: "0.92rem" }}>
-                          {activePrinciple.leverage}
-                        </p>
-                      </div>
-                    </div>
+                        <div className="story-stack-line">{b.stack}</div>
+                      </article>
+                    ))}
                   </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Open Typographic Working Together Band */}
-            <div className="team-band">
-              <div className="reveal-mask">
-                <h3 className="h2-story team-title" style={{ fontSize: "clamp(2rem, 3.2vw, 2.9rem)" }}>
-                  Working Together
-                </h3>
-              </div>
-              <div className="site-grid team-columns">
-                <div className="lg-col-4 team-col">
-                  <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    With Founders &amp; Product
-                  </div>
-                  <p className="body-story" style={{ marginTop: "0.85rem", fontSize: "0.96rem" }}>
-                    I care about why a feature exists before debating how to build it. I push back early on accidental complexity, surface real trade-offs plainly, and turn fuzzy product direction into shippable slices.
-                  </p>
-                </div>
-                <div className="lg-col-4 team-col">
-                  <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    With Engineering Peers
-                  </div>
-                  <p className="body-story" style={{ marginTop: "0.85rem", fontSize: "0.96rem" }}>
-                    Small, reviewable PRs, invariants enforced in code rather than tribal knowledge, and low-ego technical discussions. Teammates should read my commits six months later and immediately know why a choice was made.
-                  </p>
-                </div>
-                <div className="lg-col-4 team-col">
-                  <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    In Live Production
-                  </div>
-                  <p className="body-story" style={{ marginTop: "0.85rem", fontSize: "0.96rem" }}>
-                    I’ve been first responder on live chains, trading systems, and customer-facing identity flows. Calm debugging, reproducible tests before hotfixes, and leaving the system stronger after every incident.
-                  </p>
                 </div>
               </div>
             </div>
@@ -1938,7 +1754,7 @@ export function StoryPortfolio() {
               <div className="lg-col-6 track-col">
                 <div>
                   <span className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    Focused B2B · 4–8 Weeks
+                    Full-Time · AI &amp; Web3 Startups
                   </span>
                   <h3 className="h3-story track-title" style={{ display: "flex", alignItems: "center", flexWrap: "wrap" }}>
                     <span className="zero-one-inline">
@@ -1957,19 +1773,19 @@ export function StoryPortfolio() {
                       </svg>
                       <span>1</span>
                     </span>
-                    <span>Product Build or Architecture</span>
+                    <span>Founding / Staff Engineer</span>
                   </h3>
                   <p className="body-story track-desc">
-                    Shipping a production v1, architecting a multi-agent AI workflow with deterministic guardrails, or stabilizing a high-stakes distributed backend.
+                    Owning production v1 architecture end-to-end across multi-agent AI workflows, durable Temporal backends, forced-RLS Postgres, or Web3 indexers and treasury UX.
                   </p>
                 </div>
                 <div className="track-footer">
-                  <div className="meta-label">Fixed milestones · OpenTofu AWS IaC · Clean team handoff</div>
+                  <div className="meta-label">Remote Worldwide · EOR or Direct B2B · Immediate start</div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem", alignItems: "center" }}>
                     <button
                       type="button"
                       className="action-link"
-                      onClick={() => openBooking("0 -> 1 Product Build or Architecture", "engagement_b2b")}
+                      onClick={() => openBooking("Founding / Staff Full-Time Engineer Role", "engagement_founding")}
                       {...hoverFocusProps}
                     >
                       Book 15-min intro →
@@ -2045,6 +1861,24 @@ export function StoryPortfolio() {
                         <line x1="7" y1="17" x2="17" y2="7" />
                         <polyline points="7 7 17 7 17 17" />
                       </svg>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="direct-link-row"
+                    style={{ width: "100%", textAlign: "left" }}
+                    onClick={() => handleCopySummary("contact")}
+                    {...hoverFocusProps}
+                  >
+                    <span style={{ fontSize: "1.05rem", fontWeight: 500, color: "var(--ink-warm)" }}>
+                      Copy Hiring Summary (Slack / Co-Founder Forward)
+                    </span>
+                    <span
+                      className="meta-label"
+                      style={{ color: "var(--accent-tungsten)", display: "inline-flex", alignItems: "center", gap: "0.45rem" }}
+                    >
+                      <span>{copiedSummary ? "Copied ✓" : "1-Click Copy"}</span>
                     </span>
                   </button>
 

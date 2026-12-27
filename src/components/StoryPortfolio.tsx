@@ -1,14 +1,30 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import "@/app/story.css";
+import { PROFILE, type ProjectItem } from "@/data/profile";
 import { BrandLogo } from "@/components/BrandLogo";
+import { CaseStudyDrawer } from "@/components/CaseStudyDrawer";
+import { IntroBookingModal } from "@/components/IntroBookingModal";
 import { StoryWebGLStage } from "@/components/StoryWebGLStage";
 import { StorySystemVisual } from "@/components/StorySystemVisuals";
+import { TechnicalBriefModal } from "@/components/TechnicalBriefModal";
+import {
+  trackBriefOpen,
+  trackCaseStudyOpen,
+  trackCtaClick,
+  trackCvDownload,
+  trackEmailCopy,
+  trackOutboundClick,
+  trackProjectView,
+  trackScrollDepth,
+  trackSectionView,
+} from "@/lib/analytics";
 import {
   clearHoverFocus,
   resetStoryBridge,
@@ -18,7 +34,7 @@ import {
 } from "@/lib/storyBridge";
 
 /* --------------------------------------------------------------------------
-   Verified Portfolio Data (Strongest First: 2026 -> 2019)
+   Verified Portfolio Data — Single Source of Truth from src/data/profile.ts
    -------------------------------------------------------------------------- */
 interface StoryBeat {
   year: string;
@@ -31,102 +47,73 @@ interface StoryBeat {
   stack: string;
 }
 
-interface CaseStudyInvariant {
-  rule: string;
-  avoided: string;
-  tradeoff: string;
-}
+const expById = (id: string) =>
+  PROFILE.experience.find((e) => e.id === id) ?? PROFILE.experience[0];
 
-interface StoryProject {
-  id: string;
-  name: string;
-  category: string;
-  period: string;
-  tagline: string;
-  impact: string[];
-  stack: string[];
-  caseStudy: {
-    problem: string;
-    decisions: string[];
-    invariants: CaseStudyInvariant[];
-    outcome: string;
-  };
-}
-
-interface Principle {
-  id: string;
-  title: string;
-  cue: string;
-  thesis: string;
-  practice: string;
-  leverage: string;
-}
-
-interface StackDiscipline {
-  id: string;
-  label: string;
-  desc: string;
-  tools: string;
-}
+const docketExp = expById("docket");
+const sedaExp = expById("seda");
+const terraformExp = expById("terraform-labs");
+const txExp = expById("tx-services");
+const daonExp = expById("daon");
+const ibsExp = expById("ibs");
 
 const STORY_BEATS: StoryBeat[] = [
   {
     year: "2026",
     short: "Docket",
-    company: "Docket",
-    period: "Apr 2026 – Present",
-    headline: "Architecting 15-vertical autonomous AI operations that never mutate live state unverified.",
-    narrative:
-      "Built a 6-repo, 30-package platform for Amazon brands across console, mobile PWA, Temporal engine, intake pipelines, and a standalone Amazon SDK—where deterministic rules compute every dollar, PostgreSQL 18 forced RLS seals every tenant, and WebAuthn passkeys approve every write.",
+    company: docketExp.company,
+    period: docketExp.period,
+    headline:
+      "56 specialist AI agents across 16 verticals with Pulse 3D briefings and passkey-signed approvals.",
+    narrative: docketExp.context,
     highlights: [
       {
-        title: "Durable Temporal Engine & 372-Rule Audit",
-        body: "Quota-brokered SP-API/Ads sync on AWS ECS with 90-day replay, integer-micro math, and Bedrock/Anthropic explanations.",
+        title: docketExp.highlights[0].lead,
+        body: docketExp.highlights[0].detail,
       },
       {
-        title: "Forced RLS, Passkeys & Synthetic Cloud",
-        body: "Single withBrand transaction boundary, AWS Lambda Token Broker, @docket/signing WebAuthn fork, and one-command local E2E.",
+        title: docketExp.highlights[1].lead,
+        body: docketExp.highlights[1].detail,
       },
     ],
-    stack:
-      "TypeScript · React 19 · Temporal · PostgreSQL 18 RLS · AWS ECS & Lambda · Bedrock / Anthropic · WebAuthn",
+    stack: docketExp.stack.join(" · "),
   },
   {
     year: "2024",
     short: "SEDA",
-    company: "SEDA",
-    period: "Apr 2024 – Apr 2026",
-    headline: "Owned an entire L1 network vertical—from Go KV-store indexers to Mainnet Explorer & $30M+ Treasury.",
-    narrative:
-      "Primary engineer behind SEDA Explorer and SEDA Treasury. Engineered Go Protobuf event publishers streaming through AWS SQS into normalized PostgreSQL read models, typed Node/Prisma APIs, and a shared versioned React design system.",
+    company: sedaExp.company,
+    period: sedaExp.period,
+    headline:
+      "Owned an entire L1 network vertical—from Go KV-store indexers to Mainnet Explorer & $30M+ Treasury.",
+    narrative: sedaExp.context,
     highlights: [
       {
-        title: "Go Indexers → SQS → Postgres → React UI",
-        body: "Decoupled L1 chain bursts from public explorer traffic for sub-second inspection across blocks, oracle programs, and vesting.",
+        title: sedaExp.highlights[0].lead,
+        body: sedaExp.highlights[0].detail,
       },
       {
-        title: "$30M+ Cosmos Multisig Treasury",
-        body: "Delivered Cosmos SDK Group Module governance with custom Protobuf/Amino converters wired cleanly into Keplr signing.",
+        title: sedaExp.highlights[2].lead,
+        body: sedaExp.highlights[2].detail,
       },
     ],
-    stack: "Go · TypeScript · React · Node.js · Prisma · PostgreSQL · AWS SQS · Cosmos SDK · Protobuf",
+    stack: sedaExp.stack.join(" · "),
   },
   {
     year: "2022",
-    short: "Terraform Labs & JobCloud",
-    company: "Terraform Labs & TX Services",
-    period: "May 2022 – Apr 2024",
-    headline: "300+ live DAOs, $10M+ peak TVL, real-time Pulsar streaming, and modular enterprise monorepos.",
-    narrative:
-      "Led frontend architecture and fullstack delivery across Enterprise DAO, co-led the cross-chain DAOv2 rebuild, and extended NestJS middleware with Apache Pulsar—following a NestJS/GraphQL & Nx monorepo refactor for Switzerland’s largest recruitment platform.",
+    short: "Terraform & JobCloud",
+    company: `${terraformExp.company} & ${txExp.company}`,
+    period: `${txExp.period.split("–")[0].trim()} – ${terraformExp.period.split("–")[1].trim()}`,
+    headline:
+      "300+ live DAOs, $10M+ peak TVL, real-time Pulsar streaming, and modular enterprise monorepos.",
+    narrative: `${terraformExp.context} Followed a NestJS/GraphQL & Nx monorepo refactor for Switzerland's largest recruitment marketplace.`,
     highlights: [
       {
-        title: "Enterprise DAO, DAOv2 & Hub",
-        body: "Guided no-code DAO creation, cross-chain treasury execution, one-click staking, and live token/NFT analytics over Pulsar.",
+        title: terraformExp.highlights[0].lead,
+        body: terraformExp.highlights[0].detail,
       },
       {
-        title: "Production First Responder & Nx Architecture",
-        body: "Shipped live mainnet hotfixes across contracts and middleware, and migrated JobCloud monoliths into a shared Nx monorepo.",
+        title: txExp.highlights[0].lead,
+        body: txExp.highlights[0].detail,
       },
     ],
     stack: "TypeScript · React · NestJS · Apache Pulsar · CosmWasm · GraphQL · Nx",
@@ -134,284 +121,47 @@ const STORY_BEATS: StoryBeat[] = [
   {
     year: "2020",
     short: "Daon / VeriFLY",
-    company: "Daon",
-    period: "Dec 2020 – May 2022",
-    headline: "Led global biometric identity WebViews powering international airlines and Tier-1 banks.",
-    narrative:
-      "Stepped up as VeriFLY Frontend Lead—engineering embedded React/TypeScript WebViews synchronized with native iOS and Android biometric SDKs so compliance flows shipped without App Store release lag.",
+    company: daonExp.company,
+    period: daonExp.period,
+    headline:
+      "Led global biometric identity WebViews powering international airlines and Tier-1 banks.",
+    narrative: daonExp.context,
     highlights: [
       {
-        title: "Native iOS & Android Biometric Bridges",
-        body: "Built explicit, versioned JS-to-Native handshakes across fragmented mobile OS versions under strict aviation compliance.",
+        title: daonExp.highlights[0].lead,
+        body: daonExp.highlights[0].detail,
       },
       {
-        title: "Frontend Leadership & Admin Platform",
-        body: "Led sprint scoping, PR reviews, and onboarding while building enterprise Angular administration consoles.",
+        title: daonExp.highlights[1].lead,
+        body: daonExp.highlights[1].detail,
       },
     ],
-    stack: "React · TypeScript · Angular · iOS / Android WebViews · Biometric SDKs",
+    stack: daonExp.stack.join(" · "),
   },
   {
     year: "2019",
     short: "Live Trading",
-    company: "Intelligent Betting Software",
-    period: "Feb 2019 – Dec 2020",
+    company: ibsExp.company,
+    period: ibsExp.period,
     headline: "Where it began: live WebSocket sportsbooks and real-time trading floors.",
-    narrative:
-      "Built two live sports-betting web platforms and a real-time WebSocket trading back-office where millisecond staleness meant real money lost—plus a Vue.js service health dashboard that cut degradation detection time.",
+    narrative: ibsExp.context,
     highlights: [
       {
-        title: "Real-Time Trading Back-Office",
-        body: "Engineered live WebSocket odds and trading interfaces while driving the AngularJS-to-Angular migration.",
+        title: ibsExp.highlights[0].lead,
+        body: ibsExp.highlights[0].detail,
       },
       {
-        title: "Service & Crawler Observability",
-        body: "Shipped a live Vue.js service health-check console giving operations immediate visibility into upstream drops.",
+        title: "Real-Time Latency Discipline",
+        body: "Maintained continuous WebSocket odds and order-state sync across high-frequency sportsbook surfaces.",
       },
     ],
-    stack: "TypeScript · Angular · Vue.js · WebSockets · Real-Time UI",
+    stack: ibsExp.stack.join(" · "),
   },
 ];
 
-const PROJECTS: StoryProject[] = [
-  {
-    id: "docket-console",
-    name: "Docket",
-    category: "AI Systems · Multi-Agent Operations",
-    period: "2026",
-    tagline:
-      "Autonomous multi-agent operations platform across 15 Amazon verticals—agents watch and draft continuously, while WebAuthn passkeys guard every live mutation.",
-    impact: [
-      "6-repo / 30-package platform spanning console, mobile PWA, Temporal engine, intake, and standalone Amazon SDK",
-      "Deterministic 372-rule AI Audit with 90-day replay; integer-micro code computes every dollar",
-      "PostgreSQL 18 forced RLS behind one withBrand boundary + 24-hour deterministic rollback",
-    ],
-    stack: [
-      "TypeScript",
-      "React 19",
-      "Temporal",
-      "PostgreSQL 18 RLS",
-      "AWS ECS / Lambda",
-      "Bedrock / Anthropic",
-      "WebAuthn",
-    ],
-    caseStudy: {
-      problem:
-        "Amazon brand operators juggle 15+ operational workflows (ads, inventory, pricing, listing health), yet autonomous AI tools cannot safely mutate live seller accounts without deterministic math, hard tenant isolation, and cryptographic human approval.",
-      decisions: [
-        "Separated deterministic computation from LLM reasoning: code computes every number via integer-micro math and 372 audit rules; Bedrock/Anthropic only draft explanations and proposals.",
-        "Enforced PostgreSQL 18 forced Row-Level Security inside a single withBrand transaction wrapper paired with an AWS Lambda Token Broker.",
-        "Built a custom WebAuthn passkey fork (@docket/signing) and Temporal outbox workflows with deterministic 24-hour undo.",
-      ],
-      invariants: [
-        {
-          rule: "All tenant queries execute inside one withBrand transaction setting SET LOCAL tenant context under forced RLS; OAuth tokens never leave the AWS Lambda Token Broker.",
-          avoided: "Cross-tenant leaks from missed WHERE clauses, PgBouncer session bleed, or exposed worker credentials.",
-          tradeoff: "Strict PgBouncer transaction-pooling discipline in exchange for structural database isolation.",
-        },
-        {
-          rule: "Zero LLM arithmetic or unguarded external writes—passkey sign-off and Temporal replay gate every outbound Amazon API mutation.",
-          avoided: "Hallucinated bid/pricing mutations burning ad spend or corrupting live listings without rollback.",
-          tradeoff: "Explicit human sign-off step in exchange for zero unverified mutations.",
-        },
-      ],
-      outcome:
-        "6-repo / 30-package monorepo, 15 verticals, and a one-command synthetic local cloud for full-flow E2E verification.",
-    },
-  },
-  {
-    id: "seda-explorer",
-    name: "SEDA Explorer",
-    category: "L1 Infrastructure · Indexing & UI",
-    period: "2024 – 2026",
-    tagline: "Full-vertical mainnet block and oracle-program explorer for the SEDA programmable data network.",
-    impact: [
-      "Owned the entire stack from Go KV-store Protobuf publishers to signal-driven React UI",
-      "AWS SQS ingestion buffers into normalized PostgreSQL read models and typed Prisma APIs",
-      "Sub-second live inspection for blocks, transactions, oracle programs, and vesting schedules",
-    ],
-    stack: ["Go", "Protobuf", "AWS SQS", "PostgreSQL", "Node.js", "Prisma", "React", "TypeScript"],
-    caseStudy: {
-      problem:
-        "High-frequency L1 blocks, oracle data requests, and vesting events cannot be queried directly from chain RPCs at low latency for public users and validators.",
-      decisions: [
-        "Built Go KV-store event publishers emitting Protobuf payloads into AWS SQS to isolate chain bursts from relational indexing.",
-        "Modeled normalized PostgreSQL read models served via typed Node.js + Prisma APIs.",
-        "Shared a versioned React component library between SEDA Explorer and SEDA Treasury.",
-      ],
-      invariants: [
-        {
-          rule: "Decoupled ingestion via Go Protobuf publishers → AWS SQS → idempotent PostgreSQL read models.",
-          avoided: "Block bursts, duplicate queue deliveries, or historical backfills starving live public reads.",
-          tradeoff: "Eventual consistency across the queue hop for durable, sub-second SQL queries.",
-        },
-      ],
-      outcome: "Owned end-to-end across Go indexers, SQL read models, typed APIs, and mainnet explorer frontend.",
-    },
-  },
-  {
-    id: "seda-treasury",
-    name: "SEDA Treasury",
-    category: "On-Chain Multisig Governance",
-    period: "2024 – 2026",
-    tagline: "Cosmos SDK Group Module governance and multisig treasury platform managing $30M+ across network organizations.",
-    impact: [
-      "$30M+ governed across founder, investor, security, and vesting organizations",
-      "Human-verifiable pre-sign proposal diffs replacing error-prone CLI multisig scripts",
-      "Custom Protobuf & Amino converters wired cleanly into Keplr and CosmJS signing",
-    ],
-    stack: ["Cosmos SDK", "CosmJS", "Protobuf / Amino", "React", "TypeScript", "Design Systems"],
-    caseStudy: {
-      problem:
-        "Managing $30M+ in protocol treasuries across founder, investor, and security groups via raw CLI multisig commands is opaque and error-prone.",
-      decisions: [
-        "Implemented custom Protobuf and Amino message converters wired cleanly into Keplr and CosmJS.",
-        "Built calm, human-verifiable pre-sign diffs so signers confirm exact amounts and recipients before signing.",
-      ],
-      invariants: [
-        {
-          rule: "Deterministic Protobuf/Amino serialization paired with on-chain Cosmos Group Module threshold verification.",
-          avoided: "Blind-signing opaque payloads or malformed serialization on $30M+ multisig proposals.",
-          tradeoff: "Maintaining custom converters across SDK upgrades rather than relying on fragile CLI scripts.",
-        },
-      ],
-      outcome: "$30M+ governed safely across multiple organizations with hundreds of executed on-chain proposals.",
-    },
-  },
-  {
-    id: "enterprise-dao",
-    name: "Enterprise DAO",
-    category: "Cross-Chain Governance & Streaming",
-    period: "2022 – 2024",
-    tagline: "No-code DAO creation, cross-chain treasury management, and real-time analytics suite built at Terraform Labs.",
-    impact: [
-      "300+ live DAOs and $10M+ peak TVL on Terra mainnet",
-      "Co-led DAOv2 rebuild adding cross-chain treasury and one-click staking",
-      "Real-time token, NFT, and wallet analytics streaming via Apache Pulsar & NestJS",
-    ],
-    stack: ["TypeScript", "React", "NestJS", "Apache Pulsar", "CosmWasm", "CosmJS"],
-    caseStudy: {
-      problem:
-        "Launching and governing on-chain DAOs required custom smart-contract deployments while live analytics lagged behind chain state.",
-      decisions: [
-        "Architected guided DAO creation over CosmWasm contracts and co-led the cross-chain DAOv2 rebuild.",
-        "Extended NestJS middleware with Apache Pulsar pub/sub streams powering live analytics across Enterprise Hub.",
-      ],
-      invariants: [
-        {
-          rule: "Real-time token, NFT, and wallet analytics decoupled onto Apache Pulsar pub/sub streams feeding NestJS.",
-          avoided: "Polling smart-contract state per user request and stalling live dashboards across 300+ DAOs.",
-          tradeoff: "Operating a streaming broker layer and consumer recovery paths instead of naive request caching.",
-        },
-      ],
-      outcome: "300+ live DAOs shipped supporting $10M+ peak TVL and real-time cross-chain governance.",
-    },
-  },
-  {
-    id: "verifly",
-    name: "VeriFLY",
-    category: "Biometric Identity · Mobile WebViews",
-    period: "2020 – 2022",
-    tagline: "Embedded mobile identity verification workflows powering international airlines and Tier-1 financial institutions at Daon.",
-    impact: [
-      "Led VeriFLY frontend team across sprint planning, architecture reviews, and onboarding",
-      "Engineered React/TS WebViews synchronized with native iOS & Android biometric SDKs",
-      "Delivered enterprise Angular admin consoles and internal React tooling",
-    ],
-    stack: ["React", "TypeScript", "Angular", "iOS / Android WebViews", "Enterprise Identity"],
-    caseStudy: {
-      problem:
-        "Airlines and Tier-1 banks needed reliable biometric identity verification inside native mobile apps without waiting on App Store review cycles for compliance changes.",
-      decisions: [
-        "Engineered React/TypeScript embedded WebViews synchronized with native iOS and Android biometric SDK bridges.",
-        "Led the VeriFLY frontend team across planning, PR reviews, and onboarding under strict enterprise compliance.",
-      ],
-      invariants: [
-        {
-          rule: "Explicit, versioned JS-to-Native handshake contract synchronizing React WebViews with native biometric SDKs.",
-          avoided: "Silent bridge desyncs, dropped callbacks, or stuck passenger states across fragmented OS versions.",
-          tradeoff: "Strict bridge contract verification across native releases in exchange for instant compliance updates.",
-        },
-      ],
-      outcome: "Global production passenger verification for international airlines and Tier-1 banks.",
-    },
-  },
-];
-
-const PRINCIPLES: Principle[] = [
-  {
-    id: "vertical",
-    title: "Own the Whole Vertical",
-    cue: "Zero handoff tax across stack boundaries",
-    thesis:
-      "One Senior engineer who can move cleanly from database schema and queue ingestion to browser rendering eliminates three layers of coordination lag.",
-    practice:
-      "At SEDA, I owned Mainnet Explorer end-to-end—Go KV-store Protobuf publishers, AWS SQS, PostgreSQL read models, Node/Prisma APIs, and the React frontend. In Docket, I architected all 6 repositories across Temporal, Postgres 18, AWS, React 19, and the standalone Amazon SDK.",
-    leverage:
-      "Teams ship faster with fewer dropped edges because nobody waits three sprints for another squad to expose a field or trace a query bottleneck.",
-  },
-  {
-    id: "safety",
-    title: "Structural Safety Over Hope",
-    cue: "Push invariants into the database & type system",
-    thesis:
-      "When bugs cost real money or strand travelers, asking engineers to 'be careful' fails eventually. Make the dangerous state structurally impossible.",
-    practice:
-      "Enforced PostgreSQL 18 forced Row-Level Security inside a single withBrand transaction boundary and WebAuthn passkey gates in Docket; built deterministic Protobuf/Amino pre-sign diffs for $30M+ Cosmos multisig proposals at SEDA; locked versioned JS-to-Native handshakes at Daon.",
-    leverage:
-      "New hires can ship confidently on day two because tenant isolation, signing payloads, and rate limits are enforced by architecture—not tribal memory.",
-  },
-  {
-    id: "truth",
-    title: "Reproducible Local Truth",
-    cue: "Test real failure paths before merge",
-    thesis:
-      "Distributed race conditions hide until production when teams mock everything away locally. If you can’t run the real flow on a laptop, you’re debugging on your users.",
-    practice:
-      "Built Docket’s one-command synthetic local cloud (Postgres 18, PgBouncer, Temporal, fake SP-API/Ads, mock LLM) plus fast-check property tests against real Postgres; refactored JobCloud monoliths into a cleanly tested Nx monorepo.",
-    leverage:
-      "PRs land with verified end-to-end proof instead of 'worked in unit mocks' surprises during release windows.",
-  },
-  {
-    id: "clarity",
-    title: "Calm Clarity Under High Stakes",
-    cue: "Legible code at 3 a.m. & calm operational UI",
-    thesis:
-      "Whether an operator is moving a $30M+ treasury or an engineer is triaging a live chain incident, complexity should be absorbed by the architecture—never dumped onto the human.",
-    practice:
-      "Served as production first responder during live mainnet incidents at Terraform Labs, led the VeriFLY frontend team under Tier-1 aviation/banking compliance, and designed high-density explorers and approval consoles that stay unambiguous under pressure.",
-    leverage:
-      "You get a calm Senior teammate who writes straightforward, human-reviewable code and brings steadiness when production is on fire.",
-  },
-];
-
-const STACK_DISCIPLINES: StackDiscipline[] = [
-  {
-    id: "systems",
-    label: "Systems & APIs",
-    desc: "High-throughput event pipelines, typed APIs, and concurrent services built for predictable latency.",
-    tools: "TypeScript · Go · Node.js · NestJS · Protobuf · GraphQL · Apache Pulsar · WebSockets",
-  },
-  {
-    id: "ai",
-    label: "AI & Durable Workflows",
-    desc: "Deterministic orchestration, replayable workflows, and human-verified execution around LLM reasoning.",
-    tools: "Temporal · Amazon Bedrock · Anthropic · Prompt Evaluations · WebAuthn / Passkeys",
-  },
-  {
-    id: "ui",
-    label: "Interfaces & Motion",
-    desc: "Calm, responsive interfaces, shared component monorepos, and GPU-accelerated WebGL/GSAP experiences.",
-    tools: "React 19 · Next.js · Three.js / WebGL · GSAP · Lenis · Design Systems · Angular · Mobile WebViews",
-  },
-  {
-    id: "data",
-    label: "Data, Cloud & QA",
-    desc: "Multi-tenant database isolation, cloud infrastructure, and reproducible end-to-end verification.",
-    tools:
-      "PostgreSQL 18 (Forced RLS) · Prisma · Drizzle · AWS (ECS, Lambda, SQS) · Cloudflare Workers · Docker · Playwright · Vitest",
-  },
-];
+const PROJECTS = PROFILE.projects;
+const PRINCIPLES = PROFILE.principles;
+const STACK_DISCIPLINES = PROFILE.technologies;
 
 const MANIFESTO_WORDS =
   "Great software is quiet. It holds up under real traffic, makes the hard path obvious, and respects the engineers who inherit it.".split(
@@ -419,14 +169,14 @@ const MANIFESTO_WORDS =
   );
 
 const RAILWAY_ITEMS = [
-  "FAIL-SAFE AI SYSTEMS · DOCKET",
+  "56-AGENT AI PLATFORM · DOCKET",
   "L1 GO INDEXERS & $30M+ TREASURY · SEDA",
   "300+ LIVE DAOS · TERRAFORM LABS",
   "BIOMETRIC MOBILE WEBVIEWS · DAON",
   "REAL-TIME TRADING FLOORS · WEBSOCKETS",
 ];
 
-const EMAIL_ADDRESS = "nikola95cehic@gmail.com";
+const EMAIL_ADDRESS = PROFILE.email;
 
 export function StoryPortfolio() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -441,11 +191,12 @@ export function StoryPortfolio() {
 
   const [activePrincipleId, setActivePrincipleId] = useState(PRINCIPLES[0].id);
   const [activeStackId, setActiveStackId] = useState(STACK_DISCIPLINES[0].id);
-  const [openCaseStudy, setOpenCaseStudy] = useState<StoryProject | null>(null);
+  const [openCaseStudy, setOpenCaseStudy] = useState<ProjectItem | null>(null);
   const [briefOpen, setBriefOpen] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingContext, setBookingContext] = useState("");
   const [copiedHeroEmail, setCopiedHeroEmail] = useState(false);
   const [copiedContactEmail, setCopiedContactEmail] = useState(false);
-  const [copiedBrief, setCopiedBrief] = useState(false);
 
   const activePrinciple = PRINCIPLES.find((p) => p.id === activePrincipleId) ?? PRINCIPLES[0];
   const activeStack = STACK_DISCIPLINES.find((d) => d.id === activeStackId) ?? STACK_DISCIPLINES[0];
@@ -453,7 +204,7 @@ export function StoryPortfolio() {
   /* ------------------------------------------------------------------------
      Overlay scroll-lock synchronization with Lenis
      ------------------------------------------------------------------------ */
-  const hasOverlay = Boolean(openCaseStudy) || briefOpen;
+  const hasOverlay = Boolean(openCaseStudy) || briefOpen || bookingOpen;
 
   useEffect(() => {
     if (hasOverlay) {
@@ -469,10 +220,27 @@ export function StoryPortfolio() {
   }, [hasOverlay]);
 
   useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash.startsWith("#brief")) {
+        setBriefOpen(true);
+      } else if (window.location.hash.includes("tab=booking")) {
+        setBookingOpen(true);
+      }
+    };
+    const timer = window.setTimeout(syncHash, 0);
+    window.addEventListener("hashchange", syncHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("hashchange", syncHash);
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpenCaseStudy(null);
         setBriefOpen(false);
+        setBookingOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -652,6 +420,7 @@ export function StoryPortfolio() {
   }, []);
 
   const handleCopyEmail = useCallback(async (slot: "hero" | "contact") => {
+    trackEmailCopy(slot);
     try {
       await navigator.clipboard.writeText(EMAIL_ADDRESS);
       if (slot === "hero") {
@@ -666,26 +435,22 @@ export function StoryPortfolio() {
     }
   }, []);
 
-  const handleCopyBrief = useCallback(async () => {
-    const summary = [
-      "NIKOLA ĆEHIĆ — Senior Fullstack & Product Engineer",
-      "Belgrade, Serbia (CET · EU / UK / US-East overlap) | Immediate start",
-      "nikola95cehic@gmail.com | https://github.com/NikolaCehic | https://www.linkedin.com/in/nikolacehic/",
-      "• 8+ years in production across fail-safe AI systems (Docket), L1 Go indexers & $30M+ Treasury (SEDA), 300+ DAOs (Terraform Labs), and Tier-1 biometric WebViews (Daon / VeriFLY).",
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(summary);
-      setCopiedBrief(true);
-      window.setTimeout(() => setCopiedBrief(false), 2000);
-    } catch {
-      // Clipboard unavailable
-    }
+  const openBooking = useCallback((ctx = "", location = "portfolio") => {
+    trackCtaClick(location, "book_intro");
+    setBookingContext(ctx);
+    setBookingOpen(true);
   }, []);
 
-  const handlePrintBrief = useCallback(() => {
-    document.body.classList.add("printing-brief");
-    window.print();
-    window.setTimeout(() => document.body.classList.remove("printing-brief"), 500);
+  const openBrief = useCallback((location = "portfolio") => {
+    trackBriefOpen(location);
+    trackCtaClick(location, "open_brief");
+    setBriefOpen(true);
+  }, []);
+
+  const handleOpenCaseStudy = useCallback((project: ProjectItem, location = "systems_card") => {
+    trackCaseStudyOpen(project.id, project.name);
+    trackCtaClick(location, `inspect_${project.id}`);
+    setOpenCaseStudy(project);
   }, []);
 
   /* ------------------------------------------------------------------------
@@ -712,18 +477,28 @@ export function StoryPortfolio() {
     let skipCleanup: (() => void) | null = null;
 
     const rulerFill = root.querySelector<HTMLElement>("#scrollRulerFill");
+    const firedDepths = new Set<25 | 50 | 75 | 90>();
     const updateScrollReadout = (vel = 0) => {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const ratio = Math.min(1, Math.max(0, window.scrollY / max));
       storyBridge.scrollProgress = ratio;
       if (vel) storyBridge.scrollVelocity = Math.max(-0.38, Math.min(0.38, vel * 0.012));
       if (rulerFill) rulerFill.style.transform = `scaleX(${Math.max(0.02, ratio)})`;
+      const pct = ratio * 100;
+      ([25, 50, 75, 90] as const).forEach((mark) => {
+        if (pct >= mark && !firedDepths.has(mark)) {
+          firedDepths.add(mark);
+          trackScrollDepth(mark);
+        }
+      });
     };
     const onWindowScroll = () => updateScrollReadout(0);
     window.addEventListener("scroll", onWindowScroll, { passive: true });
 
-    // Active section observer for header nav + right chapter rail
+    // Active section observer for header nav + right chapter rail + GA4 section_view
     const actSections = Array.from(root.querySelectorAll<HTMLElement>("[data-act]"));
+    const seenActs = new Set<string>();
+    const seenProjects = new Set<string>();
     const setAct = (act: string) => {
       root.querySelectorAll<HTMLElement>("[data-act-nav]").forEach((a) => {
         a.classList.toggle("is-active", a.getAttribute("data-act-nav") === act);
@@ -738,7 +513,13 @@ export function StoryPortfolio() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const act = entry.target.getAttribute("data-act");
-            if (act) setAct(act);
+            if (act) {
+              setAct(act);
+              if (!seenActs.has(act)) {
+                seenActs.add(act);
+                trackSectionView(act, act);
+              }
+            }
           }
         });
       },
@@ -1143,6 +924,11 @@ export function StoryPortfolio() {
                 storyBridge.lookTargetY = -0.6;
 
                 const activeIdx = Math.min(PROJECTS.length - 1, Math.round(p * (PROJECTS.length - 1)));
+                const activeProj = PROJECTS[activeIdx];
+                if (activeProj && !seenProjects.has(activeProj.id)) {
+                  seenProjects.add(activeProj.id);
+                  trackProjectView(activeProj.id, activeProj.name);
+                }
                 root.querySelectorAll<HTMLElement>("[data-sys-jump]").forEach((b) => {
                   b.classList.toggle("is-active", Number(b.getAttribute("data-sys-jump")) === activeIdx);
                 });
@@ -1407,6 +1193,7 @@ export function StoryPortfolio() {
   };
 
   return (
+    <>
     <div ref={rootRef} className="story-root">
       {/* Persistent Fixed Three.js 38,000-Particle + 26-Contour Stage */}
       <StoryWebGLStage />
@@ -1469,10 +1256,22 @@ export function StoryPortfolio() {
           </nav>
 
           <div className="header-utils">
-            <button type="button" className="action-link" onClick={() => setBriefOpen(true)}>
+            <button type="button" className="action-link" onClick={() => openBrief("header")}>
               Brief
             </button>
-            <a href="/Nikola_Cehic_CV.pdf" download="Nikola_Cehic_CV.pdf" className="pill-cta btn-press">
+            <button
+              type="button"
+              className="pill-cta pill-cta-solid btn-press"
+              onClick={() => openBooking("", "header")}
+            >
+              <span>Book Intro</span>
+            </button>
+            <a
+              href={PROFILE.cvPath}
+              download="Nikola_Cehic_CV.pdf"
+              onClick={() => trackCvDownload("header")}
+              className="pill-cta btn-press"
+            >
               <span>CV PDF</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -1514,9 +1313,9 @@ export function StoryPortfolio() {
         <section id="act-hero" className="act-hero" data-act="hero">
           <div className="site-container hero-top-row hero-meta-top">
             <span className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-              Senior Fullstack &amp; Product Engineer
+              {PROFILE.role} · AI Systems · Web3 · Distributed Apps
             </span>
-            <span className="meta-label">Belgrade · CET · Remote</span>
+            <span className="meta-label">Belgrade (CET) · Remote Worldwide · Immediate Start</span>
           </div>
 
           {/* Atmospheric Faded Infinite Background Railway */}
@@ -1583,9 +1382,39 @@ export function StoryPortfolio() {
           <div className="hero-sub-caption">
             <div className="site-container hero-bottom-bar hero-bottom-reveal">
               <div>
-                <p className="body-story" style={{ fontSize: "0.96rem", maxWidth: "44ch" }}>
-                  Eight years owning production systems end-to-end—from autonomous AI workflows and Go indexers to $30M+ treasuries and Tier-1 biometric identity.
+                <p className="body-story" style={{ fontSize: "0.94rem", maxWidth: "46ch" }}>
+                  8+ years owning full-vertical production systems—56-agent AI platforms, Go L1 indexers, $30M+ treasuries, and Tier-1 biometric identity.
                 </p>
+                <div className="hero-cta-row">
+                  <button
+                    type="button"
+                    className="pill-cta pill-cta-solid btn-press"
+                    onClick={() => openBooking("", "hero")}
+                    {...hoverFocusProps}
+                  >
+                    <span>Book 15-Min Intro →</span>
+                  </button>
+                  <a
+                    href="#act-systems"
+                    className="action-link"
+                    onClick={(e) => {
+                      trackCtaClick("hero", "shipped_systems");
+                      handleJumpTo("#act-systems", e);
+                    }}
+                    {...hoverFocusProps}
+                  >
+                    Shipped Systems
+                  </a>
+                  <a
+                    href={PROFILE.cvPath}
+                    download="Nikola_Cehic_CV.pdf"
+                    className="action-link"
+                    onClick={() => trackCvDownload("hero")}
+                    {...hoverFocusProps}
+                  >
+                    CV.pdf
+                  </a>
+                </div>
               </div>
 
               <a href="#act-story" className="hero-scroll-cue" onClick={(e) => handleJumpTo("#act-story", e)}>
@@ -1595,11 +1424,12 @@ export function StoryPortfolio() {
 
               <div className="hero-social-cluster">
                 <a
-                  href="https://github.com/NikolaCehic"
+                  href={PROFILE.github}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="icon-square-link"
                   aria-label="GitHub"
+                  onClick={() => trackOutboundClick("github", "hero")}
                   {...hoverFocusProps}
                 >
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1607,11 +1437,12 @@ export function StoryPortfolio() {
                   </svg>
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/nikolacehic/"
+                  href={PROFILE.linkedin}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="icon-square-link"
                   aria-label="LinkedIn"
+                  onClick={() => trackOutboundClick("linkedin", "hero")}
                   {...hoverFocusProps}
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1768,15 +1599,35 @@ export function StoryPortfolio() {
                         <div className="font-mono" style={{ fontSize: "0.72rem", lineHeight: 1.75, color: "var(--ink-stone)" }}>
                           {p.stack.join(" · ")}
                         </div>
-                        <div style={{ marginTop: "1.1rem" }}>
+                        <div style={{ marginTop: "1.1rem", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.95rem" }}>
                           <button
                             type="button"
                             className="pill-cta btn-press"
-                            onClick={() => setOpenCaseStudy(p)}
+                            onClick={() => handleOpenCaseStudy(p, "systems_card")}
                             {...hoverFocusProps}
                           >
                             <span>Inspect Architecture ↗</span>
                           </button>
+                          <Link
+                            href={`/case-studies/${p.id}`}
+                            className="action-link"
+                            onClick={() => trackCtaClick("systems_card", `case_study_page_${p.id}`)}
+                            {...hoverFocusProps}
+                          >
+                            Full Case Study →
+                          </Link>
+                          {p.liveUrl ? (
+                            <a
+                              href={p.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="action-link"
+                              onClick={() => trackOutboundClick(`live_${p.id}`, "systems_card")}
+                              {...hoverFocusProps}
+                            >
+                              Live App ↗
+                            </a>
+                          ) : null}
                         </div>
                       </div>
                     </div>
@@ -1850,7 +1701,7 @@ export function StoryPortfolio() {
                         {activePrinciple.title}
                       </h3>
                       <p className="body-story" style={{ marginTop: "1rem", fontSize: "1.08rem", color: "var(--ink-bone)" }}>
-                        {activePrinciple.thesis}
+                        {activePrinciple.summary}
                       </p>
                     </div>
                     <div className="principle-proof-grid">
@@ -1981,15 +1832,15 @@ export function StoryPortfolio() {
                   <div className="metric-col">
                     <div className="reveal-mask">
                       <div className="metric-big">
-                        <span className="count-val" data-target="15">
-                          15
+                        <span className="count-val" data-target="56">
+                          56
                         </span>
                       </div>
                     </div>
                     <div className="meta-label" style={{ marginTop: "0.5rem", color: "var(--accent-tungsten)" }}>
-                      AI Agent Verticals
+                      Specialist AI Agents
                     </div>
-                    <p className="body-story metric-desc">Docket ops behind Postgres 18 RLS &amp; passkeys.</p>
+                    <p className="body-story metric-desc">16-vertical Docket platform with Pulse 3D briefings &amp; passkeys.</p>
                   </div>
                 </div>
               </div>
@@ -2012,18 +1863,29 @@ export function StoryPortfolio() {
                           role="tab"
                           aria-selected={active}
                           className={`stack-tab-btn ${active ? "is-active" : ""}`}
-                          onClick={() => setActiveStackId(d.id)}
+                          onClick={() => {
+                            trackCtaClick("footprint_stack", d.id);
+                            setActiveStackId(d.id);
+                          }}
                         >
-                          {d.label}
+                          {d.title}
                         </button>
                       );
                     })}
                   </div>
                   <div id="stackDetailStage" ref={stackDetailRef} className="stack-detail-stage">
                     <p className="body-story" style={{ fontSize: "1.02rem" }}>
-                      {activeStack.desc}
+                      {activeStack.description}
                     </p>
-                    <div className="stack-tools-flow">{activeStack.tools}</div>
+                    <div className="stack-tools-flow">{activeStack.items.join(" · ")}</div>
+                  </div>
+                  <div className="stack-full-matrix" aria-label="Complete technology matrix from CV">
+                    {STACK_DISCIPLINES.map((group) => (
+                      <div key={group.id} className="stack-matrix-row">
+                        <span className="meta-label stack-matrix-label">{group.title}</span>
+                        <span className="stack-matrix-items">{group.items.join(" · ")}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -2061,15 +1923,15 @@ export function StoryPortfolio() {
                   </p>
                 </div>
                 <div className="track-footer">
-                  <div className="meta-label">Belgrade (CET) · EU, UK &amp; US-East overlap · Immediate start</div>
-                  <a
-                    href="#act-contact"
+                  <div className="meta-label">{PROFILE.timezoneOverlap} · Immediate start</div>
+                  <button
+                    type="button"
                     className="action-link"
-                    onClick={(e) => handleJumpTo("#act-contact", e)}
+                    onClick={() => openBooking("Full-Time Senior Fullstack / AI Product Role", "engagement_ft")}
                     {...hoverFocusProps}
                   >
-                    Start a conversation →
-                  </a>
+                    Book 15-min intro →
+                  </button>
                 </div>
               </div>
 
@@ -2098,21 +1960,49 @@ export function StoryPortfolio() {
                     <span>Product Build or Architecture</span>
                   </h3>
                   <p className="body-story track-desc">
-                    Shipping a production v1, architecting a deterministic AI workflow stack, or stabilizing a high-stakes distributed backend.
+                    Shipping a production v1, architecting a multi-agent AI workflow with deterministic guardrails, or stabilizing a high-stakes distributed backend.
                   </p>
                 </div>
                 <div className="track-footer">
-                  <div className="meta-label">Fixed milestones · Reproducible local stack · Clean team handoff</div>
-                  <button
-                    type="button"
-                    className="action-link"
-                    onClick={() => setBriefOpen(true)}
-                    {...hoverFocusProps}
-                  >
-                    View Executive Brief →
-                  </button>
+                  <div className="meta-label">Fixed milestones · OpenTofu AWS IaC · Clean team handoff</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem", alignItems: "center" }}>
+                    <button
+                      type="button"
+                      className="action-link"
+                      onClick={() => openBooking("0 -> 1 Product Build or Architecture", "engagement_b2b")}
+                      {...hoverFocusProps}
+                    >
+                      Book 15-min intro →
+                    </button>
+                    <button
+                      type="button"
+                      className="action-link"
+                      onClick={() => openBrief("engagement")}
+                      {...hoverFocusProps}
+                    >
+                      View Executive Brief →
+                    </button>
+                  </div>
                 </div>
               </div>
+            </div>
+
+            {/* Visible Hiring & Architecture FAQ (100% parity with FAQPage JSON-LD) */}
+            <div className="faq-band" aria-labelledby="faqHeading">
+              <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
+                Recruiter &amp; AI Engine Reference
+              </div>
+              <h3 id="faqHeading" className="h3-story" style={{ marginTop: "0.45rem" }}>
+                Frequently Asked Questions
+              </h3>
+              <dl className="faq-grid">
+                {PROFILE.faqs.map((faq) => (
+                  <div key={faq.question} className="faq-item">
+                    <dt className="faq-question">{faq.question}</dt>
+                    <dd className="faq-answer">{faq.answer}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
         </section>
@@ -2130,15 +2020,38 @@ export function StoryPortfolio() {
                   </h2>
                 </div>
                 <p className="meta-label contact-location">
-                  Belgrade, Serbia (CET) · EU, UK &amp; US-East overlap
+                  {PROFILE.timezoneOverlap}
                 </p>
               </div>
 
               <div className="lg-col-7">
                 <div className="direct-ledger">
+                  <button
+                    type="button"
+                    className="direct-link-row"
+                    style={{ width: "100%", textAlign: "left" }}
+                    onClick={() => openBooking("", "contact_ledger")}
+                    {...hoverFocusProps}
+                  >
+                    <span style={{ fontSize: "1.05rem", fontWeight: 500, color: "var(--ink-bone)" }}>
+                      Book a 15-Minute Intro Call
+                    </span>
+                    <span
+                      className="meta-label"
+                      style={{ color: "var(--accent-tungsten)", display: "inline-flex", alignItems: "center", gap: "0.45rem" }}
+                    >
+                      <span>Pick Slot / Send Note</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <line x1="7" y1="17" x2="17" y2="7" />
+                        <polyline points="7 7 17 7 17 17" />
+                      </svg>
+                    </span>
+                  </button>
+
                   <div className="direct-link-row">
                     <a
                       href={`mailto:${EMAIL_ADDRESS}`}
+                      onClick={() => trackOutboundClick("email", "contact")}
                       {...hoverFocusProps}
                       style={{
                         display: "inline-flex",
@@ -2194,7 +2107,13 @@ export function StoryPortfolio() {
                     </button>
                   </div>
 
-                  <a href="/Nikola_Cehic_CV.pdf" download="Nikola_Cehic_CV.pdf" className="direct-link-row" {...hoverFocusProps}>
+                  <a
+                    href={PROFILE.cvPath}
+                    download="Nikola_Cehic_CV.pdf"
+                    onClick={() => trackCvDownload("contact")}
+                    className="direct-link-row"
+                    {...hoverFocusProps}
+                  >
                     <span style={{ fontSize: "1.05rem", fontWeight: 500, color: "var(--ink-warm)" }}>
                       Download Latest CV (PDF)
                     </span>
@@ -2215,7 +2134,7 @@ export function StoryPortfolio() {
                     type="button"
                     className="direct-link-row"
                     style={{ width: "100%", textAlign: "left" }}
-                    onClick={() => setBriefOpen(true)}
+                    onClick={() => openBrief("contact")}
                     {...hoverFocusProps}
                   >
                     <span style={{ fontSize: "1.05rem", fontWeight: 500, color: "var(--ink-warm)" }}>
@@ -2234,9 +2153,10 @@ export function StoryPortfolio() {
                   </button>
 
                   <a
-                    href="https://github.com/NikolaCehic"
+                    href={PROFILE.github}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
+                    onClick={() => trackOutboundClick("github", "contact")}
                     className="direct-link-row"
                     {...hoverFocusProps}
                   >
@@ -2268,9 +2188,10 @@ export function StoryPortfolio() {
                   </a>
 
                   <a
-                    href="https://www.linkedin.com/in/nikolacehic/"
+                    href={PROFILE.linkedin}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
+                    onClick={() => trackOutboundClick("linkedin", "contact")}
                     className="direct-link-row"
                     {...hoverFocusProps}
                   >
@@ -2306,261 +2227,61 @@ export function StoryPortfolio() {
 
             <footer className="site-footer">
               <span className="meta-label">© 2026 Nikola Ćehić · Belgrade, Serbia</span>
-              <div className="footer-links">
-                <a href="#act-story" className="footer-link" onClick={(e) => handleJumpTo("#act-story", e)}>
-                  Experience
+              <nav className="footer-links" aria-label="Footer and case study links">
+                {PROJECTS.map((proj) => (
+                  <Link
+                    key={proj.id}
+                    href={`/case-studies/${proj.id}`}
+                    className="footer-link"
+                    onClick={() => trackCtaClick("footer", `case_study_${proj.id}`)}
+                  >
+                    {proj.name}
+                  </Link>
+                ))}
+                <a
+                  href="/llms.txt"
+                  className="footer-link"
+                  onClick={() => trackOutboundClick("llms_txt", "footer")}
+                >
+                  llms.txt
                 </a>
-                <a href="#act-systems" className="footer-link" onClick={(e) => handleJumpTo("#act-systems", e)}>
-                  Systems
-                </a>
-                <a href="https://github.com/NikolaCehic" target="_blank" rel="noreferrer" className="footer-link">
-                  GitHub
-                </a>
-                <a href="https://www.linkedin.com/in/nikolacehic/" target="_blank" rel="noreferrer" className="footer-link">
-                  LinkedIn
-                </a>
-                <a href="/Nikola_Cehic_CV.pdf" download="Nikola_Cehic_CV.pdf" className="footer-link">
+                <a
+                  href={PROFILE.cvPath}
+                  download="Nikola_Cehic_CV.pdf"
+                  className="footer-link"
+                  onClick={() => trackCvDownload("footer")}
+                >
                   CV PDF
                 </a>
-              </div>
+              </nav>
             </footer>
           </div>
         </section>
       </main>
 
-      {/* Slide-Over Case Study Drawer */}
-      <div
-        id="caseStudyDrawer"
-        className={`overlay-backdrop ${openCaseStudy ? "is-open" : ""}`}
-        data-lenis-prevent=""
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="drawerTitle"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setOpenCaseStudy(null);
-        }}
-      >
-        {openCaseStudy && (
-          <div className="drawer-sheet" data-lenis-prevent="">
-            <div className="sheet-head">
-              <div>
-                <div id="drawerKicker" className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                  {openCaseStudy.category} · {openCaseStudy.period}
-                </div>
-                <h3 id="drawerTitle" className="h2-story" style={{ fontSize: "2rem", marginTop: "0.35rem" }}>
-                  {openCaseStudy.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="close-btn"
-                aria-label="Close case study"
-                onClick={() => setOpenCaseStudy(null)}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-            <div id="drawerBody" className="sheet-scroll" data-lenis-prevent="">
-              <div>
-                <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                  The Problem
-                </div>
-                <p className="body-story" style={{ marginTop: "0.45rem", fontSize: "0.96rem" }}>
-                  {openCaseStudy.caseStudy.problem}
-                </p>
-              </div>
-              <div>
-                <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                  Key Architectural Decisions
-                </div>
-                <ul className="monolith-bullets">
-                  {openCaseStudy.caseStudy.decisions.map((d) => (
-                    <li key={d}>
-                      <span className="bullet-sq" />
-                      <span>{d}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                  Invariants &amp; Trade-offs
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", marginTop: "0.5rem" }}>
-                  {openCaseStudy.caseStudy.invariants.map((inv) => (
-                    <div
-                      key={inv.rule}
-                      style={{ borderBottom: "1px solid var(--line-subtle)", paddingBlock: "1.15rem" }}
-                    >
-                      <div style={{ fontWeight: 600, fontSize: "0.95rem", lineHeight: 1.5, color: "var(--ink-bone)" }}>
-                        {inv.rule}
-                      </div>
-                      <div
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                          gap: "0.85rem 1.5rem",
-                          marginTop: "0.85rem",
-                        }}
-                      >
-                        <div>
-                          <div className="meta-label" style={{ fontSize: "0.64rem", color: "var(--accent-tungsten)" }}>
-                            Failure Mode Prevented
-                          </div>
-                          <p className="body-story" style={{ fontSize: "0.85rem", marginTop: "0.3rem" }}>
-                            {inv.avoided}
-                          </p>
-                        </div>
-                        <div>
-                          <div className="meta-label" style={{ fontSize: "0.64rem" }}>
-                            Trade-Off Accepted
-                          </div>
-                          <p className="body-story" style={{ fontSize: "0.85rem", marginTop: "0.3rem", color: "var(--ink-stone)" }}>
-                            {inv.tradeoff}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div style={{ paddingTop: "0.5rem" }}>
-                <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                  Outcome
-                </div>
-                <p className="body-story" style={{ marginTop: "0.35rem", color: "var(--ink-bone)" }}>
-                  {openCaseStudy.caseStudy.outcome}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 1-Page Printable Executive Brief Modal */}
-      <div
-        id="briefModal"
-        className={`overlay-backdrop is-centered print-brief-overlay ${briefOpen ? "is-open" : ""}`}
-        data-lenis-prevent=""
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="briefTitle"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setBriefOpen(false);
-        }}
-      >
-        {briefOpen && (
-          <div className="modal-sheet print-brief-sheet" data-lenis-prevent="">
-            <div className="sheet-head">
-              <div>
-                <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                  Executive Brief · Immediate Start
-                </div>
-                <h3 id="briefTitle" className="h2-story" style={{ fontSize: "1.9rem", marginTop: "0.35rem" }}>
-                  Nikola Ćehić — Senior Fullstack &amp; Product Engineer
-                </h3>
-                <div className="print-hide" style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1rem" }}>
-                  <button type="button" className="pill-cta btn-press" onClick={handleCopyBrief}>
-                    <span className={`icon-swap ${copiedBrief ? "is-copied" : ""}`} aria-hidden="true">
-                      <svg className="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="9" y="9" width="13" height="13" rx="2" />
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                      </svg>
-                      <svg className="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    </span>
-                    <span>{copiedBrief ? "Copied" : "Copy Summary"}</span>
-                  </button>
-                  <a href="/Nikola_Cehic_CV.pdf" download="Nikola_Cehic_CV.pdf" className="pill-cta btn-press">
-                    CV PDF ↓
-                  </a>
-                  <button type="button" className="pill-cta btn-press" onClick={handlePrintBrief}>
-                    Print / PDF
-                  </button>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="close-btn print-hide"
-                aria-label="Close brief"
-                onClick={() => setBriefOpen(false)}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-            <div className="sheet-scroll print-brief-body" data-lenis-prevent="">
-              <div className="site-grid" style={{ borderBottom: "1px solid var(--line-subtle)", paddingBottom: "1.25rem" }}>
-                <div className="lg-col-4">
-                  <div className="meta-label">Engagement</div>
-                  <div style={{ marginTop: "0.25rem", fontSize: "0.94rem" }}>Full-Time Remote (Senior) or B2B</div>
-                </div>
-                <div className="lg-col-4">
-                  <div className="meta-label">Location &amp; Overlap</div>
-                  <div style={{ marginTop: "0.25rem", fontSize: "0.94rem" }}>Belgrade CET · EU / UK / US-East</div>
-                </div>
-                <div className="lg-col-4">
-                  <div className="meta-label">Direct Contact</div>
-                  <div className="font-mono" style={{ marginTop: "0.25rem", fontSize: "0.86rem", color: "var(--accent-tungsten)" }}>
-                    {EMAIL_ADDRESS}
-                  </div>
-                </div>
-              </div>
-              <div className="site-grid" style={{ borderBottom: "1px solid var(--line-subtle)", paddingBottom: "1.25rem" }}>
-                <div className="lg-col-3">
-                  <div className="metric-big" style={{ fontSize: "2.2rem" }}>
-                    8+
-                  </div>
-                  <div className="meta-label">Years in Prod</div>
-                </div>
-                <div className="lg-col-3">
-                  <div className="metric-big" style={{ fontSize: "2.2rem" }}>
-                    $30M+
-                  </div>
-                  <div className="meta-label">On-Chain Treasury</div>
-                </div>
-                <div className="lg-col-3">
-                  <div className="metric-big" style={{ fontSize: "2.2rem" }}>
-                    300+
-                  </div>
-                  <div className="meta-label">Live DAOs</div>
-                </div>
-                <div className="lg-col-3">
-                  <div className="metric-big" style={{ fontSize: "2.2rem" }}>
-                    15
-                  </div>
-                  <div className="meta-label">AI Verticals</div>
-                </div>
-              </div>
-              <div>
-                <div className="meta-label" style={{ color: "var(--accent-tungsten)", marginBottom: "0.75rem" }}>
-                  Shipped Production Systems
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
-                  <div>
-                    <strong>Docket (2026)</strong> — 15-vertical multi-agent AI ops platform · Temporal, PostgreSQL 18 forced RLS, WebAuthn passkeys, 6-repo / 30-package monorepo.
-                  </div>
-                  <div>
-                    <strong>SEDA Explorer &amp; Treasury (2024–2026)</strong> — Owned full L1 vertical from Go KV-store Protobuf indexers + AWS SQS + Postgres to Mainnet Explorer UI &amp; $30M+ Cosmos Group Module multisig.
-                  </div>
-                  <div>
-                    <strong>Enterprise DAO &amp; DAOv2 (2022–2024)</strong> — 300+ live DAOs, $10M+ peak TVL, NestJS + Apache Pulsar real-time streaming at Terraform Labs.
-                  </div>
-                  <div>
-                    <strong>VeriFLY Identity WebViews (2020–2022)</strong> — Led React/TS embedded mobile WebViews bridged to iOS/Android biometric SDKs for global airlines &amp; Tier-1 banks at Daon.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
     </div>
+
+      <CaseStudyDrawer
+        project={openCaseStudy}
+        onClose={() => setOpenCaseStudy(null)}
+        onBookWithContext={(proj) => {
+          setOpenCaseStudy(null);
+          openBooking(`Architecture discussion: ${proj.name}`, "case_study_drawer");
+        }}
+      />
+
+      <TechnicalBriefModal
+        open={briefOpen}
+        onClose={() => setBriefOpen(false)}
+        onBookCall={() => openBooking("", "technical_brief")}
+        onInspectProject={(proj) => setOpenCaseStudy(proj)}
+      />
+
+      <IntroBookingModal
+        open={bookingOpen}
+        initialContext={bookingContext}
+        onClose={() => setBookingOpen(false)}
+      />
+    </>
   );
 }

@@ -4,34 +4,34 @@ import { useEffect, useState } from "react";
 
 const DOCKET_STEPS = [
   {
-    label: "Watch",
-    sub: "apps/intake · SP-API & Ads",
-    detail: "Quota-brokered sync across 15 operational Amazon verticals.",
+    label: "Ground",
+    sub: "SP-API & Ads · OpenAPI SDK",
+    detail: "Typed exact-query grounding across 16 operational Amazon verticals & Apache Parquet archives.",
   },
   {
-    label: "Draft",
-    sub: "apps/engine · 372-Rule Audit",
-    detail: "Integer-micro math computes impact; Bedrock & Anthropic draft proposals.",
+    label: "Analyze",
+    sub: "56 Agents · Bedrock Direct IAM",
+    detail: "56 specialist AI agents on Claude with 90-day play replay, brand memory & Pulse 3D briefings.",
+  },
+  {
+    label: "Guard",
+    sub: "3-Stage Deterministic Pipeline",
+    detail: "Policy gate, platform guardrails, and strict brand rules validate every proposed action.",
   },
   {
     label: "Approve",
-    sub: "@docket/signing · WebAuthn",
-    detail: "Nothing reaches Amazon without a cryptographically signed passkey.",
+    sub: "SimpleWebAuthn · Passkeys",
+    detail: "WebAuthn passkey-signed canonical-diff approvals with Better Auth & AWS KMS Token Broker.",
   },
   {
-    label: "Apply",
-    sub: "Temporal Outbox · 24h Undo",
-    detail: "Idempotent execution on AWS ECS with deterministic rollback window.",
+    label: "Execute",
+    sub: "Temporal ECS · 24h Undo",
+    detail: "Idempotent Change Executor with read-back receipts, 24h undo & 7/30-day outcome scoring.",
   },
   {
-    label: "Remember",
+    label: "Isolate",
     sub: "Postgres 18 Forced RLS",
-    detail: "Single withBrand transaction seals every brand’s memory and telemetry.",
-  },
-  {
-    label: "Automate",
-    sub: "6-Repo · 30-Pkg Monorepo",
-    detail: "Verified plays and synthetic local cloud E2E across console & PWA.",
+    detail: "Amazon RDS PostgreSQL 18 (PgBouncer, Drizzle) + S3 Object Lock audit anchors via OpenTofu.",
   },
 ];
 

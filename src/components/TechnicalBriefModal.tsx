@@ -270,7 +270,7 @@ export function TechnicalBriefModal({
                 Location &amp; Overlap
               </span>
               <span className="mt-1.5 block text-sm font-medium text-[#f3efe9]">
-                Belgrade (CET) · EU, UK &amp; US-East
+                {PROFILE.timezoneOverlap}
               </span>
             </div>
             <div>

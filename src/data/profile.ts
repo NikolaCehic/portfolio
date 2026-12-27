@@ -22,8 +22,11 @@ export interface ExperienceItem {
 export interface PrincipleItem {
   id: string;
   title: string;
+  cue: string;
   rejectedAlternative: string;
   summary: string;
+  practice: string;
+  leverage: string;
   proof: string;
 }
 
@@ -84,47 +87,55 @@ export interface TechGroup {
   items: string[];
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
 export const PROFILE = {
   name: "Nikola Ćehić",
   shortName: "N. Ćehić",
   role: "Senior Fullstack & Product Engineer",
-  subRole: "AI Systems · Distributed Apps · Web3 Infrastructure",
+  subRole: "AI Systems · Web3 Infrastructure · Distributed Apps",
   location: "Belgrade, Serbia (CET) · Remote Worldwide",
-  availability: "Immediate start · Full-time remote (Senior Fullstack / Product Engineer) or focused B2B builds",
+  timezoneOverlap: "Belgrade (CET) · EU, UK, US (EST–PST) & APAC overlap",
+  availability:
+    "Immediate start · Full-time remote Senior Fullstack / AI Product Engineer or focused 4–8 week B2B builds",
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "",
   trustedCompanies: [
-    { name: "Docket", detail: "Founder · AI Systems" },
     { name: "SEDA", detail: "Mainnet Explorer & Go Indexers" },
     { name: "Terraform Labs", detail: "300+ DAOs · $10M+ TVL" },
+    { name: "Docket", detail: "Founder · 56-Agent AI Platform" },
     { name: "TX Services", detail: "JobCloud · CH" },
     { name: "Daon / VeriFLY", detail: "Tier-1 Biometric ID" },
   ],
   email: "nikola95cehic@gmail.com",
+  phone: "+381 60 1325266",
   linkedin: "https://www.linkedin.com/in/nikolacehic/",
   github: "https://github.com/NikolaCehic",
   cvPath: "/Nikola_Cehic_CV.pdf",
   heroLead:
-    "Full-vertical Senior engineer building AI workflows, Go/Postgres backends, and React interfaces across L1 protocols, identity, and live trading.",
+    "Senior fullstack and AI product engineer (8+ years) shipping production systems across TypeScript, Go, Python, React 19, TanStack Start, Temporal, AWS, and PostgreSQL 18—from $30M+ on-chain treasuries and Go L1 indexers to 56-agent AI workflows, RAG, guardrails, and passkey-signed approvals.",
   summary: {
     headline:
       "Production systems built for clarity, correctness, and real-world scale.",
     paragraphs: [
-      "I own features across the full vertical—from PostgreSQL isolation boundaries, Go event indexers, and durable Temporal workflows to calm, legible React interfaces that stay fast under live traffic.",
-      "Across autonomous AI systems, mainnet L1 infrastructure, and regulated banking and aviation platforms, my default is explicit invariants, reproducible local stacks, and clean handoffs teams can own.",
+      "I own features across the full vertical—from PostgreSQL 18 forced Row-Level Security boundaries, Go event indexers, and durable Temporal workflows to calm, high-throughput React 19 and TanStack Start interfaces.",
+      "Across multi-agent AI platforms, mainnet L1 blockchain infrastructure, and regulated Tier-1 banking and aviation identity systems, my default is typed exact-query grounding, deterministic guardrails, and clean architecture teams can own.",
     ],
     audiences: [
       {
-        eyebrow: "Full-Time · Remote",
-        label: "Senior Fullstack / Product Engineer",
-        note: "High-ownership IC carrying architecture end-to-end across TypeScript, Go, Postgres, AI workflows, and React from week one.",
-        proofLine: "Belgrade (CET) · EU, UK & US-East overlap · Immediate start",
+        eyebrow: "Full-Time · Remote Worldwide",
+        label: "Senior Fullstack / AI Product Engineer",
+        note: "High-ownership IC carrying architecture end-to-end across TypeScript, Go, Python, PostgreSQL, Temporal, AI agent workflows, and React 19 from week one.",
+        proofLine: "Belgrade (CET) · EU, UK, US (EST–PST) & APAC overlap · Immediate start",
         cta: "Inspect Timeline",
       },
       {
         eyebrow: "Focused B2B · 4–8 Weeks",
         label: "0 → 1 Product Build or Architecture",
-        note: "Shipping a production v1, architecting a deterministic AI workflow stack, or stabilizing a high-stakes distributed backend.",
-        proofLine: "Fixed milestones · Reproducible local stack · Clean team handoff",
+        note: "Shipping a production v1, architecting a multi-agent AI workflow with deterministic guardrails, or stabilizing a high-stakes distributed backend.",
+        proofLine: "Fixed milestones · OpenTofu AWS IaC · Clean team handoff",
         cta: "Book 15-Min Intro",
       },
     ],
@@ -133,22 +144,22 @@ export const PROFILE = {
     {
       value: "8+",
       label: "Years in Production",
-      detail: "AI workflows, L1 indexers, biometric identity, and live trading",
+      detail: "AI agent platforms, L1 indexers, biometric identity, and live trading.",
     },
     {
       value: "$30M+",
       label: "On-Chain Treasury",
-      detail: "Governed via Cosmos SDK Group Module multisig workflows",
+      detail: "Governed via Cosmos SDK Group Module multisig workflows.",
     },
     {
       value: "300+",
       label: "Live DAOs Shipped",
-      detail: "Supporting $10M+ peak TVL across Enterprise DAO & DAOv2",
+      detail: "Supporting $10M+ peak TVL across Enterprise DAO & DAOv2.",
     },
     {
-      value: "15",
-      label: "AI Agent Verticals",
-      detail: "Docket autonomous ops behind Postgres 18 RLS & WebAuthn passkeys",
+      value: "56",
+      label: "Specialist AI Agents",
+      detail: "16-vertical Docket platform with Pulse 3D briefings & passkey guardrails.",
     },
   ] as MetricItem[],
   experience: [
@@ -158,34 +169,41 @@ export const PROFILE = {
       role: "Founder & Principal Architect",
       period: "Apr 2026 – Present",
       location: "Remote",
-      domain: "AI Systems · Multi-Agent B2B SaaS",
+      domain: "AI Systems · Multi-Agent Operations Console",
       context:
-        "Autonomous multi-agent operations platform for Amazon brands—15 operational verticals where AI agents draft fixes around the clock, and nothing reaches Amazon without a cryptographically signed human approval.",
+        "Multi-agent operations console for Amazon brands across 16 verticals—56 specialist AI agents powered by Claude via Amazon Bedrock (Direct IAM) with Pulse voice-and-visual briefings, durable Temporal execution, and passkey-signed approvals.",
       highlights: [
         {
-          lead: "Durable multi-agent engine & deterministic AI Audit",
+          lead: "Multi-agent AI platform & Pulse briefings",
           detail:
-            "Architected a Temporal workflow engine on AWS ECS with an outbox puller, quota-brokered rate limiting, integer-micro currency math, and a 372-rule AI Audit with 90-day historical replay—code computes every number while Amazon Bedrock & Anthropic handle explanations and drafts.",
+            "Architected a 56-agent operations platform on Claude via Amazon Bedrock (Direct IAM, zero payload/invocation logging) with typed exact-query grounding, natural-language plays replayed over 90-day brand history, per-brand memory and learned rules, and Pulse—a voice-and-visual briefing experience with live evidence cards and a 3D Three.js Radiant Core.",
         },
         {
-          lead: "Hard multi-tenant isolation & passkey-signed approvals",
+          lead: "Durable Temporal engine & 3-stage guardrail execution",
           detail:
-            "Enforced PostgreSQL 18 forced Row-Level Security on every tenant table behind a single withBrand transaction boundary, paired with an AWS Lambda Token Broker, custom WebAuthn passkey signing fork (@docket/signing), and deterministic one-click undo.",
+            "Built a Temporal workflow engine on AWS ECS Fargate (ARM64) with transactional outbox delivery, a 3-stage deterministic guardrail pipeline (policy gate, platform guardrails, brand strict rules), and an idempotent Change Executor with read-back receipts, 24-hour undo, and 7/30-day outcome scoring.",
         },
         {
-          lead: "6-repo, 30-package platform & standalone Amazon SDK",
+          lead: "Multi-tenant PostgreSQL 18, AWS KMS & passkey approvals",
           detail:
-            "Delivered the React 19 web console, Mobile PWA with Pulse voice briefings, shared @docket/ui design system, TanStack Start + Three.js marketing site with Stripe Checkout, standalone OpenAPI-generated Amazon SP-API/Ads SDK, and a one-command synthetic local cloud.",
+            "Designed multi-tenant isolation on Amazon RDS PostgreSQL 18 (PgBouncer, Drizzle ORM) with forced Row-Level Security on every tenant table behind a single transaction boundary, an AWS Lambda Token Broker backed by AWS KMS encryption and DynamoDB quota counters, Better Auth, WebAuthn passkey-signed canonical-diff approvals (SimpleWebAuthn), and S3 Object Lock audit anchors via OpenTofu.",
+        },
+        {
+          lead: "Full product suite, typed APIs & Amazon SDK",
+          detail:
+            "Shipped the desktop console and installable mobile PWA (React 19, TanStack Start/Router/Query/Table/Form/Virtual, Tailwind CSS v4, Base UI, Recharts, WebSockets/SSE), an oRPC + Zod typed API layer, the Vercel marketing site with Stripe billing and GSAP/Three.js, and a standalone TypeScript SDK generated from Amazon SP-API and Ads OpenAPI specs with Apache Parquet archives.",
         },
       ],
       stack: [
         "TypeScript",
         "React 19",
+        "TanStack Start",
         "Temporal",
         "PostgreSQL 18 RLS",
-        "AWS ECS & Lambda",
-        "Bedrock / Anthropic",
+        "AWS ECS / KMS",
+        "Claude / Bedrock",
         "WebAuthn",
+        "oRPC / Zod",
         "OpenTofu",
       ],
     },
@@ -195,24 +213,24 @@ export const PROFILE = {
       role: "Senior Fullstack Engineer",
       period: "Apr 2024 – Apr 2026",
       location: "Remote",
-      domain: "Web3 · L1 Data Infrastructure",
+      domain: "Web3 · $22M+ Backed L1 Oracle & Data Layer",
       context:
-        "Chain-agnostic L1 programmable oracle network and verifiable data layer powering live mainnet data requests, staking, and oracle programs.",
+        "$22M+ backed programmable oracle network and chain-agnostic L1 data layer (Coinbase Ventures, CoinFund, Hack VC) powering live mainnet data requests, staking, and governance.",
       highlights: [
         {
           lead: "SEDA Explorer (mainnet production)",
           detail:
-            "Owned the network block explorer end-to-end across React, TypeScript, signal-based state, Node.js, Prisma, and PostgreSQL—delivering live inspection for blocks, transactions, oracle programs, data requests, and vesting schedules.",
+            "Owned the network block explorer end-to-end as primary engineer across React, TypeScript, signal-based state management, Node.js, Prisma, and PostgreSQL—delivering live search and inspection for blocks, transactions, oracle programs, data requests, and custom vesting-schedule visualizations.",
         },
         {
-          lead: "Go indexers & event pipelines",
+          lead: "Go indexers & backend APIs",
           detail:
-            "Built Go KV-store event publishers with Protobuf encoding and AWS SQS queues indexing Cosmos SDK group, staking, batching, and vesting modules into relational PostgreSQL read models and typed public APIs.",
+            "Built Go KV-store event publishers with Protobuf encoding and AWS SQS queues indexing Cosmos SDK group, staking, batching, and vesting modules into relational PostgreSQL read models, backed by typed public APIs and Jest/Playwright test coverage.",
         },
         {
-          lead: "On-chain treasury & Design System monorepo",
+          lead: "Cosmos SDK Group Module treasury & Design System",
           detail:
-            "Delivered Cosmos SDK Group Module multisig treasury workflows managing $30M+ across founder, investor, and security orgs, plus a versioned React component library consumed across both SEDA Explorer and Treasury.",
+            "Delivered production on-chain governance and multisig treasury workflows managing $30M+ across founder, investor, security, and vesting organizations with hundreds of executed proposals, Keplr and CosmJS wallet signing, custom Protobuf/Amino converters, and a standalone versioned React component library.",
         },
       ],
       stack: [
@@ -224,7 +242,7 @@ export const PROFILE = {
         "PostgreSQL",
         "AWS SQS",
         "Cosmos SDK",
-        "Protobuf",
+        "Protobuf / Amino",
       ],
     },
     {
@@ -233,24 +251,24 @@ export const PROFILE = {
       role: "Senior Fullstack Engineer",
       period: "Dec 2022 – Apr 2024",
       location: "Remote",
-      domain: "Web3 · Governance & Real-Time Data",
+      domain: "Web3 · Enterprise DAO & Real-Time Streaming",
       context:
-        "Core engineering team behind the Terra L1 blockchain and Enterprise DAO governance suite.",
+        "Creator of the Terra L1 blockchain and Enterprise DAO governance suite.",
       highlights: [
         {
           lead: "Enterprise DAO & DAOv2",
           detail:
-            "Led frontend architecture and full-stack delivery supporting 300+ DAOs and $10M+ peak TVL (guided creation, treasury workflows, CosmWasm integrations), then co-led the ground-up DAOv2 rebuild with cross-chain treasury and one-click staking.",
+            "Led frontend architecture and full-stack delivery of the Terra DAO platform supporting 300+ DAOs and $10M+ peak TVL (guided creation flows, treasury management, CosmWasm integrations), then co-led the ground-up DAOv2 rebuild adding cross-chain treasury workflows and one-click staking.",
         },
         {
-          lead: "Enterprise Hub & event streaming",
+          lead: "Enterprise Hub & real-time event streaming",
           detail:
-            "Built Enterprise Hub's client architecture from inception and extended TypeScript/NestJS middleware with Apache Pulsar pub/sub streaming for real-time token, NFT, and wallet analytics.",
+            "Built Enterprise Hub's client-side architecture from inception and extended the TypeScript/NestJS middleware with Apache Pulsar pub/sub streaming to power real-time token, NFT, and wallet analytics.",
         },
         {
-          lead: "Production first responder",
+          lead: "Production reliability",
           detail:
-            "Debugged live production incidents across smart-contract state, chain queries, NestJS middleware, and client state to ship hotfixes during critical operational windows.",
+            "Served as full-stack first responder for live Enterprise DAO and DAOv2 incidents, debugging across smart-contract state, chain queries, NestJS middleware, and frontend state to ship hotfixes during critical windows.",
         },
       ],
       stack: [
@@ -273,9 +291,9 @@ export const PROFILE = {
         "Engineering hub for JobCloud, Switzerland's largest online recruitment platform.",
       highlights: [
         {
-          lead: "Modular monorepo & GraphQL middleware",
+          lead: "Modular frontend & middleware architecture",
           detail:
-            "Refactored the NestJS and GraphQL middleware layer to clarify service boundaries and reduce over-fetching, migrated monolithic Angular modules into a shared Nx monorepo with reusable design-system libraries, and overhauled Jest test coverage.",
+            "Refactored a NestJS and GraphQL middleware layer to clarify service boundaries and reduce over-fetching, migrated monolithic Angular modules into a shared Nx monorepo with reusable design-system libraries, and overhauled Jest test coverage.",
         },
       ],
       stack: ["TypeScript", "Angular", "NestJS", "GraphQL", "Nx", "Jest"],
@@ -288,17 +306,17 @@ export const PROFILE = {
       location: "Belgrade",
       domain: "Enterprise · Biometric Identity & FinTech",
       context:
-        "Global biometric authentication and identity platform powering Tier-1 banks, airlines, and border control.",
+        "Global enterprise biometric authentication and identity platform powering Tier-1 banks, airlines, and border control.",
       highlights: [
         {
           lead: "VeriFLY frontend leadership & mobile WebViews",
           detail:
-            "Led the VeriFLY frontend team (task breakdown, PR reviews, onboarding) and engineered React/TypeScript embedded WebViews integrated with native iOS and Android hosts for passenger identity verification.",
+            "Led the VeriFLY frontend team (task breakdown, PR reviews, onboarding) and served as core engineer across multiple VeriFLY products, building React/TypeScript embedded WebViews integrated with native iOS and Android hosts for passenger identity verification.",
         },
         {
-          lead: "Enterprise administration platform",
+          lead: "Enterprise admin & internal tools",
           detail:
-            "Built data-dense Angular interfaces for Daon's enterprise Administration Platform alongside React/TypeScript internal tools that streamlined recurring engineering and operations workflows.",
+            "Built core data-dense Angular interfaces for Daon's enterprise Administration Platform alongside custom React/TypeScript internal tools that streamlined recurring engineering and operations workflows.",
         },
       ],
       stack: ["React", "TypeScript", "Angular", "Mobile WebViews", "iOS/Android Bridge"],
@@ -313,9 +331,9 @@ export const PROFILE = {
       context: "Real-time sportsbook and live trading platform provider.",
       highlights: [
         {
-          lead: "Live trading platforms & service monitoring",
+          lead: "Live betting platforms & service monitoring",
           detail:
-            "Built two live sports-betting web platforms (contributing to the AngularJS-to-Angular migration) and a real-time trading back-office over WebSockets, plus a Vue.js service and crawler health-check dashboard that cut time-to-detect degradations.",
+            "Built two live sports-betting web platforms (contributing to the AngularJS-to-Angular migration) and a real-time trading back-office over WebSockets, plus a Vue.js service and crawler health-check dashboard that reduced time-to-detect degradations.",
         },
       ],
       stack: ["TypeScript", "Angular", "Vue.js", "WebSockets", "Real-Time UI"],
@@ -323,79 +341,102 @@ export const PROFILE = {
   ] as ExperienceItem[],
   principles: [
     {
-      id: "determinism",
-      title: "Deterministic Code + LLM Drafts",
-      rejectedAlternative: "vs. Unguarded Autonomous Agents",
+      id: "vertical",
+      title: "Own the Whole Vertical",
+      cue: "Zero handoff tax across stack boundaries",
+      rejectedAlternative: "vs. Siloed Layer Ownership",
       summary:
-        "LLMs never compute money or mutate live external state. Integer-micro math and 372 deterministic rules compute every figure; models only draft explanations behind WebAuthn passkey approval and Temporal replay gates.",
-      proof: "Enforced across 15 operational verticals in Docket with deterministic 24h rollback.",
+        "One Senior engineer moving cleanly from database schemas, Go indexers, and AWS infrastructure to React 19 interfaces eliminates three layers of coordination lag.",
+      practice:
+        "At SEDA, I owned Mainnet Explorer end-to-end—Go KV-store Protobuf publishers, AWS SQS, PostgreSQL read models, Node/Prisma APIs, and the React frontend. At Docket, I architected the full 16-vertical platform across Temporal, RDS PostgreSQL 18, AWS ECS/KMS, OpenTofu, React 19, TanStack Start, and the standalone Amazon SP-API/Ads SDK.",
+      leverage:
+        "Teams ship faster with fewer dropped edges because nobody waits three sprints for another squad to expose a field or trace a query bottleneck.",
+      proof: "Owned Go indexers → AWS SQS → Postgres → React UI end-to-end on explorer.seda.xyz.",
     },
     {
-      id: "rls-isolation",
-      title: "Forced Postgres RLS in One Tx",
-      rejectedAlternative: "vs. App-Layer WHERE Clauses",
+      id: "safety",
+      title: "3-Stage Guardrails & Forced RLS",
+      cue: "Push invariants into the database & execution gate",
+      rejectedAlternative: "vs. Unguarded Autonomous Agents",
       summary:
-        "Relying on developer discipline in every ORM query eventually leaks tenant data. Enforcing PostgreSQL 18 forced Row-Level Security inside a single transaction wrapper makes cross-tenant reads structurally impossible.",
-      proof: "withBrand transaction boundary + AWS Lambda Token Broker isolating every tenant credential.",
+        "LLMs never compute money or execute unverified live mutations. Typed exact-query grounding, a 3-stage deterministic guardrail pipeline, and forced PostgreSQL 18 Row-Level Security make unsafe reads and writes structurally impossible.",
+      practice:
+        "Enforced Amazon RDS PostgreSQL 18 forced RLS on every tenant table behind a single transaction boundary with an AWS Lambda Token Broker (AWS KMS + DynamoDB quota counters) and WebAuthn passkey-signed canonical-diff approvals in Docket; built deterministic Protobuf/Amino pre-sign diffs for $30M+ Cosmos multisig proposals at SEDA.",
+      leverage:
+        "Operators and engineers trust automation in high-stakes production because every write carries read-back receipts, 24-hour undo, and 7/30-day outcome scoring.",
+      proof: "16 verticals · 56 specialist agents behind 3-stage guardrails, WebAuthn passkeys & S3 Object Lock.",
     },
     {
       id: "decoupled-pipelines",
-      title: "Decoupled Event Indexers",
+      title: "Decoupled Event & Durable Workflows",
+      cue: "Survive bursts, retries, and backfills cleanly",
       rejectedAlternative: "vs. Synchronous Chain / API Reads",
       summary:
-        "Querying L1 RPCs or rate-limited APIs directly collapses under burst traffic and backfills. Go Protobuf publishers feeding AWS SQS and normalized Postgres read models isolate ingestion spikes from public read latency.",
-      proof: "Owned Go indexers → SQS → Postgres → React UI end-to-end on explorer.seda.xyz.",
+        "Querying L1 RPCs or rate-limited APIs synchronously collapses under burst traffic. Durable Temporal workflows with transactional outbox delivery and Go Protobuf/SQS pipelines isolate ingestion spikes from user-facing latency.",
+      practice:
+        "Engineered Go KV-store publishers streaming Protobuf over AWS SQS into relational PostgreSQL read models at SEDA; extended NestJS with Apache Pulsar pub/sub streaming at Terraform Labs; ran Temporal workers on AWS ECS Fargate (ARM64) with idempotent Change Execution in Docket.",
+      leverage:
+        "Systems stay responsive under heavy mainnet traffic or third-party API throttling while keeping every state transition replayable.",
+      proof: "SEDA Mainnet Explorer, Enterprise Hub Pulsar streams & Docket Temporal ECS workers.",
     },
     {
-      id: "synthetic-cloud",
-      title: "One-Command Synthetic Cloud",
-      rejectedAlternative: "vs. Shared Flaky Staging Envs",
+      id: "clarity",
+      title: "Calm Clarity Under High Stakes",
+      cue: "Legible code at 3 a.m. & calm operational UI",
+      rejectedAlternative: "vs. Opaque Interfaces & Tribal Memory",
       summary:
-        "Distributed race conditions hide until production if local dev mocks everything away. Booting Postgres 18, PgBouncer, Temporal, fake SP-API/Ads, and a mock LLM server locally in one command makes E2E verification fast.",
-      proof: "Single-command Docket local stack: Postgres 18, PgBouncer, Temporal, fake SP-API/Ads & mock LLM for deterministic E2E.",
+        "Whether an operator is approving a $30M+ treasury transfer or an engineer is triaging a live chain incident, complexity should be absorbed by the architecture—never dumped onto the human.",
+      practice:
+        "Served as production first responder during live mainnet incidents at Terraform Labs, led the VeriFLY frontend team under Tier-1 aviation and banking compliance, and built Pulse voice-and-visual briefings with live evidence cards and a 3D Three.js Radiant Core.",
+      leverage:
+        "You get a steady Senior partner who writes human-reviewable code, respects design systems, and stabilizes production when stakes are highest.",
+      proof: "Terraform Labs first responder, Daon VeriFLY lead & SEDA Design System monorepo.",
     },
   ] as PrincipleItem[],
   rampSteps: [
     {
       window: "Days 1–3",
-      title: "Context & Local Stack",
-      detail: "Audit architecture, lock a reproducible local setup, and write a tight scope + risk plan.",
+      title: "Context & Architecture Audit",
+      detail: "Audit architecture, establish a clean local workflow, and write a tight scope + risk plan.",
     },
     {
       window: "Week 1",
       title: "First Vertical Slice Live",
-      detail: "Ship an end-to-end production slice—schema, API/workers, UI, and tests—to align on velocity and code bar.",
+      detail: "Ship an end-to-end production slice—schema, API/workers, UI, and verification—to align on velocity.",
     },
     {
       window: "Weeks 2–4",
       title: "Hardened & Ownable",
-      detail: "Harden production paths, close edge cases & observability gaps, and document invariants for team ownership.",
+      detail: "Harden production paths, close edge cases & OpenTelemetry observability gaps, and document invariants.",
     },
   ] as RampStepItem[],
   projects: [
     {
       id: "docket-console",
       name: "Docket",
-      category: "AI Systems · Multi-Agent Operations",
-      status: "Principal Architect · Active Build",
+      category: "AI Systems · 56-Agent Operations Platform",
+      status: "Founder & Principal Architect · Active Product",
       period: "2026",
       tagline:
-        "Autonomous multi-agent operations console for Amazon brands across 15 verticals—nothing reaches Amazon without passkey sign-off.",
+        "Multi-agent operations console for Amazon brands across 16 verticals—56 specialist AI agents on Claude / Amazon Bedrock with Pulse 3D briefings, Temporal workflows, and WebAuthn passkey-signed approvals.",
       architecture:
-        "6-repo, 30-package boundary-enforced TypeScript monorepo: Temporal on AWS ECS, PostgreSQL 18 forced RLS behind one transaction boundary, AWS Lambda Token Broker, custom WebAuthn passkey fork, Bedrock/Anthropic reasoning, standalone Amazon SP-API/Ads SDK, and a Three.js Radiant Core web experience.",
+        "56 specialist AI agents on Claude via Amazon Bedrock (Direct IAM, zero payload logging) with typed exact-query grounding, Temporal on AWS ECS Fargate (ARM64) with transactional outbox, 3-stage deterministic guardrail pipeline, idempotent Change Executor with 24h undo & 7/30-day outcome scoring, RDS PostgreSQL 18 forced RLS (PgBouncer, Drizzle ORM), AWS Lambda Token Broker (KMS + DynamoDB), Better Auth + SimpleWebAuthn passkeys, S3 Object Lock via OpenTofu, React 19 + TanStack Start console & mobile PWA, oRPC + Zod APIs, Stripe billing, and standalone Amazon SP-API/Ads OpenAPI SDK with Apache Parquet archives.",
       impact: [
-        "15 operational verticals & 372-rule deterministic AI Audit with 90-day historical replay",
-        "Forced PostgreSQL 18 RLS, AWS Token Broker & WebAuthn passkey-signed approvals with one-click undo",
-        "Web Console, Mobile PWA with Pulse voice briefings, standalone Amazon SDK & one-command synthetic local cloud",
+        "56 specialist AI agents across 16 operational verticals with Pulse voice-and-visual briefings & 3D Three.js Radiant Core",
+        "3-stage deterministic guardrail pipeline + idempotent Change Executor with read-back receipts, 24h undo & 7/30-day outcome scoring",
+        "Amazon RDS PostgreSQL 18 forced RLS, AWS KMS Token Broker, WebAuthn passkey-signed approvals & S3 Object Lock via OpenTofu",
       ],
       stack: [
         "TypeScript",
         "React 19",
+        "TanStack Start",
         "Temporal",
         "PostgreSQL 18 RLS",
-        "AWS ECS / Lambda",
-        "Bedrock / Anthropic",
+        "AWS ECS / KMS",
+        "Claude / Bedrock",
         "WebAuthn",
+        "oRPC / Zod",
+        "OpenTofu",
         "Three.js",
         "Stripe",
       ],
@@ -403,59 +444,59 @@ export const PROFILE = {
         {
           src: "/projects/docket-command.png",
           alt: "Docket Command Inbox showing multi-agent proposals, ACoS trend chart, and passkey approval bar",
-          caption: "Command Inbox — 12 queued multi-agent proposals with deterministic impact math and explicit human sign-off.",
-          routeLabel: "docket (private preview) · /command",
+          caption: "Command Inbox — multi-agent proposals with typed exact-query grounding, 3-stage guardrails, and passkey sign-off.",
+          routeLabel: "docket · /command",
           lightUi: true,
         },
         {
           src: "/projects/docket-approval.png",
           alt: "Docket Edit and Approve modal with live impact simulator, guardrails, and 24-hour rollback window",
-          caption: "Passkey Approval & Guardrail Gate — live Impact Simulator (+$203/wk), policy rules, Brand Memory, and 24h undo.",
-          routeLabel: "docket (private preview) · /approvals/sign",
+          caption: "Passkey Approval & Guardrail Gate — canonical-diff WebAuthn signing, brand rules, and 24-hour undo.",
+          routeLabel: "docket · /approvals/sign",
           lightUi: true,
         },
         {
           src: "/projects/docket-dashboard.png",
           alt: "Docket Brand Performance Dashboard with SP-API and Ads API trends and Profit Bridge",
-          caption: "Brand Overview — SP-API/Ads telemetry, Profit Bridge breakdown, and autonomous agent drafts.",
-          routeLabel: "docket (private preview) · /overview",
+          caption: "Brand Overview — Amazon SP-API/Ads telemetry, Profit Bridge breakdown, and 7/30-day outcome scoring.",
+          routeLabel: "docket · /overview",
           lightUi: true,
         },
       ],
       caseStudy: {
         problem:
-          "Amazon brand operators drown in 15+ fragmented operational workflows (PPC, inventory, listing suppression, reimbursements), yet autonomous AI tools are too risky to execute live mutations without hard deterministic math and cryptographic human sign-off.",
+          "Amazon brands manage 16 fragmented operational verticals across ads, pricing, inventory, and listing health, yet autonomous AI agents cannot safely mutate live marketplace state without deterministic guardrails, strict tenant isolation, and cryptographically signed human approvals.",
         decisions: [
-          "Split deterministic computation from LLM reasoning: TypeScript + integer-micro currency math compute every dollar and rule, while Bedrock/Anthropic draft human-readable explanations and action proposals.",
-          "Enforced PostgreSQL 18 forced Row-Level Security behind a single withBrand transaction boundary so cross-tenant leaks are structurally impossible.",
-          "Built a custom WebAuthn passkey signing fork (@docket/signing) and Temporal replay gates so every outbound Amazon mutation is cryptographically approved and deterministically reversible.",
+          "Architected 56 specialist AI agents on Claude via Amazon Bedrock (Direct IAM, zero payload/invocation logging) with typed exact-query grounding, natural-language plays replayed over 90-day brand history, per-brand memory, and Pulse voice-and-visual briefings with a 3D Three.js Radiant Core.",
+          "Enforced Amazon RDS PostgreSQL 18 forced Row-Level Security (PgBouncer, Drizzle ORM) on every tenant table behind a single transaction boundary, paired with an AWS Lambda Token Broker backed by AWS KMS encryption and DynamoDB quota counters.",
+          "Built a Temporal workflow engine on AWS ECS Fargate (ARM64) with transactional outbox delivery, a 3-stage deterministic guardrail pipeline, an idempotent Change Executor with read-back receipts, 24-hour undo, 7/30-day outcome scoring, and SimpleWebAuthn passkey-signed approvals.",
         ],
         invariants: [
           {
-            invariant: "All tenant queries execute inside one withBrand transaction setting SET LOCAL tenant context under PostgreSQL 18 forced RLS; OAuth tokens stay inside an AWS Lambda Token Broker.",
-            failureModeAvoided: "Silent cross-tenant data leaks from missed WHERE clauses, PgBouncer session bleed, or exposed refresh tokens in app workers.",
-            tradeoff: "Stricter PgBouncer transaction-pooling discipline in exchange for structural isolation.",
+            invariant: "Every tenant query runs inside one transaction setting tenant context under PostgreSQL 18 forced RLS; marketplace OAuth credentials stay sealed inside an AWS Lambda Token Broker encrypted via dedicated AWS KMS.",
+            failureModeAvoided: "Cross-tenant data leaks from missed WHERE clauses, PgBouncer session bleed, or exposed refresh tokens in application workers.",
+            tradeoff: "Strict PgBouncer transaction-pooling discipline in exchange for structural database and credential isolation.",
           },
           {
-            invariant: "Zero LLM arithmetic or unguarded API writes—integer-micro math + 372 audit rules calculate impact behind @docket/signing WebAuthn passkeys and Temporal replay gates.",
-            failureModeAvoided: "Hallucinated bid/pricing mutations burning ad spend or corrupting live Amazon listings without rollback.",
-            tradeoff: "Explicit human approval latency and passkey enrollment friction in exchange for zero unverified live mutations.",
+            invariant: "A 3-stage deterministic guardrail pipeline (policy gate, platform guardrails, brand strict rules) and WebAuthn passkey-signed canonical-diff approvals gate every Change Executor dispatch.",
+            failureModeAvoided: "Unguarded AI mutations burning ad spend or corrupting live Amazon listings without verifiable receipts and rollback.",
+            tradeoff: "Explicit passkey sign-off for sensitive mutations in exchange for zero unverified writes and guaranteed 24-hour undo.",
           },
           {
-            invariant: "Quota-brokered rate limiting + transactional outbox puller on Temporal ECS workers, verified against a one-command synthetic local cloud.",
-            failureModeAvoided: "SP-API/Ads throttling cascades and dual-write drift between Postgres commits and external API dispatch during worker crashes.",
-            tradeoff: "Upfront investment maintaining synthetic API/LLM fixtures to guarantee deterministic local E2E runs.",
+            invariant: "DynamoDB quota counters + Temporal transactional outbox on ARM64 ECS Fargate + S3 Object Lock audit anchors provisioned with OpenTofu.",
+            failureModeAvoided: "SP-API/Ads rate-limit cascades, dual-write drift during worker restarts, and mutable audit trails.",
+            tradeoff: "Higher upfront AWS & Temporal infrastructure discipline for immutable auditability and predictable throughput.",
           },
         ],
         flowNodes: [
-          { label: "Amazon SP-API & Ads", sublabel: "Quota-Brokered Sync" },
-          { label: "Temporal ECS Engine", sublabel: "372-Rule Audit + Replay" },
-          { label: "Bedrock / Anthropic", sublabel: "Drafted Proposals" },
-          { label: "PostgreSQL 18 RLS", sublabel: "withBrand Isolation" },
-          { label: "WebAuthn Passkey Gate", sublabel: "Signed Approve / Undo" },
+          { label: "Amazon SP-API & Ads", sublabel: "OpenAPI SDK + Parquet" },
+          { label: "56 Bedrock Agents", sublabel: "Direct IAM + Pulse 3D" },
+          { label: "3-Stage Guardrails", sublabel: "Temporal ECS Outbox" },
+          { label: "PostgreSQL 18 RLS", sublabel: "AWS KMS Token Broker" },
+          { label: "Passkey Executor", sublabel: "24h Undo + Scoring" },
         ],
         outcomeHighlight:
-          "15 verticals, 6-repo / 30-package monorepo, one-command synthetic local cloud for full-flow E2E verification.",
+          "56 specialist AI agents across 16 verticals, desktop console + mobile PWA (React 19, TanStack Start, oRPC + Zod), Stripe billing, and standalone Amazon OpenAPI SDK.",
       },
     },
     {
@@ -465,11 +506,11 @@ export const PROFILE = {
       status: "Live on Mainnet",
       period: "2024 – 2026",
       tagline:
-        "Mainnet block and oracle-program explorer for the SEDA chain-agnostic L1 data network.",
+        "Mainnet block and oracle-program explorer for the $22M+ backed SEDA chain-agnostic L1 data network.",
       architecture:
         "Go KV-store event publishers streaming Protobuf payloads via AWS SQS into relational PostgreSQL read models, served through typed Node.js/Prisma APIs to a signal-driven React/TypeScript frontend.",
       impact: [
-        "Primary engineer owning full-stack architecture from Go indexers to UI",
+        "Primary engineer owning full-stack architecture from Go indexers to React UI",
         "Real-time search and inspection for blocks, oracle programs, and data requests",
         "Custom vesting-schedule visualizations backed by shared design system tokens",
       ],
@@ -498,7 +539,7 @@ export const PROFILE = {
         decisions: [
           "Engineered Go KV-store event publishers emitting Protobuf payloads into AWS SQS to decouple chain ingestion from relational indexing.",
           "Modeled normalized PostgreSQL read models served via typed Node.js + Prisma APIs for sub-second search across blocks, transactions, and oracle requests.",
-          "Built a signal-driven React/TypeScript frontend sharing versioned design-system tokens with SEDA Treasury.",
+          "Architected a standalone, versioned React component library with accessible primitives and design tokens shared with SEDA Treasury.",
         ],
         invariants: [
           {
@@ -520,7 +561,7 @@ export const PROFILE = {
           { label: "Signal React UI", sublabel: "explorer.seda.xyz" },
         ],
         outcomeHighlight:
-          "Owned full vertical end-to-end—Go indexers, SQL read models, APIs, and production mainnet explorer UI.",
+          "Owned full vertical end-to-end—Go indexers, SQL read models, typed APIs, Jest/Playwright coverage, and production mainnet explorer UI.",
       },
     },
     {
@@ -534,19 +575,19 @@ export const PROFILE = {
       architecture:
         "Custom Protobuf and Amino message converters integrated with Keplr and CosmJS wallet signing, sharing a versioned React component library and accessible primitives across the SEDA ecosystem.",
       impact: [
-        "$30M+ managed across founder, investor, security, and vesting groups",
+        "$30M+ governed across founder, investor, security, and vesting organizations",
         "Hundreds of executed on-chain governance and treasury proposals",
         "Unified versioned component library shared with SEDA Explorer",
       ],
-      stack: ["Cosmos SDK", "CosmJS", "Protobuf/Amino", "React", "TypeScript", "Design Systems"],
+      stack: ["Cosmos SDK", "CosmJS", "Protobuf / Amino", "React", "TypeScript", "Design Systems"],
       artifactType: "treasury",
       caseStudy: {
         problem:
-          "Managing $30M+ in protocol treasuries across founder, investor, and security groups via CLI multisig commands is error-prone and opaque for non-CLI signers.",
+          "Managing $30M+ in protocol treasuries across founder, investor, security, and vesting groups via CLI multisig commands is error-prone and opaque for non-CLI signers.",
         decisions: [
           "Implemented custom Protobuf and Amino message converters wired cleanly into Keplr and CosmJS signing flows.",
           "Designed calm, human-verifiable proposal inspection diffs so signers verify exact amounts, recipients, and execution paths before signing.",
-          "Extracted a versioned React component library consumed across both SEDA Treasury and SEDA Explorer.",
+          "Extracted a standalone, versioned React component library consumed across both SEDA Treasury and SEDA Explorer.",
         ],
         invariants: [
           {
@@ -567,7 +608,7 @@ export const PROFILE = {
           { label: "SEDA Mainnet State", sublabel: "$30M+ Treasury" },
         ],
         outcomeHighlight:
-          "$30M+ governed safely across founder, investor, and security orgs with hundreds of executed proposals.",
+          "$30M+ governed safely across founder, investor, security, and vesting orgs with hundreds of executed proposals.",
       },
     },
     {
@@ -589,11 +630,11 @@ export const PROFILE = {
       artifactType: "dao",
       caseStudy: {
         problem:
-          "Launching and governing on-chain DAOs required custom smart-contract deployments and fragmented tools, while live token/NFT/wallet analytics lagged behind chain activity.",
+          "Launching and governing on-chain DAOs required custom smart-contract deployments and fragmented tools, while live token, NFT, and wallet analytics lagged behind chain activity.",
         decisions: [
-          "Architected guided no-code DAO creation and treasury workflows over CosmWasm contracts, then co-led the DAOv2 cross-chain rebuild.",
-          "Extended NestJS middleware with Apache Pulsar pub/sub streaming for real-time analytics across Enterprise Hub.",
-          "Operated as a production first responder debugging live contract-state, middleware, and client edge cases.",
+          "Architected guided no-code DAO creation and treasury workflows over CosmWasm contracts, then co-led the ground-up DAOv2 cross-chain rebuild.",
+          "Built Enterprise Hub's client-side architecture from inception and extended NestJS middleware with Apache Pulsar pub/sub streaming.",
+          "Served as full-stack first responder debugging live smart-contract state, chain queries, middleware, and client edge cases.",
         ],
         invariants: [
           {
@@ -624,15 +665,15 @@ export const PROFILE = {
       status: "Global Production",
       period: "2020 – 2022",
       tagline:
-        "Embedded mobile identity verification workflows powering international airlines and Tier-1 financial institutions at Daon.",
+        "Embedded mobile identity verification workflows powering Tier-1 banks, international airlines, and border control at Daon.",
       architecture:
         "React/TypeScript embedded WebViews synchronized with native iOS and Android host bridges, paired with data-dense enterprise Angular administration platforms.",
       impact: [
-        "Led frontend team across planning, architecture reviews, and onboarding",
+        "Led VeriFLY frontend team across task breakdown, PR reviews, and onboarding",
         "High-reliability passenger identity flows under strict enterprise compliance",
-        "Internal React tooling streamlining operations and release cycles",
+        "Enterprise Angular admin interfaces and internal React tooling",
       ],
-      stack: ["React", "TypeScript", "Angular", "iOS/Android WebViews", "Enterprise Identity"],
+      stack: ["React", "TypeScript", "Angular", "iOS / Android WebViews", "Enterprise Identity"],
       artifactType: "verifly",
       caseStudy: {
         problem:
@@ -640,7 +681,7 @@ export const PROFILE = {
         decisions: [
           "Engineered React/TypeScript embedded WebViews synchronized with native iOS and Android host bridges for resilient passenger flows.",
           "Led the VeriFLY frontend team across sprint scoping, PR reviews, and onboarding under strict enterprise compliance.",
-          "Built Angular enterprise administration consoles and internal React tooling that shortened release cycles.",
+          "Built Angular enterprise administration consoles and internal React tooling that streamlined recurring workflows.",
         ],
         invariants: [
           {
@@ -662,56 +703,126 @@ export const PROFILE = {
   ] as ProjectItem[],
   technologies: [
     {
-      id: "languages",
-      title: "Languages & Core Runtime",
-      description: "Strongly typed systems across browser, server, and event pipelines.",
-      items: ["TypeScript", "Go", "SQL", "JavaScript", "Node.js", "NestJS"],
-    },
-    {
-      id: "frontend",
-      title: "Frontend, Motion & Design Systems",
-      description: "Signal-driven interfaces, accessible component monorepos, and GPU-accelerated visuals.",
+      id: "languages-frontend",
+      title: "Languages & Frontend",
+      description:
+        "Strongly typed product surfaces, design system monorepos, PWA consoles, and WebGL/motion engineering.",
       items: [
-        "React",
+        "TypeScript",
+        "Go",
+        "Python",
+        "SQL",
+        "JavaScript",
+        "React 19",
         "Next.js",
+        "TanStack Start / Router / Query / Table / Form / Virtual",
+        "Tailwind CSS v4",
+        "Base UI",
         "Three.js / WebGL",
         "GSAP",
+        "Recharts",
         "Angular",
         "Vue.js",
-        "Design Systems",
-        "PWA / Mobile WebViews",
+        "PWA",
+        "Vite",
       ],
     },
     {
-      id: "ai-distributed",
-      title: "AI, Distributed Systems & Web3",
-      description: "Durable execution, compliant AI agents, real-time messaging, and L1 protocol tooling.",
+      id: "ai-agents-rag",
+      title: "AI Agents, RAG & Observability",
+      description:
+        "Multi-agent orchestration, typed tool calling, vector/hybrid retrieval, policy guardrails, voice/generative UI, and LLM observability.",
       items: [
-        "Temporal",
-        "Anthropic / Amazon Bedrock",
-        "Prompt Evaluations",
-        "Cosmos SDK",
-        "CosmWasm & CosmJS",
-        "Protobuf / Amino",
-        "Apache Pulsar",
-        "WebSockets",
+        "OpenAI Agents SDK",
+        "Anthropic Agent SDK",
+        "Claude / Amazon Bedrock (Direct IAM)",
+        "OpenAI API",
+        "Google Gemini",
+        "LangChain",
+        "LangGraph",
+        "Vercel AI SDK",
+        "LlamaIndex",
+        "Mastra",
+        "Pydantic (AI Agents)",
+        "MCP (Model Context Protocol)",
+        "Structured Outputs (Zod & Pydantic)",
+        "RAG / pgvector / Pinecone / Qdrant",
+        "Hybrid Search (BM25 + Vector) & Reranking",
+        "LangFuse / LangSmith",
+        "LLM Evals & Guardrails / HITL",
+        "OpenTelemetry (OTel)",
+        "Voice & Generative UI / LiveKit / E2B / Firecrawl",
       ],
     },
     {
-      id: "data-cloud",
-      title: "Data, Security & Verification",
-      description: "Tenant-isolated storage, cloud deployment, and deterministic end-to-end testing.",
+      id: "workflows-backend-web3",
+      title: "Workflows, Backend & Web3",
+      description:
+        "Durable execution engines, typed RPC/GraphQL APIs, event streaming, and Cosmos L1 protocol tooling.",
       items: [
-        "PostgreSQL (RLS)",
-        "Prisma & Drizzle",
-        "AWS (ECS, Lambda, SQS)",
-        "Cloudflare Workers",
-        "WebAuthn / Passkeys",
+        "Temporal (Durable Workflows & Outbox)",
+        "Inngest",
+        "Trigger.dev",
+        "LiteLLM",
+        "OpenRouter",
+        "Redis",
+        "Node.js",
+        "NestJS",
+        "oRPC",
+        "Zod",
         "GraphQL",
+        "OpenAPI Codegen",
+        "WebSockets",
+        "Server-Sent Events (SSE)",
+        "Apache Pulsar",
+        "Protobuf / Amino",
+        "Cosmos SDK",
+        "CosmWasm",
+        "CosmJS",
+      ],
+    },
+    {
+      id: "data-cloud-security",
+      title: "Data, Cloud, Security & Tooling",
+      description:
+        "Multi-tenant RDS isolation, AWS KMS & IaC infrastructure, passkey authentication, billing, and verification suites.",
+      items: [
+        "PostgreSQL 18 (Forced RLS, PgBouncer, Drizzle ORM, Prisma)",
+        "Amazon DynamoDB",
+        "Apache Parquet",
+        "AWS (ECS Fargate, RDS, Lambda, KMS, SQS, EventBridge, S3 Object Lock, CloudFront, WAFv2, SES, CloudWatch, GuardDuty, Inspector, Route 53, ADOT)",
+        "OpenTofu",
         "Docker",
-        "Turborepo & Nx",
-        "Playwright / Vitest / Jest",
+        "Cloudflare Workers",
+        "Vercel",
+        "Better Auth",
+        "WebAuthn / Passkeys (SimpleWebAuthn)",
+        "Stripe Billing",
+        "Turborepo / pnpm / Nx / Biome",
+        "Vitest / Jest / Playwright / fast-check",
       ],
     },
   ] as TechGroup[],
+  faqs: [
+    {
+      question: "Who is Nikola Ćehić?",
+      answer:
+        "Nikola Ćehić is a Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across multi-agent AI platforms (Docket — 56 specialist AI agents across 16 verticals), L1 blockchain explorers and Go indexers (SEDA — $22M+ backed, explorer.seda.xyz), 300+ live DAOs (Terraform Labs — $10M+ peak TVL), JobCloud (TX Services), and Tier-1 biometric identity (Daon / VeriFLY).",
+    },
+    {
+      question: "What production systems has Nikola Ćehić built?",
+      answer:
+        "Nikola architected Docket (a 16-vertical, 56-agent AI operations console on Claude / Amazon Bedrock Direct IAM, Pulse 3D Three.js briefings, Temporal on AWS ECS Fargate, 3-stage deterministic guardrails, PostgreSQL 18 forced RLS, AWS KMS Token Broker, and WebAuthn passkeys), owned SEDA Mainnet Explorer end-to-end across Go/Protobuf/SQS indexers, PostgreSQL, Prisma, and React, delivered SEDA Treasury ($30M+ Cosmos SDK Group Module multisig), shipped Enterprise DAO & DAOv2 (300+ DAOs), and led VeriFLY embedded mobile identity WebViews at Daon.",
+    },
+    {
+      question: "What is Nikola Ćehić's core technology stack?",
+      answer:
+        "TypeScript, Go, Python (Pydantic AI agents), SQL, React 19, Next.js, TanStack Start, Tailwind CSS v4, Three.js, GSAP, Node.js, NestJS, oRPC, Zod, GraphQL, PostgreSQL 18 (Forced RLS, PgBouncer, Drizzle, Prisma), Temporal, Inngest, OpenAI Agents SDK, Anthropic Agent SDK, LangChain, LangGraph, Vercel AI SDK, LlamaIndex, Mastra, MCP, RAG (pgvector, Pinecone, Qdrant), LangFuse, OpenTelemetry, AWS (ECS Fargate, RDS, Lambda, KMS, SQS, S3 Object Lock), OpenTofu, Better Auth, WebAuthn passkeys, Stripe, and Cosmos SDK / CosmWasm.",
+    },
+    {
+      question: "Is Nikola Ćehić available for Senior engineering roles?",
+      answer:
+        "Yes — Nikola is immediately available (0-day notice) for full-time remote Senior Fullstack, Staff, Founding, or Applied AI Product Engineer roles, or focused 4–8 week B2B product and architecture builds. Based in Belgrade (CET), working seamlessly across EU, UK, US (EST–PST), and APAC timezones. Contact directly at nikola95cehic@gmail.com or book a 15-minute intro at https://www.nikolacehic.xyz/#act-contact.",
+    },
+  ] as FaqItem[],
 } as const;

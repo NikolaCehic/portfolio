@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDownToLine, ArrowLeft, ArrowUpRight, Calendar, Mail } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { PROFILE, type ProjectItem } from "@/data/profile";
 import { BrandLogo } from "@/components/BrandLogo";
+import {
+  CaseStudyConversionCtas,
+  CaseStudyHeaderActions,
+  CaseStudyLiveLink,
+} from "@/components/CaseStudyActions";
 import { ProjectArchitectureDiagram } from "@/components/ProjectArchitectureDiagram";
 import { ProjectVisualPreview } from "@/components/ProjectVisualPreview";
 
@@ -47,11 +52,20 @@ export async function generateMetadata({
       url: `${SITE_URL}${canonical}`,
       siteName: PROFILE.name,
       type: "article",
+      images: [
+        {
+          url: `${SITE_URL}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: `${project.name} Case Study — ${PROFILE.name}`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [`${SITE_URL}/opengraph-image`],
     },
   };
 }
@@ -84,7 +98,7 @@ export default async function CaseStudyPage({
         description: project.tagline,
         url: pageUrl,
         datePublished: "2026-12-21",
-        dateModified: "2026-12-21",
+        dateModified: "2026-12-27",
         author: { "@id": `${SITE_URL}/#person` },
         publisher: { "@id": `${SITE_URL}/#person` },
         keywords: project.stack.join(", "),
@@ -140,23 +154,7 @@ export default async function CaseStudyPage({
             <span>{PROFILE.name}</span>
           </Link>
 
-          <div className="flex items-center gap-4">
-            <a
-              href={PROFILE.cvPath}
-              download="Nikola_Cehic_CV.pdf"
-              className="hidden items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#e8d9c8] hover:text-white sm:inline-flex"
-            >
-              <span>Resume PDF</span>
-              <ArrowDownToLine className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-            </a>
-            <Link
-              href="/#contact?tab=booking"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e8a87c]/60 bg-[#d18452] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0b0a09] transition-colors hover:bg-[#e8a87c]"
-            >
-              <Calendar className="h-3 w-3" aria-hidden="true" />
-              <span>Book 15-Min Intro</span>
-            </Link>
-          </div>
+          <CaseStudyHeaderActions projectId={project.id} />
         </div>
       </header>
 
@@ -192,17 +190,7 @@ export default async function CaseStudyPage({
             </p>
 
             {project.liveUrl && (
-              <div className="mt-5">
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#e8a87c] underline decoration-[#d18452]/70 underline-offset-4 hover:text-white"
-                >
-                  <span>Visit Live Production App ({project.liveUrl.replace("https://", "")})</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
+              <CaseStudyLiveLink projectId={project.id} liveUrl={project.liveUrl} />
             )}
           </header>
 
@@ -316,30 +304,10 @@ export default async function CaseStudyPage({
             <p className="mt-2 max-w-[56ch] text-sm leading-[1.68] text-[#a59b90]">
               I reply within 24 hours. Book a 15-minute intro, send a quick email with your role or scope, or grab my latest CV PDF directly.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/#contact?tab=booking"
-                className="inline-flex items-center gap-2 rounded-full bg-[#d18452] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0b0a09] transition-colors hover:bg-[#e8a87c]"
-              >
-                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Propose 15-Min Intro</span>
-              </Link>
-              <a
-                href={`mailto:${PROFILE.email}?subject=${mailtoSubject}&body=${mailtoBody}`}
-                className="inline-flex items-center gap-2 rounded-full border border-[#d18452]/40 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.12em] text-[#f3efe9] transition-colors hover:border-[#e8a87c] hover:text-[#e8a87c]"
-              >
-                <Mail className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-                <span>Email Nikola</span>
-              </a>
-              <a
-                href={PROFILE.cvPath}
-                download="Nikola_Cehic_CV.pdf"
-                className="inline-flex items-center gap-2 px-2 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#c5bbb0] hover:text-white"
-              >
-                <ArrowDownToLine className="h-3.5 w-3.5 text-[#d18452]" aria-hidden="true" />
-                <span>Download CV</span>
-              </a>
-            </div>
+            <CaseStudyConversionCtas
+              projectId={project.id}
+              mailtoHref={`mailto:${PROFILE.email}?subject=${mailtoSubject}&body=${mailtoBody}`}
+            />
           </section>
 
           {/* Internal Linking: More Case Studies */}

@@ -1,32 +1,30 @@
 # Nikola Ćehić — Senior Fullstack & Product Engineer
 
-> Senior Fullstack & Product Engineer with 8+ years shipping production software across autonomous AI agent platforms, mainnet L1 blockchain infrastructure (`explorer.seda.xyz`), $30M+ on-chain multisig treasuries, 300+ live DAOs, and Tier-1 enterprise biometric identity. Immediately available from Belgrade, Serbia (CET/CEST), working remote worldwide with EU, UK, and US East Coast overlap across full-time Senior engineering roles or focused 4–8 week B2B product and architecture builds.
+> Senior Fullstack & Product Engineer with 8+ years shipping production software across multi-agent AI platforms (`Docket`: 56 specialist AI agents across 16 verticals), mainnet L1 blockchain infrastructure (`explorer.seda.xyz`), $30M+ on-chain multisig treasuries, 300+ live DAOs, and Tier-1 enterprise biometric identity. Immediately available from Belgrade, Serbia (CET), working remote worldwide across EU, UK, US (EST–PST), and APAC timezones.
 
-## Core Identity & Availability
 - **Name**: Nikola Ćehić (Nikola Cehic)
-- **Role**: Senior Fullstack & Product Engineer
-- **Availability**: Immediate start (0-day notice) — open to full-time remote engineering roles or focused paid B2B architecture/v1 product builds
-- **Location**: Belgrade, Serbia (CET) · Remote Worldwide (EU, UK & US East overlap)
-- **Website**: https://www.nikolacehic.xyz
-- **1-Page Technical & Recruiter Brief**: https://www.nikolacehic.xyz/#brief
+- **Role**: Senior Fullstack & Product Engineer | AI Systems, Web3 & Distributed Apps
+- **Availability**: Immediate start (0-day notice) — full-time remote engineering roles or focused 4–8 week B2B product/architecture builds
+- **Location**: Belgrade, Serbia (CET) · Remote Worldwide (EU, UK, US EST–PST, APAC)
+- **Website**: https://www.nikolacehic.xyz/
+- **Markdown Resume**: https://www.nikolacehic.xyz/resume.md
 - **CV / Resume (PDF)**: https://www.nikolacehic.xyz/Nikola_Cehic_CV.pdf
 - **GitHub**: https://github.com/NikolaCehic
 - **LinkedIn**: https://www.linkedin.com/in/nikolacehic/
 - **Email**: nikola95cehic@gmail.com
 
-## Quantified Production Impact
-- **8+ years** shipping mission-critical production systems across AI, L1 infrastructure, fintech, and Tier-1 enterprise
-- **$30M+** on-chain treasury governed via Cosmos SDK Group Module multisig workflows (SEDA Treasury)
-- **300+ live DAOs** shipped supporting **$10M+ peak TVL** (Terraform Labs — Enterprise DAO & DAOv2)
-- **Full-Stack Mainnet Explorer Owner** — primary fullstack engineer owning SEDA mainnet explorer (`explorer.seda.xyz`) from Go/Protobuf/SQS indexers through Postgres & React UI
-- **15 operational verticals & 372-rule deterministic AI Audit** with PostgreSQL 18 forced RLS and WebAuthn passkey approvals (Docket)
+## Production Case Studies
+- [Docket Architecture Case Study](https://www.nikolacehic.xyz/case-studies/docket-console): 56 specialist AI agents across 16 verticals on Claude / Amazon Bedrock (Direct IAM), Pulse 3D Three.js briefings, Temporal on AWS ECS Fargate, 3-stage deterministic guardrails, RDS PostgreSQL 18 forced RLS, AWS KMS Token Broker, WebAuthn passkeys, React 19 + TanStack Start, oRPC + Zod, Stripe, and standalone Amazon SP-API/Ads OpenAPI SDK.
+- [SEDA Explorer Case Study](https://www.nikolacehic.xyz/case-studies/seda-explorer): Mainnet block and oracle-program explorer for the $22M+ backed SEDA L1 data network (Go, Protobuf, AWS SQS, PostgreSQL, Node.js, Prisma, React, TypeScript; live at https://explorer.seda.xyz).
+- [SEDA Treasury & Governance Case Study](https://www.nikolacehic.xyz/case-studies/seda-treasury): Cosmos SDK Group Module multisig governance platform managing $30M+ across founder, investor, security, and vesting organizations.
+- [Enterprise DAO, DAOv2 & Hub Case Study](https://www.nikolacehic.xyz/case-studies/enterprise-dao): No-code DAO creation, cross-chain treasury, and Apache Pulsar real-time analytics suite (300+ DAOs, $10M+ peak TVL).
+- [VeriFLY Identity WebViews Case Study](https://www.nikolacehic.xyz/case-studies/verifly): Embedded React/TypeScript mobile WebViews bridged to native iOS/Android biometric SDKs for Tier-1 airlines and banks at Daon.
 
-## Indexable Production Case Studies
-- [Docket Architecture Case Study](https://www.nikolacehic.xyz/case-studies/docket-console): Autonomous multi-agent operations platform (TypeScript, React 19, Temporal, PostgreSQL 18 RLS, AWS ECS/Lambda, Bedrock/Anthropic, WebAuthn).
-- [SEDA Explorer Case Study](https://www.nikolacehic.xyz/case-studies/seda-explorer): Mainnet block & oracle-program explorer for the SEDA L1 data network (Go, Protobuf, AWS SQS, PostgreSQL, Node.js, Prisma, React, TypeScript; live at https://explorer.seda.xyz).
-- [SEDA Treasury & Governance Case Study](https://www.nikolacehic.xyz/case-studies/seda-treasury): Cosmos SDK Group Module multisig platform governing $30M+ across network orgs.
-- [Enterprise DAO, DAOv2 & Hub Case Study](https://www.nikolacehic.xyz/case-studies/enterprise-dao): No-code DAO creation, cross-chain treasury, and Apache Pulsar real-time analytics suite (300+ DAOs).
-- [VeriFLY Identity WebViews Case Study](https://www.nikolacehic.xyz/case-studies/verifly): Embedded React/TypeScript mobile WebViews for Tier-1 airlines and banks at Daon.
+## Core Skills & Technologies
+- **Languages & Frontend**: TypeScript, Go, Python (Pydantic AI agents), SQL, JavaScript, React 19, Next.js, TanStack (Start, Router, Query, Table, Form, Virtual), Tailwind CSS v4, Base UI, Three.js, GSAP, Recharts, Angular, Vue.js, PWA, Vite
+- **AI Engineering, Agents & RAG**: OpenAI Agents SDK, Anthropic Agent SDK, LangChain, LangGraph, Vercel AI SDK, LlamaIndex, Mastra, Pydantic, MCP (Model Context Protocol), Claude / Amazon Bedrock (Direct IAM), OpenAI API, Google Gemini, RAG, pgvector, Pinecone, Qdrant, Hybrid Search (BM25 + Vector), LangFuse, LangSmith, LLM Evals, Guardrails, HITL, OpenTelemetry, LiveKit, E2B, Firecrawl
+- **Workflows, Backend & Web3**: Temporal (Durable Workflows & Outbox), Inngest, Trigger.dev, LiteLLM, OpenRouter, Redis, Node.js, NestJS, oRPC, Zod, GraphQL, OpenAPI Codegen, WebSockets, SSE, Apache Pulsar, Protobuf/Amino, Cosmos SDK, CosmWasm, CosmJS
+- **Data, Cloud & Security**: PostgreSQL 18 (Forced RLS, PgBouncer, Drizzle ORM, Prisma), Amazon DynamoDB, Apache Parquet, AWS (ECS Fargate, RDS, Lambda, KMS, SQS, EventBridge, S3 Object Lock, CloudFront, WAFv2, SES, CloudWatch, GuardDuty, Inspector, Route 53, ADOT), OpenTofu, Docker, Cloudflare Workers, Vercel, Better Auth, WebAuthn/Passkeys (SimpleWebAuthn), Stripe Billing
 
-## Full Machine-Readable Dossier
-- [Complete Engineering Profile & Case Studies](https://www.nikolacehic.xyz/llms-full.txt): Full career timeline, architecture decisions, technical principles, complete stack, and recruiting FAQ.
+## Optional
+- [Full Engineering Dossier](https://www.nikolacehic.xyz/llms-full.txt): Complete chronological work history, architecture invariants, trade-offs, and recruiting FAQ.

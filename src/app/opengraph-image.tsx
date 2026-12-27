@@ -66,7 +66,7 @@ export default function OpenGraphImage() {
               maxWidth: "940px",
             }}
           >
-            8+ years shipping autonomous AI workflows, SEDA mainnet explorer &amp; Go indexers, $30M+ on-chain treasuries, 300+ live DAOs, and Tier-1 biometric identity.
+            8+ years shipping 56-agent AI systems, SEDA mainnet explorer &amp; Go indexers, $30M+ on-chain treasuries, 300+ live DAOs, and Tier-1 biometric identity.
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default function OpenGraphImage() {
             textTransform: "uppercase",
           }}
         >
-          <span>TypeScript · Go · React 19 · PostgreSQL RLS · Temporal · AWS</span>
+          <span>TypeScript · Go · Python · React 19 · TanStack · Temporal · PostgreSQL RLS</span>
           <span style={{ color: "#f3efe9" }}>nikolacehic.xyz</span>
         </div>
       </div>

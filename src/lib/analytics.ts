@@ -94,3 +94,15 @@ export function trackBookCallCompleted(params: {
 }) {
   trackEvent("book_call_completed", params);
 }
+
+export function trackScrollDepth(percent: 25 | 50 | 75 | 90) {
+  trackEvent("scroll_depth", {
+    percent_scrolled: percent,
+  });
+}
+
+export function trackBriefOpen(location: string) {
+  trackEvent("executive_brief_open", {
+    cta_location: location,
+  });
+}

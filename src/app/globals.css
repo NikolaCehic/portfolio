@@ -282,7 +282,33 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes walkthroughFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes walkthroughKenBurns {
+  from { transform: scale(1); }
+  to { transform: scale(1.032); }
+}
+
+.walkthrough-progress-fill {
+  animation: walkthroughFill 4.2s linear forwards;
+}
+
+.walkthrough-ken-burns {
+  animation: walkthroughKenBurns 4.2s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .walkthrough-progress-fill {
+    animation: none;
+    width: 100%;
+  }
+  .walkthrough-ken-burns {
+    animation: none;
+  }
+
   .action-link,
   .action-link::after,
   .editorial-row,

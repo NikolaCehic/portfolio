@@ -151,13 +151,14 @@ export function ProjectVisualPreview({
     onLightboxChange?.(lightboxOpen);
   }, [lightboxOpen, onLightboxChange]);
 
-  // Smooth interactive walkthrough auto-advance for multi-frame product reels (e.g., Docket 6-scene tour)
+  // Smooth interactive walkthrough auto-advance for multi-frame product reels
+  const STEP_DURATION_MS = 4200;
   useEffect(() => {
     if (visuals.length <= 1 || !playing || pausedByHover || lightboxOpen) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setActiveIdx((i) => (i + 1) % visuals.length);
-    }, 3600);
+    }, STEP_DURATION_MS);
     return () => window.clearInterval(timer);
   }, [visuals.length, playing, pausedByHover, lightboxOpen]);
 
@@ -236,6 +237,35 @@ export function ProjectVisualPreview({
           </div>
         </div>
 
+        {/* Video-style Playback Progress Bar across all walkthrough chapters */}
+        {visuals.length > 1 && (
+          <div className="mb-1.5 grid gap-1 px-1" style={{ gridTemplateColumns: `repeat(${visuals.length}, minmax(0, 1fr))` }}>
+            {visuals.map((v, idx) => {
+              const isPast = idx < safeIdx;
+              const isCurrent = idx === safeIdx;
+              return (
+                <button
+                  key={`bar-${v.src}`}
+                  type="button"
+                  onClick={() => {
+                    setActiveIdx(idx);
+                    setPlaying(false);
+                  }}
+                  aria-label={`Jump to ${v.routeLabel}`}
+                  className="h-1 overflow-hidden rounded-full bg-[#d18452]/20"
+                >
+                  <span
+                    key={isCurrent ? `fill-${safeIdx}-${playing && !pausedByHover}` : `static-${idx}`}
+                    className={`block h-full rounded-full bg-[#e8a87c] ${
+                      isPast ? "w-full" : isCurrent ? (playing && !pausedByHover && !lightboxOpen ? "walkthrough-progress-fill" : "w-full") : "w-0"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Fixed Aspect / Responsive Height Container (0 CLS) */}
         <button
           type="button"
@@ -249,19 +279,28 @@ export function ProjectVisualPreview({
             src={current.src}
             alt={current.alt}
             fill
+            priority={safeIdx === 0}
             sizes={compact ? "(max-width: 1024px) 100vw, 620px" : "(max-width: 1024px) 100vw, 720px"}
             className={`object-cover object-top transition-[transform,filter,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] ${
+              playing && !pausedByHover && !lightboxOpen && visuals.length > 1 ? "walkthrough-ken-burns" : ""
+            } ${
               current.lightUi
-                ? "brightness-[0.94] contrast-[1.02] group-hover:brightness-100"
+                ? "brightness-[0.97] contrast-[1.01] group-hover:brightness-100"
                 : ""
             }`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0b0a09]/85 via-[#0b0a09]/30 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0b0a09]/72 via-[#0b0a09]/20 to-transparent"
           />
+          {visuals.length > 1 && (
+            <span className="pointer-events-none absolute left-3 bottom-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#d18452]/45 bg-[#0b0a09]/92 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#f3efe9]">
+              <span className={`h-1.5 w-1.5 rounded-full ${playing && !pausedByHover ? "bg-emerald-400 animate-pulse" : "bg-[#d18452]"}`} />
+              <span>{safeIdx + 1} / {visuals.length} · {current.routeLabel}</span>
+            </span>
+          )}
           <span className="pointer-events-none absolute right-3 bottom-2.5 rounded-full border border-[#d18452]/40 bg-[#0b0a09]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#e8d9c8] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-            Click to inspect full resolution ↗
+            Inspect full resolution ↗
           </span>
         </button>
 

@@ -1517,9 +1517,7 @@ export function StoryPortfolio() {
             <div className="site-container">
               <div className="site-grid" style={{ alignItems: "center" }}>
                 <div className="lg-col-4">
-                  <h2 className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    Experience
-                  </h2>
+                  <h2 className="sr-only">Experience</h2>
                   <div className="reveal-mask" style={{ perspective: "600px" }}>
                     <div id="storyYear" className="story-year-readout">
                       {STORY_BEATS[0].year}
@@ -1588,9 +1586,6 @@ export function StoryPortfolio() {
             <div className="site-grid footprint-spread">
               <div className="lg-col-5 footprint-left">
                 <div>
-                  <div className="meta-label" style={{ color: "var(--accent-tungsten)", marginBottom: "0.75rem" }}>
-                    Scale In Production
-                  </div>
                   <div className="reveal-mask">
                     <h2 id="footprintTitle" className="footprint-headline">
                       Production Footprint
@@ -1648,25 +1643,22 @@ export function StoryPortfolio() {
                   <div className="metric-col">
                     <div className="reveal-mask">
                       <div className="metric-big">
-                        <span className="count-val" data-target="56">
-                          56
+                        <span className="count-val" data-target="15">
+                          15
                         </span>
                       </div>
                     </div>
                     <div className="meta-label" style={{ marginTop: "0.5rem", color: "var(--accent-tungsten)" }}>
-                      Specialist AI Agents
+                      Operational Verticals
                     </div>
-                    <p className="body-story metric-desc">16-vertical Docket platform with Pulse 3D briefings &amp; passkeys.</p>
+                    <p className="body-story metric-desc">6-agent Docket console with forced RLS, Temporal, and WebAuthn passkeys.</p>
                   </div>
                 </div>
               </div>
 
               <div className="lg-col-7 footprint-right">
                 <div className="footprint-stack-wrap">
-                  <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    Daily Production Stack
-                  </div>
-                  <h3 className="h3-story" style={{ fontSize: "clamp(1.75rem, 2.5vw, 2.3rem)", marginTop: "0.5rem" }}>
+                  <h3 className="h3-story" style={{ fontSize: "clamp(1.75rem, 2.5vw, 2.3rem)" }}>
                     Tools I Ship With Every Day
                   </h3>
                   <div id="stackTabRow" className="stack-tab-row" role="tablist" aria-label="Engineering disciplines">
@@ -1716,9 +1708,6 @@ export function StoryPortfolio() {
           <div className="site-container">
             <div className="site-grid">
               <div className="lg-col-9">
-                <div className="meta-label" style={{ color: "var(--accent-tungsten)", marginBottom: "0.85rem" }}>
-                  Availability &amp; Scope
-                </div>
                 <div className="reveal-mask">
                   <h2 id="engagementTitle" className="engagement-headline">
                     How I Step Into a Team.
@@ -1730,9 +1719,6 @@ export function StoryPortfolio() {
             <div className="site-grid engagement-tracks">
               <div className="lg-col-6 track-col">
                 <div>
-                  <span className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    Full-Time · Remote
-                  </span>
                   <h3 className="h3-story track-title">Senior Fullstack / Product Engineer</h3>
                   <p className="body-story track-desc">
                     High-ownership IC carrying architecture end-to-end across TypeScript, Go, Postgres, AI workflows, and React from week one.
@@ -1753,9 +1739,6 @@ export function StoryPortfolio() {
 
               <div className="lg-col-6 track-col">
                 <div>
-                  <span className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                    Full-Time · AI &amp; Web3 Startups
-                  </span>
                   <h3 className="h3-story track-title" style={{ display: "flex", alignItems: "center", flexWrap: "wrap" }}>
                     <span className="zero-one-inline">
                       <span>0</span>
@@ -1805,10 +1788,7 @@ export function StoryPortfolio() {
 
             {/* Visible Hiring & Architecture FAQ (100% parity with FAQPage JSON-LD) */}
             <div className="faq-band" aria-labelledby="faqHeading">
-              <div className="meta-label" style={{ color: "var(--accent-tungsten)" }}>
-                Recruiter &amp; AI Engine Reference
-              </div>
-              <h3 id="faqHeading" className="h3-story" style={{ marginTop: "0.45rem" }}>
+              <h3 id="faqHeading" className="h3-story">
                 Frequently Asked Questions
               </h3>
               <dl className="faq-grid">

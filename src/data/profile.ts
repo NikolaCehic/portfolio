@@ -348,7 +348,7 @@ export const PROFILE = {
       summary:
         "One Senior engineer moving cleanly from database schemas, Go indexers, and AWS infrastructure to React 19 interfaces eliminates three layers of coordination lag.",
       practice:
-        "At SEDA, I owned Mainnet Explorer end-to-end—Go KV-store Protobuf publishers, AWS SQS, PostgreSQL read models, Node/Prisma APIs, and the React frontend. At Docket, I architected the full 16-vertical platform across Temporal, RDS PostgreSQL 18, AWS ECS/KMS, OpenTofu, React 19, TanStack Start, and the standalone Amazon SP-API/Ads SDK.",
+        "At SEDA, I owned Mainnet Explorer end-to-end—Go KV-store Protobuf publishers, AWS SQS, PostgreSQL read models, Node/Prisma APIs, and the React frontend. At Docket, I architected the full 15-vertical platform across Temporal Cloud, PostgreSQL 18 (110 SQL migrations), AWS ECS/KMS, OpenTofu, React 19, and TanStack Start.",
       leverage:
         "Teams ship faster with fewer dropped edges because nobody waits three sprints for another squad to expose a field or trace a query bottleneck.",
       proof: "Owned Go indexers → AWS SQS → Postgres → React UI end-to-end on explorer.seda.xyz.",
@@ -364,7 +364,7 @@ export const PROFILE = {
         "Enforced Amazon RDS PostgreSQL 18 forced RLS on every tenant table behind a single transaction boundary with an AWS Lambda Token Broker (AWS KMS + DynamoDB quota counters) and WebAuthn passkey-signed canonical-diff approvals in Docket; built deterministic Protobuf/Amino pre-sign diffs for $30M+ Cosmos multisig proposals at SEDA.",
       leverage:
         "Operators and engineers trust automation in high-stakes production because every write carries read-back receipts, 24-hour undo, and 7/30-day outcome scoring.",
-      proof: "16 verticals · 56 specialist agents behind 3-stage guardrails, WebAuthn passkeys & S3 Object Lock.",
+      proof: "15 operational verticals · 6 surface agents behind 3-stage guardrails, WebAuthn passkeys & S3 Object Lock.",
     },
     {
       id: "decoupled-pipelines",
@@ -828,12 +828,12 @@ export const PROFILE = {
     {
       question: "Who is Nikola Ćehić?",
       answer:
-        "Nikola Ćehić is a Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across multi-agent AI platforms (Docket — 56 specialist AI agents across 16 verticals), L1 blockchain explorers and Go indexers (SEDA — $22M+ backed, explorer.seda.xyz), 300+ live DAOs (Terraform Labs — $10M+ peak TVL), JobCloud (TX Services), and Tier-1 biometric identity (Daon / VeriFLY).",
+        "Nikola Ćehić is a Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across multi-agent AI platforms (Docket — 6 surface agents across 15 operational verticals), L1 blockchain explorers and Go indexers (SEDA — $22M+ backed, explorer.seda.xyz), 300+ live DAOs (Terraform Labs — $10M+ peak TVL), JobCloud (TX Services), and Tier-1 biometric identity (Daon / VeriFLY).",
     },
     {
       question: "What production systems has Nikola Ćehić built?",
       answer:
-        "Nikola architected Docket (a 16-vertical, 56-agent AI operations console on Claude / Amazon Bedrock Direct IAM, Pulse 3D Three.js briefings, Temporal on AWS ECS Fargate, 3-stage deterministic guardrails, PostgreSQL 18 forced RLS, AWS KMS Token Broker, and WebAuthn passkeys), owned SEDA Mainnet Explorer end-to-end across Go/Protobuf/SQS indexers, PostgreSQL, Prisma, and React, delivered SEDA Treasury ($30M+ Cosmos SDK Group Module multisig), shipped Enterprise DAO & DAOv2 (300+ DAOs), and led VeriFLY embedded mobile identity WebViews at Daon.",
+        "Nikola architected Docket (a 15-vertical, 6-agent AI operations console on Amazon Bedrock with Dual-Plane Voice (Pulse), Temporal Cloud durability, 3-stage deterministic guardrails, PostgreSQL 18 forced RLS across 110 migrations, split AWS KMS Token Broker Lambdas, and WebAuthn passkeys), owned SEDA Mainnet Explorer end-to-end across Go/Protobuf/SQS indexers, PostgreSQL, Prisma, and React, delivered SEDA Treasury ($30M+ Cosmos SDK Group Module multisig), shipped Enterprise DAO & DAOv2 (300+ DAOs), and led VeriFLY embedded mobile identity WebViews at Daon.",
     },
     {
       question: "What is Nikola Ćehić's core technology stack?",

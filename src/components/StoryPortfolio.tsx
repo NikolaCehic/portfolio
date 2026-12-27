@@ -1785,21 +1785,6 @@ export function StoryPortfolio() {
                 </div>
               </div>
             </div>
-
-            {/* Visible Hiring & Architecture FAQ (100% parity with FAQPage JSON-LD) */}
-            <div className="faq-band" aria-labelledby="faqHeading">
-              <h3 id="faqHeading" className="h3-story">
-                Frequently Asked Questions
-              </h3>
-              <dl className="faq-grid">
-                {PROFILE.faqs.map((faq) => (
-                  <div key={faq.question} className="faq-item">
-                    <dt className="faq-question">{faq.question}</dt>
-                    <dd className="faq-answer">{faq.answer}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
           </div>
         </section>
 

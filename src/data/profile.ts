@@ -87,11 +87,6 @@ export interface TechGroup {
   items: string[];
 }
 
-export interface FaqItem {
-  question: string;
-  answer: string;
-}
-
 export const PROFILE = {
   name: "Nikola Ćehić",
   shortName: "N. Ćehić",
@@ -824,26 +819,4 @@ export const PROFILE = {
       ],
     },
   ] as TechGroup[],
-  faqs: [
-    {
-      question: "Who is Nikola Ćehić?",
-      answer:
-        "Nikola Ćehić is a Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across multi-agent AI platforms (Docket — 6 surface agents across 15 operational verticals), L1 blockchain explorers and Go indexers (SEDA — $22M+ backed, explorer.seda.xyz), 300+ live DAOs (Terraform Labs — $10M+ peak TVL), JobCloud (TX Services), and Tier-1 biometric identity (Daon / VeriFLY).",
-    },
-    {
-      question: "What production systems has Nikola Ćehić built?",
-      answer:
-        "Nikola architected Docket (a 15-vertical, 6-agent AI operations console on Amazon Bedrock with Dual-Plane Voice (Pulse), Temporal Cloud durability, 3-stage deterministic guardrails, PostgreSQL 18 forced RLS across 110 migrations, split AWS KMS Token Broker Lambdas, and WebAuthn passkeys), owned SEDA Mainnet Explorer end-to-end across Go/Protobuf/SQS indexers, PostgreSQL, Prisma, and React, delivered SEDA Treasury ($30M+ Cosmos SDK Group Module multisig), shipped Enterprise DAO & DAOv2 (300+ DAOs), and led VeriFLY embedded mobile identity WebViews at Daon.",
-    },
-    {
-      question: "What is Nikola Ćehić's core technology stack?",
-      answer:
-        "TypeScript, Go, Python (Pydantic AI agents), SQL, React 19, Next.js, TanStack Start, Tailwind CSS v4, Three.js, GSAP, Node.js, NestJS, oRPC, Zod, GraphQL, PostgreSQL 18 (Forced RLS, PgBouncer, Drizzle, Prisma), Temporal, Inngest, OpenAI Agents SDK, Anthropic Agent SDK, LangChain, LangGraph, Vercel AI SDK, LlamaIndex, Mastra, MCP, RAG (pgvector, Pinecone, Qdrant), LangFuse, OpenTelemetry, AWS (ECS Fargate, RDS, Lambda, KMS, SQS, S3 Object Lock), OpenTofu, Better Auth, WebAuthn passkeys, Stripe, and Cosmos SDK / CosmWasm.",
-    },
-    {
-      question: "Is Nikola Ćehić available for Senior engineering roles?",
-      answer:
-        "Yes — Nikola is immediately available (0-day notice) for full-time remote Senior Fullstack, Staff, Founding, Applied AI Product, or Web3 Systems Engineer roles (via EOR or direct B2B entity). Based in Belgrade (CET), working seamlessly across EU, UK, US (EST–PST), and APAC timezones. Contact directly at nikola95cehic@gmail.com or book a 15-minute intro at https://www.nikolacehic.xyz/#act-contact.",
-    },
-  ] as FaqItem[],
 } as const;

@@ -1,0 +1,222 @@
+[
+  {
+    "slug": "postgres-18-forced-rls-two-tenant-ci",
+    "title": "Why App-Layer Tenant Filters Always Leak (And How We Enforce Zero-BYPASSRLS Isolation in PostgreSQL 18 at Edsley)",
+    "subtitle": "Pushing multi-tenant boundaries out of ORM middleware into FORCE ROW LEVEL SECURITY behind PgBouncer, verified by two-tenant CI deny fixtures.",
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "readingMinutes": 6,
+    "category": "PostgreSQL & Multi-Tenancy",
+    "projectTag": "Edsley (Docket)",
+    "tags": ["PostgreSQL 18", "Row-Level Security", "PgBouncer", "Drizzle ORM", "Multi-Tenancy", "fast-check"],
+    "summary": "Application-level tenant WHERE clauses fail the day a background worker, reporting query, or migration skips a filter. Here is the exact PostgreSQL 18 FORCE ROW LEVEL SECURITY, non-owner role, single transaction boundary, and two-tenant CI deny architecture we run across 110 migrations at Edsley.",
+    "keyMetrics": [
+      "110 PostgreSQL 18 SQL migrations under forced RLS",
+      "0 BYPASSRLS application roles",
+      "2-tenant seeded CI deny assertions on every PR"
+    ],
+    "sections": [
+      {
+        "heading": "The failure mode every SaaS and agent backend hits eventually",
+        "paragraphs": [
+          "Every multi-tenant backend starts clean. You read the authenticated tenant ID in request middleware, attach it to request context, and remember to pass eq(table.brandId, ctx.brandId) on every Drizzle or Prisma query.",
+          "Six months later, the team ships a Temporal background worker, an admin export endpoint, or an AI tool-calling read path. One query forgets the tenant predicate. No exception fires, tests stay green, and Tenant A silently receives Tenant B's operational rows.",
+          "When we architected Edsley (formerly Docket) as a multi-agent operations console across 15 operational verticals, an LLM tool call or scheduled replay worker reading the wrong brand's data was a non-starter. Application convention is not a security boundary."
+        ]
+      },
+      {
+        "heading": "Enforcing isolation inside PostgreSQL 18 behind PgBouncer",
+        "paragraphs": [
+          "Instead of trusting every query author forever, we moved tenant enforcement to the database engine itself across all 110 SQL migrations. Every tenant-scoped table enables both ENABLE ROW LEVEL SECURITY and FORCE ROW LEVEL SECURITY so even table owners cannot accidentally bypass policies.",
+          "The runtime application connects strictly as a non-owner, zero-BYPASSRLS role. Every database operation enters through a single transaction wrapper (withBrand or withEngine) that sets a transaction-local GUC using set_config(..., true) inside the active transaction, which stays completely safe under PgBouncer transaction pooling because the setting resets automatically on commit or rollback."
+        ],
+        "code": {
+          "language": "sql",
+          "caption": "Fail-closed PostgreSQL 18 policy paired with transaction-local GUC under PgBouncer",
+          "snippet": "ALTER TABLE proposals ENABLE ROW LEVEL SECURITY;\nALTER TABLE proposals FORCE ROW LEVEL SECURITY;\n\nCREATE POLICY proposals_brand_isolation ON proposals\n  USING (\n    current_setting('app.current_brand_id', true) IS NOT NULL\n    AND brand_id = current_setting('app.current_brand_id', true)::uuid\n  )\n  WITH CHECK (\n    current_setting('app.current_brand_id', true) IS NOT NULL\n    AND brand_id = current_setting('app.current_brand_id', true)::uuid\n  );\n\n-- Inside withBrand(brandId, fn) transaction:\nSELECT set_config('app.current_brand_id', $1, true);"
+        }
+      },
+      {
+        "heading": "Why empty-table tests lie about tenant isolation",
+        "paragraphs": [
+          "Most RLS test suites have a subtle blind spot: they create one tenant, insert a row, and verify that tenant can read it. Worse, negative tests often run against an empty table, where an unfiltered SELECT returns zero rows whether RLS works or not.",
+          "At Edsley, every stateful backend test spins up a real fresh PostgreSQL 18 database and seeds at least two real brands (Brand A and Brand B). Our CI harness executes unfiltered SELECT, UPDATE, and DELETE statements under Brand A's transaction scope and asserts zero leakage from Brand B, plus asserts that calling any tenant table outside withBrand fails closed with zero rows and rejected writes.",
+          "Pairing real PostgreSQL 18 execution with fast-check property tests catches subtle bugs that mocks miss completely, including joined views, security-definer functions, and composite foreign keys."
+        ],
+        "code": {
+          "language": "typescript",
+          "caption": "Two-tenant CI deny invariant against a real PostgreSQL 18 database",
+          "snippet": "test('unfiltered SELECT never leaks rows across brands', async () => {\n  const db = await freshDatabase();\n  const brandA = await seedBrand(db, 'alpha');\n  const brandB = await seedBrand(db, 'beta');\n  await seedProposal(db, brandB.id, { amountMicros: 45_000_000n });\n\n  const leaked = await withBrand(db, brandA.id, (tx) =>\n    tx.select().from(proposals)\n  );\n  expect(leaked).toHaveLength(0);\n\n  const unscoped = await db.asAppRole().select().from(proposals);\n  expect(unscoped).toHaveLength(0);\n});"
+        }
+      },
+      {
+        "heading": "The operational trade-offs you accept",
+        "paragraphs": [
+          "Forced RLS adds discipline up front. You must separate migration-runner credentials from runtime app credentials, design explicit system-worker wrappers for cross-brand maintenance jobs, and index (brand_id, id) cleanly so policy predicates stay cheap under query plans.",
+          "In exchange, an entire class of catastrophic multi-tenant data leaks becomes structurally impossible regardless of how many new engineers or coding agents touch the codebase next quarter."
+        ]
+      }
+    ],
+    "invariants": [
+      {
+        "invariant": "Zero BYPASSRLS runtime roles plus FORCE ROW LEVEL SECURITY on every tenant table",
+        "failureMode": "Background workers, raw SQL exports, or LLM tool queries omitting a WHERE brand_id clause",
+        "tradeoff": "Requires separate migration vs runtime DB roles and explicit transaction scoping via withBrand"
+      },
+      {
+        "invariant": "Transaction-local set_config(..., true) inside PgBouncer transaction pooling",
+        "failureMode": "Session GUC leaking from Brand A's pooled connection into Brand B's next request",
+        "tradeoff": "Every tenant read/write must execute inside an explicit transaction block"
+      },
+      {
+        "invariant": "Two-tenant seeded CI deny assertions on real Postgres 18",
+        "failureMode": "False-green isolation tests passing trivially against empty tables or mocked repositories",
+        "tradeoff": "Slightly slower integration suite than mocks, offset by local Postgres test harness pooling"
+      }
+    ],
+    "relatedCaseStudySlug": "docket-console",
+    "hnTitle": "Why App-Layer Tenant Filters Leak: Enforcing Zero-BYPASSRLS in PostgreSQL 18",
+    "linkedinAngle": "An ORM tenant filter works until the first background worker skips one WHERE clause. Here is how we enforce zero-BYPASSRLS isolation across 110 PostgreSQL 18 migrations at Edsley."
+  },
+  {
+    "slug": "dual-plane-voice-and-idempotent-agent-executors",
+    "title": "Zero-Drift Voice and 24-Hour Undo: Separating LLM Reasoning from External Writes in Edsley",
+    "subtitle": "How we eliminated hallucinated numbers in voice briefings and made multi-agent external API mutations passkey-signed, idempotent, and reversible.",
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "readingMinutes": 7,
+    "category": "Applied AI & Durable Systems",
+    "projectTag": "Edsley (Docket)",
+    "tags": ["Applied AI", "Temporal", "WebAuthn", "Voice AI", "Idempotency", "TypeScript"],
+    "summary": "Putting guardrails inside a system prompt fails the moment a real workflow retries after a timeout or a voice model paraphrases a live dollar figure. Inside Edsley, we split reasoning from execution via a closed-Zod DeliverableAST, Hybrid Dual-Plane Voice (0.00% drift), a 3-stage deterministic guardrail pipeline, WebAuthn passkey-signed diffs, and a 35-operation idempotent Change Executor with 24-hour undo.",
+    "keyMetrics": [
+      "0.00% screen-vs-voice figure drift (>= 150ms visual lead)",
+      "35-operation idempotent Change Executor with 24-hour undo",
+      "6 surface agents over Temporal Cloud + 3-stage deterministic guardrails"
+    ],
+    "sections": [
+      {
+        "heading": "Why prompt-level guardrails break in money-moving AI apps",
+        "paragraphs": [
+          "Most agent prototypes let an LLM invoke external write tools directly inside a chat turn. That looks impressive in a 60-second demo and breaks immediately in production.",
+          "Two failure modes hit first. First, network timeouts and durable workflow retries replay an external mutation without knowing whether the previous attempt committed, causing duplicate spend or split-brain state. Second, in voice interfaces, end-to-end speech-to-speech models freely paraphrase numbers, speaking '$14,200' while the dashboard displays '$14,820', destroying operator trust in seconds.",
+          "At Edsley (Every Decision Summarized, Logged and Explained to You), every proposal touches real operational levers like budgets, pricing, and inventory. Trust required architectural invariants instead of hoping the model behaves."
+        ]
+      },
+      {
+        "heading": "Hybrid Dual-Plane Voice: 0.00% drift between spoken and displayed data",
+        "paragraphs": [
+          "For Pulse, Edsley's voice briefing surface, we refused to let a raw speech model invent or re-format financial numbers. Instead we split voice into two strict planes.",
+          "Plane 1 handles natural spoken user input via Amazon Bedrock Nova 2 Sonic speech-to-speech for low-latency intent capture. Plane 2 renders all responses from a closed-Zod DeliverableAST backed by typed exact-query grounding (exact integer micro-currency math, zero floating-point drift). The UI renders the structured evidence cards with at least a 150ms visual lead, and AWS Polly Neural synthesizes narration bound directly to those exact rendered blocks.",
+          "The result is 0.00% divergence between what an operator hears and what appears on screen, with full WCAG AA captions and deterministic audit logs."
+        ]
+      },
+      {
+        "heading": "3-stage guardrails, WebAuthn canonical-diff approvals, and 35-op idempotent execution",
+        "paragraphs": [
+          "Agents in Edsley never hold live external write tokens. Instead, a surface agent proposes a typed diff into PostgreSQL. Before anything can reach an external system, the proposal passes a 3-stage deterministic guardrail pipeline: policy gate, platform safety guardrails, and per-brand strict rules.",
+          "For high-impact writes, Temporal Cloud pauses execution durably until an operator signs the exact canonical diff hash using a WebAuthn passkey. Why a canonical diff hash instead of a plain session button? Because a bearer cookie can expire during a 4-hour approval pause, and signing the exact payload hash proves the human approved the exact bytes that will execute.",
+          "Only after approval resumes does a split AWS KMS Token Broker Lambda mint a short-lived scoped credential. The 35-operation idempotent Change Executor writes with a deterministic idempotency key, stores a read-back receipt from the downstream system, records a 24-hour rollback payload, and scores real outcomes at 7, 30, and 75 days."
+        ],
+        "code": {
+          "language": "typescript",
+          "caption": "Deterministic execution boundary separating agent proposal from idempotent mutation",
+          "snippet": "export interface ChangeProposal {\n  idempotencyKey: string;      // hash(workflowId + stepId + canonicalDiff)\n  brandId: string;\n  operation: ExecutorOp;       // 1 of 35 typed operations\n  canonicalDiffHash: string;   // signed by operator WebAuthn passkey\n  beforeSnapshot: JsonValue;   // enables deterministic 24-hour undo\n  afterPayload: JsonValue;\n}\n\n// Workflow step:\n// 1. Evaluate 3-stage deterministic guardrail pipeline (pure code, zero LLM)\n// 2. Await WebAuthn passkey signature matching canonicalDiffHash\n// 3. Mint short-lived credential via split KMS Token Broker\n// 4. Execute idempotently + store read-back receipt + schedule 7/30/75d attribution"
+        }
+      },
+      {
+        "heading": "Why 24-hour undo beats prompt engineering",
+        "paragraphs": [
+          "Operators do not expect perfection on day one. They expect legibility, hard spend caps, cryptographic accountability, and a clean undo button when market conditions shift.",
+          "Moving safety out of prompts and into Temporal workflows, transactional outboxes, WebAuthn approvals, and idempotent executors turns an AI demo into an enterprise system teams actually delegate work to."
+        ]
+      }
+    ],
+    "invariants": [
+      {
+        "invariant": "Agents propose typed diffs; separate idempotent executor performs external writes",
+        "failureMode": "Duplicate external API writes on worker restart or LLM retry loops",
+        "tradeoff": "Adds outbox + executor indirection instead of one-line SDK tool calls"
+      },
+      {
+        "invariant": "Block-bound Dual-Plane Voice synthesized from closed-Zod DeliverableAST",
+        "failureMode": "Speech-to-speech model hallucinating or rounding live financial metrics",
+        "tradeoff": "Slightly tighter phrasing constraints in exchange for 0.00% screen-vs-voice drift"
+      },
+      {
+        "invariant": "WebAuthn passkey signature over canonical diff hash + post-approval short-lived KMS token",
+        "failureMode": "Session cookie expiry or payload tampering during multi-hour human approval pauses",
+        "tradeoff": "Requires WebAuthn setup during onboarding and split token-broker Lambdas"
+      }
+    ],
+    "relatedCaseStudySlug": "docket-console",
+    "hnTitle": "Zero-Drift Voice and 24-Hour Undo: Separating LLM Reasoning from External Writes",
+    "linkedinAngle": "Prompt guardrails hold up in demos until a worker retries mid-request or a voice model paraphrases a dollar figure. Here is the two-plane voice and 35-op idempotent executor architecture we built in Edsley."
+  },
+  {
+    "slug": "reorg-aware-go-indexers-and-multisig-treasuries",
+    "title": "Stop Polling Raw RPC Nodes: Confirmation-Aware Go/Protobuf/SQS Indexers and Fail-Closed Multisig UX",
+    "subtitle": "Production patterns from building SEDA Mainnet Explorer, indexing Cosmos SDK modules into PostgreSQL, and safeguarding $30M+ on-chain treasuries.",
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "readingMinutes": 5,
+    "category": "Web3 Infrastructure & Distributed Systems",
+    "projectTag": "SEDA & Terraform Labs",
+    "tags": ["Go", "PostgreSQL", "AWS SQS", "Protobuf", "Cosmos SDK", "Multisig"],
+    "summary": "Querying raw blockchain RPC nodes from user-facing dashboards looks fine in staging and collapses under traffic spikes, complex vesting lookups, and chain reorgs. Here is how we built confirmation-aware Go KV-store Protobuf/SQS indexers into PostgreSQL read models and fail-closed $30M+ Cosmos multisig workflows.",
+    "keyMetrics": [
+      "$30M+ managed across Cosmos SDK Group Module multisig treasuries",
+      "$22M+ backed L1 mainnet explorer owned end-to-end (explorer.seda.xyz)",
+      "300+ live DAOs and $10M+ peak TVL across Enterprise DAO"
+    ],
+    "sections": [
+      {
+        "heading": "Why RPC-backed Web3 UIs break under real mainnet usage",
+        "paragraphs": [
+          "Early-stage crypto apps almost always start by wiring React queries straight to a chain RPC endpoint. The moment you need historical vesting schedules, multisig proposal histories, or cross-module oracle data request lookups, raw RPC queries hit rate limits, stall page loads, and flicker whenever a node lags or reorgs.",
+          "At SEDA ($22M+ backed L1 oracle network), owning SEDA Mainnet Explorer (explorer.seda.xyz) meant serving fast, deterministic views over blocks, transactions, oracle programs, data requests, staking, and custom vesting schedules without letting frontend traffic degrade chain nodes."
+        ]
+      },
+      {
+        "heading": "Go KV-store Protobuf/SQS publishers into relational PostgreSQL read models",
+        "paragraphs": [
+          "We decoupled chain ingestion from user queries with an event pipeline: Go KV-store publishers capture state transitions across group, staking, batching, and vesting modules, serialize typed Protobuf payloads, and push them through AWS SQS queues into idempotent consumers maintaining relational PostgreSQL read models.",
+          "Because every consumer write is keyed by block height and deterministic event sequence, replays and reorg rollbacks stay isolated inside the indexer instead of leaking flickering balances into client state. Typed Node.js and Prisma APIs serve the explorer UI in milliseconds using standard indexed SQL joins."
+        ],
+        "code": {
+          "language": "go",
+          "caption": "Idempotent block-event publishing pattern separating chain KV state from Postgres read models",
+          "snippet": "type IndexedEvent struct {\n    ChainID     string\n    BlockHeight int64\n    TxIndex     uint32\n    Module      string // group | staking | batching | vesting\n    Payload     []byte // canonical Protobuf bytes\n}\n\n// Idempotency key: (chain_id, block_height, tx_index, event_seq)\n// Consumers upsert inside a single Postgres transaction and advance\n// the confirmation cursor only after all module projections commit."
+        }
+      },
+      {
+        "heading": "Fail-closed serialization for $30M+ multisig treasuries",
+        "paragraphs": [
+          "Across SEDA's Cosmos SDK Group Module treasury platform ($30M+ across founder, investor, security, and vesting organizations) and Terraform Labs' Enterprise DAO suite (300+ DAOs, $10M+ peak TVL), multisig bugs almost never occurred at final broadcast.",
+          "They occurred earlier: mismatched Protobuf versus Amino message encoding, stale account sequence numbers across parallel proposals, or silent wallet signing drops before quorum. Our rule was strict fail-closed pre-sign verification: serialize deterministically, render the exact human-readable diff and message hash before Keplr/CosmJS prompts the signer, and reject unknown or drifted message variants outright instead of guessing."
+        ]
+      },
+      {
+        "heading": "Boring distributed systems win in Web3 product engineering",
+        "paragraphs": [
+          "Whether you are building an L1 block explorer, a DeFi lending risk dashboard, or stablecoin payment settlement, user trust comes down to the same backend discipline: typed event queues, idempotent Postgres read models, and fail-closed signing boundaries."
+        ]
+      }
+    ],
+    "invariants": [
+      {
+        "invariant": "Keyed (chain_id, height, tx_index, seq) upserts from Protobuf/SQS into Postgres read models",
+        "failureMode": "Duplicate vesting/proposal rows on SQS redelivery or flickering RPC balances",
+        "tradeoff": "Sub-second eventual consistency lag vs raw RPC queries, gaining 100% query predictability"
+      },
+      {
+        "invariant": "Deterministic Protobuf/Amino pre-sign validation that fails closed before wallet prompt",
+        "failureMode": "Silently dropped partial signatures or invalid calldata across high-value multisig quorums",
+        "tradeoff": "Strict converter maintenance per chain upgrade instead of generic dynamic JSON signing"
+      }
+    ],
+    "relatedCaseStudySlug": "seda-explorer",
+    "hnTitle": "Stop Polling Raw RPC Nodes: Confirmation-Aware Go/SQS Indexers and Fail-Closed Multisig UX",
+    "linkedinAngle": "Polling raw blockchain RPC nodes from a treasury UI works in staging and breaks on the first reorg. Here is the Go/Protobuf/SQS indexer and fail-closed multisig pattern we ran at SEDA."
+  }
+]

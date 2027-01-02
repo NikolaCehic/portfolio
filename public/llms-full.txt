@@ -1,14 +1,22 @@
-# Nikola Ćehić — Complete Engineering Dossier (llms-full.txt)
+# Nikola Cehic - Complete Engineering Dossier (llms-full.txt)
 
 Canonical URL: https://www.nikolacehic.xyz/
 Short Index: https://www.nikolacehic.xyz/llms.txt
+Engineering Writing: https://www.nikolacehic.xyz/writing
+RSS Feed: https://www.nikolacehic.xyz/rss.xml
 Markdown Resume: https://www.nikolacehic.xyz/resume.md
 Resume PDF: https://www.nikolacehic.xyz/Nikola_Cehic_CV.pdf
 GitHub: https://github.com/NikolaCehic
 LinkedIn: https://www.linkedin.com/in/nikolacehic/
+X: https://x.com/nikola95cehic
 Email: nikola95cehic@gmail.com
-Location: Belgrade, Serbia (CET / UTC+1) · Remote Worldwide (EU, UK, US EST–PST & APAC overlap)
-Availability: Immediate start (0-day notice) — open to full-time remote Senior Fullstack / AI Product Engineering roles, or focused 4–8 week B2B architecture and v1 product builds.
+Location: Belgrade, Serbia (CET / UTC+1) · Remote Worldwide (EU, UK, US EST-PST & APAC overlap)
+Availability: Immediate start (0-day notice) for full-time remote Senior or Staff Fullstack, Backend, Web3, or AI Product Engineering roles via EOR or B2B.
+
+Engineering Writing:
+- https://www.nikolacehic.xyz/writing/postgres-18-forced-rls-two-tenant-ci
+- https://www.nikolacehic.xyz/writing/dual-plane-voice-and-idempotent-agent-executors
+- https://www.nikolacehic.xyz/writing/reorg-aware-go-indexers-and-multisig-treasuries
 
 Case Studies:
 - https://www.nikolacehic.xyz/case-studies/docket-console
@@ -21,54 +29,47 @@ Case Studies:
 
 ## Executive Summary
 
-Nikola Ćehić is a Senior Fullstack & AI Product Engineer with 8+ years of production experience shipping 0-to-1, high-trust systems end-to-end across TypeScript, Go, Python, React 19, TanStack Start, Temporal, AWS, and PostgreSQL 18.
+Nikola Cehic is a Senior and Staff Fullstack & AI Product Engineer with 8+ years of production experience shipping 0-to-1, high-trust systems end-to-end across TypeScript, Go, Python, React 19, TanStack Start, Temporal, AWS, and PostgreSQL 18.
 
-He has owned production infrastructure for venture-backed Web3 and AI teams (SEDA — $22M+ backed L1 oracle network, Terraform Labs — 300+ DAOs and $10M+ peak TVL, Docket — 56-agent operations platform across 16 verticals) as well as regulated enterprise platforms in biometric identity, aviation, banking, and recruitment (Daon / VeriFLY, TX Services / JobCloud, Intelligent Betting Software).
+He has owned production infrastructure for AI and Web3 teams (Edsley / Docket: 6-agent, 15-vertical AI operations console; SEDA: $22M+ backed L1 oracle network, mainnet explorer & $30M+ multisig treasury; Terraform Labs: 300+ DAOs and $10M+ peak TVL) as well as regulated enterprise platforms in biometric identity, aviation, banking, and recruitment (Daon / VeriFLY, TX Services / JobCloud, Intelligent Betting Software).
 
 ---
 
-## Production Case Studies (Problem → Architecture → Outcome)
+## Production Case Studies (Problem -> Architecture -> Outcome)
 
-### 1. Docket — Multi-Agent Operations Console (Apr 2026 – Present · Founder & Principal Architect)
-- **Stack**: TypeScript, React 19, TanStack (Start, Router, Query, Table, Form, Virtual), Tailwind CSS v4, Base UI, Three.js, GSAP, Recharts, oRPC, Zod, Temporal (AWS ECS Fargate ARM64), Amazon RDS PostgreSQL 18 (Forced RLS, PgBouncer, Drizzle ORM), AWS Lambda Token Broker, AWS KMS, DynamoDB, S3 Object Lock, OpenTofu, Claude / Amazon Bedrock (Direct IAM), Better Auth, SimpleWebAuthn Passkeys, Stripe Billing, Amazon SP-API/Ads OpenAPI SDK, Apache Parquet.
-- **Problem**: Amazon brands operate across 16 fragmented verticals (PPC, pricing, inventory, listing health), yet autonomous AI agents cannot safely mutate live seller state without typed grounding, deterministic guardrails, strict multi-tenant isolation, and cryptographically signed human approvals.
+### 1. Edsley (Docket) - Multi-Agent Operations Console (Apr 2026 - Present · Founder & Principal Architect)
+- **Stack**: TypeScript, React 19, TanStack (Start, Router, Query, Table, Form, Virtual), Tailwind CSS v4, Base UI, Recharts, oRPC, Zod, Temporal Cloud, Amazon RDS PostgreSQL 18 (Forced RLS, PgBouncer, Drizzle ORM), AWS Lambda Token Broker, AWS KMS, DynamoDB, S3 Object Lock, OpenTofu, Claude / Amazon Bedrock (Direct IAM), Bedrock Nova 2 Sonic, AWS Polly Neural, Better Auth, SimpleWebAuthn Passkeys, Stripe Billing, Apache Parquet.
 - **Key Architecture Decisions**:
-  - Architected 56 specialist AI agents on Claude via Amazon Bedrock (Direct IAM, zero payload/invocation logging) with typed exact-query grounding, natural-language plays replayed over 90-day brand history, per-brand memory and learned rules, and Pulse—a voice-and-visual briefing experience with live evidence cards and a 3D Three.js Radiant Core.
-  - Built a Temporal workflow engine on AWS ECS Fargate (ARM64) with transactional outbox delivery, a 3-stage deterministic guardrail pipeline (policy gate, platform guardrails, brand strict rules), and an idempotent Change Executor with read-back receipts, 24-hour undo, and 7/30-day outcome scoring.
-  - Enforced Amazon RDS PostgreSQL 18 forced Row-Level Security (PgBouncer, Drizzle ORM) on every tenant table behind a single transaction boundary, paired with an AWS Lambda Token Broker backed by dedicated AWS KMS encryption and DynamoDB quota counters, Better Auth, WebAuthn passkey-signed canonical-diff approvals, and S3 Object Lock audit anchors provisioned via OpenTofu.
-  - Shipped the desktop console and installable mobile PWA, an oRPC + Zod typed API layer, the Vercel marketing site with Stripe billing and GSAP/Three.js, and a standalone TypeScript SDK generated from Amazon SP-API and Ads OpenAPI specs with Apache Parquet archives.
-- **Outcome**: Full production multi-agent platform across 16 verticals with 56 specialist agents, deterministic guardrails, passkey-signed execution, and 24-hour rollback.
+  - Architected 6 surface agents (Pulse, Command, Plays, Workflows, Strategy, Memory) across 15 operational verticals and 17 domain packages on Claude via Amazon Bedrock (Direct IAM, zero payload logging) with typed exact-query grounding, closed-Zod DeliverableAST, 90-day play replay, per-brand learned rules, and Hybrid Dual-Plane Voice (Bedrock Nova 2 Sonic input + block-bound AWS Polly Neural narration for 0.00% screen-vs-voice drift and >= 150ms visual lead).
+  - Built durable Temporal Cloud workflows with transactional outbox delivery, a 3-stage deterministic guardrail pipeline (policy gate, platform guardrails, brand strict rules), and a 35-operation idempotent Change Executor with read-back receipts, 24-hour undo, and 7/30/75-day attribution scoring.
+  - Enforced PostgreSQL 18 FORCE ROW LEVEL SECURITY across 110 SQL migrations with zero BYPASSRLS runtime roles behind PgBouncer, split AWS KMS Token Broker Lambdas with DynamoDB quota counters, Better Auth, WebAuthn passkey-signed canonical-diff approvals, and S3 Object Lock audit anchors via OpenTofu.
 
-### 2. SEDA Explorer — Mainnet L1 Block & Oracle Explorer (Apr 2024 – Apr 2026 · Senior Fullstack Engineer)
+### 2. SEDA Explorer - Mainnet L1 Block & Oracle Explorer (Apr 2024 - Apr 2026 · Senior Fullstack Engineer)
 - **Live URL**: https://explorer.seda.xyz
 - **Stack**: Go, Protobuf, AWS SQS, PostgreSQL, Node.js, Prisma, React, TypeScript, Jest, Playwright.
-- **Problem**: Programmable L1 oracle chains emit high-frequency blocks, data requests, oracle programs, and vesting events that cannot be queried directly from chain RPCs at sub-second latency.
-- **Key Architecture Decisions**:
-  - Built Go KV-store event publishers with Protobuf encoding and AWS SQS queues indexing Cosmos SDK group, staking, batching, and vesting modules into relational PostgreSQL read models.
-  - Exposed typed Node.js + Prisma APIs consumed by a signal-driven React/TypeScript frontend with custom vesting-schedule visualizations and a standalone versioned React design-system monorepo shared with SEDA Treasury.
-- **Outcome**: Primary engineer owning the full vertical end-to-end (`explorer.seda.xyz`).
+- **Outcome**: Owned the network's mainnet block explorer end-to-end, built Go KV-store Protobuf/SQS event indexers into relational PostgreSQL read models, and shipped a shared accessible React design-system monorepo.
 
-### 3. SEDA Treasury & Governance — On-Chain Multisig Platform (Apr 2024 – Apr 2026 · Senior Fullstack Engineer)
-- **Stack**: Cosmos SDK Group Module, CosmJS, Keplr, Protobuf/Amino, React, TypeScript, Design Systems.
-- **Outcome**: $30M+ managed safely across founder, investor, security, and vesting organizations with hundreds of executed on-chain proposals and custom Protobuf/Amino message converters.
+### 3. SEDA Treasury & Governance - On-Chain Multisig Platform (Apr 2024 - Apr 2026 · Senior Fullstack Engineer)
+- **Stack**: Cosmos SDK Group Module, CosmJS, Keplr, Protobuf/Amino, React, TypeScript.
+- **Outcome**: $30M+ managed safely across founder, investor, security, and vesting organizations with hundreds of executed on-chain proposals and fail-closed Protobuf/Amino message converters.
 
-### 4. Enterprise DAO, DAOv2 & Hub — Cross-Chain Governance & Streaming Analytics (Dec 2022 – Apr 2024 · Terraform Labs)
+### 4. Enterprise DAO, DAOv2 & Hub (Dec 2022 - Apr 2024 · Terraform Labs)
 - **Stack**: TypeScript, React, NestJS, Apache Pulsar, CosmWasm, CosmJS.
-- **Outcome**: Led frontend architecture and fullstack delivery supporting 300+ live DAOs and $10M+ peak TVL on Terra mainnet; co-led the DAOv2 cross-chain rebuild with one-click staking, built Enterprise Hub from inception, extended NestJS middleware with Apache Pulsar pub/sub streaming, and served as production first responder.
+- **Outcome**: Led frontend architecture and fullstack delivery supporting 300+ live DAOs and $10M+ peak TVL on Terra mainnet; co-led DAOv2 cross-chain rebuild, built Enterprise Hub with Apache Pulsar streaming, and served as production first responder.
 
-### 5. VeriFLY Identity WebViews & Enterprise Admin (Dec 2020 – May 2022 · Daon)
+### 5. VeriFLY Identity WebViews & Enterprise Admin (Dec 2020 - May 2022 · Daon)
 - **Stack**: React, TypeScript, Angular, Native iOS/Android WebView Bridges.
-- **Outcome**: Led the VeriFLY frontend team and engineered embedded React/TypeScript WebViews synchronized with native iOS/Android biometric SDKs for Tier-1 banks, international airlines, and border control.
+- **Outcome**: Led the VeriFLY frontend team and engineered embedded React/TypeScript WebViews synchronized with native iOS/Android biometric SDKs for Tier-1 banks and airlines.
 
 ---
 
-## Career Timeline
-- **Apr 2024 – Apr 2026**: SEDA — Senior Fullstack Engineer (Remote · $22M+ Backed L1 Oracle & Data Layer)
-- **Dec 2022 – Apr 2024**: Terraform Labs — Senior Fullstack Engineer (Remote · Enterprise DAO & Real-Time Streaming)
-- **Apr 2026 – Present**: Docket — Founder & Principal Architect (Remote · 56-Agent AI Operations Platform across 16 Verticals)
-- **May 2022 – Dec 2022**: TX Services (JobCloud) — Frontend Engineer (Belgrade · NestJS/GraphQL, Nx Monorepo, Jest)
-- **Dec 2020 – May 2022**: Daon — Frontend Engineer & VeriFLY Frontend Lead (Belgrade · Biometric Identity & FinTech)
-- **Feb 2019 – Dec 2020**: Intelligent Betting Software — Frontend Engineer (Belgrade · Real-Time WebSocket Trading Platforms)
+## Career Timeline (Reverse Chronological)
+- **Apr 2026 - Present**: Edsley (Docket) - Founder & Principal Architect (Remote · 6-Agent, 15-Vertical AI Operations Platform)
+- **Apr 2024 - Apr 2026**: SEDA - Senior Fullstack Engineer (Remote · $22M+ Backed L1 Oracle & Data Layer)
+- **Dec 2022 - Apr 2024**: Terraform Labs - Senior Fullstack Engineer (Remote · Enterprise DAO & Real-Time Streaming)
+- **May 2022 - Dec 2022**: TX Services (JobCloud) - Frontend Engineer (Belgrade · NestJS/GraphQL, Nx Monorepo, Jest)
+- **Dec 2020 - May 2022**: Daon - Frontend Engineer & VeriFLY Frontend Lead (Belgrade · Biometric Identity & FinTech)
+- **Feb 2019 - Dec 2020**: Intelligent Betting Software - Frontend Engineer (Belgrade · Real-Time WebSocket Trading Platforms)
 
 ---
 
@@ -76,12 +77,5 @@ He has owned production infrastructure for venture-backed Web3 and AI teams (SED
 - **Languages & Frontend**: TypeScript, Go, Python, SQL, JavaScript · React 19, Next.js, TanStack (Start, Router, Query, Table, Form, Virtual), Tailwind CSS v4, Base UI, Three.js, GSAP, Recharts, Angular, Vue.js, PWA, Vite
 - **AI Engineering & Agent Frameworks**: OpenAI Agents SDK, Anthropic Agent SDK, LangChain, LangGraph, Vercel AI SDK, LlamaIndex, Mastra, Pydantic (AI Agents), MCP (Model Context Protocol), Multi-Agent Orchestration, Tool/Function Calling, Structured Outputs (Zod & Pydantic)
 - **LLM Models, RAG, Voice & Observability**: Claude / Anthropic SDK, Amazon Bedrock (Direct IAM), OpenAI API, Google Gemini · RAG, pgvector, Pinecone, Qdrant, Embeddings & Reranking, Hybrid Search (BM25 + Vector) · LangFuse, LangSmith, LLM Evals, Guardrails & Policy Gates, Human-in-the-Loop (HITL), OpenTelemetry (OTel) · Voice & Generative UI, LiveKit, E2B (Sandboxed Execution), Firecrawl
-- **Workflows, Backend, APIs & Web3**: Temporal (Durable Workflows & Outbox), Inngest, Trigger.dev, LiteLLM, OpenRouter, Redis · Node.js, NestJS, oRPC, Zod, GraphQL, OpenAPI Codegen, WebSockets, Server-Sent Events (SSE), Apache Pulsar, Protobuf/Amino · Cosmos SDK, CosmWasm, CosmJS
+- **Workflows, Backend, APIs & Web3**: Temporal (Durable Workflows & Outbox), Inngest, Trigger.dev, LiteLLM, OpenRouter, Redis · Node.js, NestJS, oRPC, Zod, GraphQL, OpenAPI Codegen, WebSockets, SSE, Apache Pulsar, Protobuf/Amino · Cosmos SDK, CosmWasm, CosmJS
 - **Data, Cloud, Security & Tooling**: PostgreSQL 18 (Forced RLS, PgBouncer, Drizzle ORM, Prisma), Amazon DynamoDB, Apache Parquet · AWS (ECS Fargate, RDS, Lambda, KMS, SQS, EventBridge, S3 Object Lock, CloudFront, WAFv2, SES, CloudWatch, GuardDuty, Inspector, Route 53, ADOT/OpenTelemetry), OpenTofu, Docker, Cloudflare Workers, Vercel · Better Auth, WebAuthn/Passkeys (SimpleWebAuthn), Stripe Billing · Turborepo, pnpm, Nx, Biome, Vitest, Jest, Playwright, fast-check
-
----
-
-## Frequently Asked Questions
-- **Who is Nikola Ćehić?** Senior Fullstack & Product Engineer based in Belgrade, Serbia (CET) with 8+ years of production experience across multi-agent AI platforms (Docket), L1 blockchain explorers and Go indexers (SEDA), 300+ DAOs (Terraform Labs), JobCloud (TX Services), and Tier-1 biometric identity (Daon / VeriFLY).
-- **What roles is Nikola Ćehić open to?** Immediately available (0-day notice) for full-time remote Senior Fullstack, Staff, Founding, or Applied AI Product Engineer roles (EU, UK, US EST–PST, and APAC overlap), or focused 4–8 week B2B product and architecture builds.
-- **How can hiring managers or recruiters contact Nikola Ćehić?** Email nikola95cehic@gmail.com, book a 15-minute intro at https://www.nikolacehic.xyz/#contact?tab=booking, or connect via https://www.linkedin.com/in/nikolacehic/.

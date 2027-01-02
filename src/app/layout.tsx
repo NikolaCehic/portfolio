@@ -63,6 +63,7 @@ export const metadata: Metadata = {
     canonical: "/",
     types: {
       "text/plain": `${SITE_URL}/llms.txt`,
+      "application/rss+xml": `${SITE_URL}/rss.xml`,
     },
   },
   robots: {

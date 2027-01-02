@@ -1,20 +1,27 @@
-# Nikola Ćehić — Senior Fullstack & Product Engineer
+# Nikola Cehic - Senior & Staff Fullstack / AI Product Engineer
 
-> Senior Fullstack & Product Engineer with 8+ years shipping production software across multi-agent AI platforms (`Docket`: 56 specialist AI agents across 16 verticals), mainnet L1 blockchain infrastructure (`explorer.seda.xyz`), $30M+ on-chain multisig treasuries, 300+ live DAOs, and Tier-1 enterprise biometric identity. Immediately available from Belgrade, Serbia (CET), working remote worldwide across EU, UK, US (EST–PST), and APAC timezones.
+> Senior and Staff Fullstack & Product Engineer with 8+ years shipping production software across multi-agent AI platforms (Edsley / Docket: 6 surface agents across 15 operational verticals, Dual-Plane Voice Pulse with 0.00% drift, 35-operation idempotent Change Executor with 24-hour undo, 110 PostgreSQL 18 forced-RLS migrations), mainnet L1 blockchain infrastructure (explorer.seda.xyz), $30M+ on-chain multisig treasuries, 300+ live DAOs, and Tier-1 enterprise biometric identity. Immediately available from Belgrade, Serbia (CET), working remote worldwide across EU, UK, US (EST-PST), and APAC time zones.
 
 - **Name**: Nikola Ćehić (Nikola Cehic)
-- **Role**: Senior Fullstack & Product Engineer | AI Systems, Web3 & Distributed Apps
-- **Availability**: Immediate start (0-day notice) — full-time remote engineering roles or focused 4–8 week B2B product/architecture builds
-- **Location**: Belgrade, Serbia (CET) · Remote Worldwide (EU, UK, US EST–PST, APAC)
+- **Role**: Senior / Staff Fullstack & Product Engineer | AI Systems, Web3 & Distributed Apps
+- **Availability**: Immediate start (0-day notice) for full-time remote Senior or Staff engineering roles via EOR or B2B
+- **Location**: Belgrade, Serbia (CET) · Remote Worldwide (EU, UK, US EST-PST, APAC)
 - **Website**: https://www.nikolacehic.xyz/
+- **Engineering Writing**: https://www.nikolacehic.xyz/writing
+- **RSS Feed**: https://www.nikolacehic.xyz/rss.xml
 - **Markdown Resume**: https://www.nikolacehic.xyz/resume.md
 - **CV / Resume (PDF)**: https://www.nikolacehic.xyz/Nikola_Cehic_CV.pdf
 - **GitHub**: https://github.com/NikolaCehic
 - **LinkedIn**: https://www.linkedin.com/in/nikolacehic/
+- **X (Twitter)**: https://x.com/nikola95cehic
 - **Email**: nikola95cehic@gmail.com
 
+## Engineering Deep Dives (Writing)
+- [Why App-Layer Tenant Filters Always Leak (And How We Enforce Zero-BYPASSRLS Isolation in PostgreSQL 18 at Edsley)](https://www.nikolacehic.xyz/writing/postgres-18-forced-rls-two-tenant-ci): Pushing multi-tenant boundaries out of ORM middleware into FORCE ROW LEVEL SECURITY behind PgBouncer, verified by two-tenant CI deny fixtures.
+- [Zero-Drift Voice and 24-Hour Undo: Separating LLM Reasoning from External Writes in Edsley](https://www.nikolacehic.xyz/writing/dual-plane-voice-and-idempotent-agent-executors): How we eliminated hallucinated numbers in voice briefings and made multi-agent external API mutations passkey-signed, idempotent, and reversible.
+- [Stop Polling Raw RPC Nodes: Confirmation-Aware Go/Protobuf/SQS Indexers and Fail-Closed Multisig UX](https://www.nikolacehic.xyz/writing/reorg-aware-go-indexers-and-multisig-treasuries): Production patterns from building SEDA Mainnet Explorer, indexing Cosmos SDK modules into PostgreSQL, and safeguarding $30M+ on-chain treasuries.
 ## Production Case Studies
-- [Docket Architecture Case Study](https://www.nikolacehic.xyz/case-studies/docket-console): 56 specialist AI agents across 16 verticals on Claude / Amazon Bedrock (Direct IAM), Pulse 3D Three.js briefings, Temporal on AWS ECS Fargate, 3-stage deterministic guardrails, RDS PostgreSQL 18 forced RLS, AWS KMS Token Broker, WebAuthn passkeys, React 19 + TanStack Start, oRPC + Zod, Stripe, and standalone Amazon SP-API/Ads OpenAPI SDK.
+- [Edsley (Docket) Architecture Case Study](https://www.nikolacehic.xyz/case-studies/docket-console): 6 surface agents across 15 operational verticals (17 domain packages, 110 PostgreSQL 18 forced-RLS migrations) on Claude / Amazon Bedrock (Direct IAM), Dual-Plane Voice Pulse (Bedrock Nova 2 Sonic + AWS Polly Neural, 0.00% drift), Temporal Cloud durable workflows, 3-stage deterministic guardrails, 35-op idempotent Change Executor with 24-hour undo, split AWS KMS Token Broker Lambdas, WebAuthn passkeys, React 19 + TanStack Start, oRPC + Zod, and Stripe.
 - [SEDA Explorer Case Study](https://www.nikolacehic.xyz/case-studies/seda-explorer): Mainnet block and oracle-program explorer for the $22M+ backed SEDA L1 data network (Go, Protobuf, AWS SQS, PostgreSQL, Node.js, Prisma, React, TypeScript; live at https://explorer.seda.xyz).
 - [SEDA Treasury & Governance Case Study](https://www.nikolacehic.xyz/case-studies/seda-treasury): Cosmos SDK Group Module multisig governance platform managing $30M+ across founder, investor, security, and vesting organizations.
 - [Enterprise DAO, DAOv2 & Hub Case Study](https://www.nikolacehic.xyz/case-studies/enterprise-dao): No-code DAO creation, cross-chain treasury, and Apache Pulsar real-time analytics suite (300+ DAOs, $10M+ peak TVL).
@@ -27,4 +34,4 @@
 - **Data, Cloud & Security**: PostgreSQL 18 (Forced RLS, PgBouncer, Drizzle ORM, Prisma), Amazon DynamoDB, Apache Parquet, AWS (ECS Fargate, RDS, Lambda, KMS, SQS, EventBridge, S3 Object Lock, CloudFront, WAFv2, SES, CloudWatch, GuardDuty, Inspector, Route 53, ADOT), OpenTofu, Docker, Cloudflare Workers, Vercel, Better Auth, WebAuthn/Passkeys (SimpleWebAuthn), Stripe Billing
 
 ## Optional
-- [Full Engineering Dossier](https://www.nikolacehic.xyz/llms-full.txt): Complete chronological work history, architecture invariants, trade-offs, and recruiting FAQ.
+- [Full Engineering Dossier](https://www.nikolacehic.xyz/llms-full.txt): Complete reverse-chronological work history, architecture invariants, trade-offs, and recruiting FAQ.

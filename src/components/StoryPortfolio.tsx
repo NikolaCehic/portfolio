@@ -1176,6 +1176,9 @@ export function StoryPortfolio() {
             <a href="#act-footprint" className="nav-item" data-act-nav="footprint" onClick={(e) => handleJumpTo("#act-footprint", e)}>
               Footprint
             </a>
+            <Link href="/writing" className="nav-item" onClick={() => trackCtaClick("header_nav", "writing")}>
+              Writing
+            </Link>
             <a href="#act-contact" className="nav-item" data-act-nav="contact" onClick={(e) => handleJumpTo("#act-contact", e)}>
               Contact
             </a>
@@ -2027,6 +2030,13 @@ export function StoryPortfolio() {
             <footer className="site-footer">
               <span className="meta-label">© 2026 Nikola Ćehić · Belgrade, Serbia</span>
               <nav className="footer-links" aria-label="Footer and case study links">
+                <Link
+                  href="/writing"
+                  className="footer-link"
+                  onClick={() => trackCtaClick("footer", "writing_index")}
+                >
+                  Writing
+                </Link>
                 {PROJECTS.map((proj) => (
                   <Link
                     key={proj.id}

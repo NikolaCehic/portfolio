@@ -1,0 +1,146 @@
+[
+  {
+    "slug": "morpho",
+    "company": "Morpho",
+    "role": "Staff Backend Engineer",
+    "track": "Track B",
+    "createdAt": "2027-01-02",
+    "recipientContext": "Prepared for Morpho's backend engineering team ahead of our Staff Backend Engineer conversation.",
+    "companyEvent": "Morpho's expansion into isolated institutional credit markets puts strict reliability demands on off-chain indexers, liquidation telemetry, and curator APIs.",
+    "headline": "Off-chain indexing, reorg determinism, and high-trust backend patterns mapped to Morpho",
+    "alignments": [
+      {
+        "problem": "Deterministic off-chain read models under rapid liquidity and oracle shifts",
+        "proofTitle": "Go KV-store Protobuf/SQS indexers into PostgreSQL at SEDA",
+        "detail": "Owned SEDA Mainnet Explorer (explorer.seda.xyz) end-to-end on a $22M+ backed L1 oracle network, building Go KV-store Protobuf publishers over AWS SQS into idempotent PostgreSQL read models so complex queries never hammer live chain RPCs."
+      },
+      {
+        "problem": "Fail-closed institutional custody, governance, and treasury state",
+        "proofTitle": "$30M+ Cosmos multisig treasury and 300+ live DAOs",
+        "detail": "Delivered production Cosmos SDK Group Module multisig treasury workflows managing $30M+ across founder, investor, and security orgs at SEDA, and led Enterprise DAO / DAOv2 (300+ DAOs, $10M+ peak TVL) with Apache Pulsar streaming at Terraform Labs."
+      },
+      {
+        "problem": "Multi-tenant data isolation and exactly-once backend workflows",
+        "proofTitle": "110 PostgreSQL 18 forced-RLS migrations and Temporal Cloud execution at Edsley",
+        "detail": "Architected zero-BYPASSRLS multi-tenant PostgreSQL 18 isolation behind PgBouncer, durable Temporal Cloud workflows with transactional outbox delivery, a 35-operation idempotent Change Executor with read-back receipts, and WebAuthn passkey-signed canonical-diff approvals."
+      }
+    ],
+    "recommendedReadingSlugs": [
+      "reorg-aware-go-indexers-and-multisig-treasuries",
+      "postgres-18-forced-rls-two-tenant-ci"
+    ],
+    "liveProofLinks": [
+      { "label": "SEDA Mainnet Explorer (Live Production)", "url": "https://explorer.seda.xyz" },
+      { "label": "GitHub (@NikolaCehic)", "url": "https://github.com/NikolaCehic" }
+    ],
+    "availabilityNote": "Based in Belgrade (CET / GMT+1), overlapping directly with Morpho's European engineering hours. Available immediately via EOR or B2B."
+  },
+  {
+    "slug": "ethena-labs",
+    "company": "Ethena Labs",
+    "role": "Senior/Staff Software Engineer - Ethena Pay",
+    "track": "Track B",
+    "createdAt": "2027-01-02",
+    "recipientContext": "Prepared for Ethena Pay engineering leadership on money-path correctness, passkey signing, and chain settlement indexing.",
+    "companyEvent": "Scaling Ethena Pay across card settlement, passkey authentication, and stablecoin rails requires zero duplicate debits and deterministic on-chain/off-chain reconciliation.",
+    "headline": "Passkey-signed approvals, idempotent money paths, and on-chain indexers mapped to Ethena Pay",
+    "alignments": [
+      {
+        "problem": "Exactly-once money-path execution with audit receipts and rollback",
+        "proofTitle": "35-operation idempotent Change Executor and WebAuthn passkeys at Edsley",
+        "detail": "Built Better Auth + SimpleWebAuthn passkey-signed canonical-diff approvals, split AWS KMS Token Broker Lambdas with DynamoDB quota counters, durable Temporal Cloud outbox workflows, read-back receipts, and 24-hour undo across 110 PostgreSQL 18 forced-RLS migrations."
+      },
+      {
+        "problem": "Deterministic on-chain settlement indexing and treasury governance",
+        "proofTitle": "Go/Protobuf/SQS indexers and $30M+ multisig treasury at SEDA",
+        "detail": "Built Go KV-store Protobuf/SQS event indexers maintaining relational PostgreSQL read models for SEDA Mainnet Explorer (explorer.seda.xyz) and delivered $30M+ Cosmos multisig treasury workflows with fail-closed Protobuf/Amino converters."
+      },
+      {
+        "problem": "High-trust authentication inside consumer web and mobile surfaces",
+        "proofTitle": "VeriFLY Tier-1 banking and airline identity WebViews at Daon",
+        "detail": "Led the VeriFLY frontend team shipping embedded React/TypeScript identity WebViews bridged to native iOS/Android hosts for Tier-1 banks and international airlines."
+      }
+    ],
+    "recommendedReadingSlugs": [
+      "dual-plane-voice-and-idempotent-agent-executors",
+      "reorg-aware-go-indexers-and-multisig-treasuries"
+    ],
+    "liveProofLinks": [
+      { "label": "SEDA Mainnet Explorer (Live Production)", "url": "https://explorer.seda.xyz" },
+      { "label": "GitHub (@NikolaCehic)", "url": "https://github.com/NikolaCehic" }
+    ],
+    "availabilityNote": "Based in Belgrade (CET), working smoothly across US, EU, and APAC time zones via EOR or B2B (fiat or USDC/USDT)."
+  },
+  {
+    "slug": "range",
+    "company": "Range",
+    "role": "Senior Full-Stack Developer (TypeScript)",
+    "track": "Track B",
+    "createdAt": "2027-01-02",
+    "recipientContext": "Prepared for Range engineering on cross-chain security telemetry, high-density React dashboards, and PostgreSQL read models.",
+    "companyEvent": "Monitoring cross-chain bridge, stablecoin, and protocol risk in real time requires confirmation-aware indexing paired with calm, low-latency operator interfaces.",
+    "headline": "High-density Web3 security UIs, Go/Postgres indexers, and real-time streams mapped to Range",
+    "alignments": [
+      {
+        "problem": "High-density on-chain inspection UIs that stay fast under real mainnet load",
+        "proofTitle": "SEDA Mainnet Explorer and standalone React Design System",
+        "detail": "Owned SEDA Explorer (explorer.seda.xyz) end-to-end across React, TypeScript, Node.js, Prisma, and PostgreSQL, backed by Go KV-store Protobuf/SQS indexers and a versioned accessible component library shared across Explorer and Treasury."
+      },
+      {
+        "problem": "Real-time cross-chain alerting and streaming analytics",
+        "proofTitle": "Enterprise Hub Apache Pulsar streaming and $10M+ TVL DAO suite at Terraform Labs",
+        "detail": "Built Enterprise Hub from inception and extended TypeScript/NestJS services with Apache Pulsar pub/sub streaming powering real-time token, NFT, and wallet analytics for 300+ live DAOs."
+      },
+      {
+        "problem": "Multi-tenant enterprise dashboards with strict isolation",
+        "proofTitle": "React 19 + TanStack Start console over PostgreSQL 18 forced RLS at Edsley",
+        "detail": "Shipped a 15-vertical desktop console and mobile PWA on React 19, TanStack Start/Router/Query/Table/Virtual, oRPC + Zod, and 110 PostgreSQL 18 forced-RLS migrations with zero BYPASSRLS app roles."
+      }
+    ],
+    "recommendedReadingSlugs": [
+      "reorg-aware-go-indexers-and-multisig-treasuries",
+      "postgres-18-forced-rls-two-tenant-ci"
+    ],
+    "liveProofLinks": [
+      { "label": "SEDA Mainnet Explorer (Live Production)", "url": "https://explorer.seda.xyz" },
+      { "label": "GitHub (@NikolaCehic)", "url": "https://github.com/NikolaCehic" }
+    ],
+    "availabilityNote": "Based in Belgrade (CET), overlapping US and EU engineering hours with immediate availability via EOR or B2B."
+  },
+  {
+    "slug": "cominty",
+    "company": "Cominty",
+    "role": "Senior Backend Engineer (Managed Agents)",
+    "track": "Track A",
+    "createdAt": "2027-01-02",
+    "recipientContext": "Prepared for Cominty leadership on managed agent runtimes, tool-call write safety, and multi-tenant isolation.",
+    "companyEvent": "Running managed AI agents for external teams makes silent wrong-record tool mutations, retry duplication, and cross-tenant isolation the core runtime problems.",
+    "headline": "Durable agent orchestration, deterministic guardrails, and forced RLS mapped to Cominty",
+    "alignments": [
+      {
+        "problem": "Preventing valid tool-call schemas from mutating the wrong record or double-executing",
+        "proofTitle": "3-stage guardrail pipeline and 35-op idempotent Change Executor at Edsley",
+        "detail": "Separated LLM reasoning from side-effect execution using Temporal Cloud durable workflows, transactional outbox delivery, a 3-stage deterministic guardrail pipeline, read-back verification receipts, WebAuthn passkey approvals, and 24-hour undo."
+      },
+      {
+        "problem": "Hard multi-tenant isolation across customer agent runs",
+        "proofTitle": "110 PostgreSQL 18 forced-RLS migrations and split KMS Token Broker",
+        "detail": "Enforced zero-BYPASSRLS PostgreSQL 18 FORCE ROW LEVEL SECURITY behind PgBouncer with two-tenant CI deny fixtures, paired with split AWS KMS Token Broker Lambdas and DynamoDB quota counters."
+      },
+      {
+        "problem": "Shipping typed SDKs and event-driven production backends",
+        "proofTitle": "Standalone OpenAPI TypeScript SDK plus Go/SQS event pipelines",
+        "detail": "Generated a standalone typed SDK with Apache Parquet archives at Edsley and built high-throughput Go Protobuf/SQS event pipelines at SEDA."
+      }
+    ],
+    "recommendedReadingSlugs": [
+      "dual-plane-voice-and-idempotent-agent-executors",
+      "postgres-18-forced-rls-two-tenant-ci"
+    ],
+    "liveProofLinks": [
+      { "label": "GitHub (@NikolaCehic)", "url": "https://github.com/NikolaCehic" },
+      { "label": "SEDA Mainnet Explorer", "url": "https://explorer.seda.xyz" }
+    ],
+    "availabilityNote": "Based in Belgrade (CET), overlapping European and US time zones with immediate remote availability via EOR or B2B."
+  }
+]

@@ -33,7 +33,7 @@
         "code": {
           "language": "sql",
           "caption": "Fail-closed PostgreSQL 18 policy paired with transaction-local GUC under PgBouncer",
-          "snippet": "ALTER TABLE proposals ENABLE ROW LEVEL SECURITY;\nALTER TABLE proposals FORCE ROW LEVEL SECURITY;\n\nCREATE POLICY proposals_brand_isolation ON proposals\n  USING (\n    current_setting('app.current_brand_id', true) IS NOT NULL\n    AND brand_id = current_setting('app.current_brand_id', true)::uuid\n  )\n  WITH CHECK (\n    current_setting('app.current_brand_id', true) IS NOT NULL\n    AND brand_id = current_setting('app.current_brand_id', true)::uuid\n  );\n\n-- Inside withBrand(brandId, fn) transaction:\nSELECT set_config('app.current_brand_id', $1, true);"
+          "snippet": "ALTER TABLE proposals ENABLE ROW LEVEL SECURITY;\nALTER TABLE proposals FORCE ROW LEVEL SECURITY;\n\nCREATE POLICY proposals_brand_isolation ON proposals\n  USING (\n    NULLIF(current_setting('app.current_brand_id', true), '') IS NOT NULL\n    AND brand_id = NULLIF(current_setting('app.current_brand_id', true), '')::uuid\n  )\n  WITH CHECK (\n    NULLIF(current_setting('app.current_brand_id', true), '') IS NOT NULL\n    AND brand_id = NULLIF(current_setting('app.current_brand_id', true), '')::uuid\n  );\n\n-- Inside withBrand(brandId, fn) transaction:\nSELECT set_config('app.current_brand_id', $1, true);"
         }
       },
       {
@@ -53,7 +53,8 @@
         "heading": "The operational trade-offs you accept",
         "paragraphs": [
           "Forced RLS adds discipline up front. You must separate migration-runner credentials from runtime app credentials, design explicit system-worker wrappers for cross-brand maintenance jobs, and index (brand_id, id) cleanly so policy predicates stay cheap under query plans.",
-          "In exchange, an entire class of catastrophic multi-tenant data leaks becomes structurally impossible regardless of how many new engineers or coding agents touch the codebase next quarter."
+          "In exchange, an entire class of catastrophic multi-tenant data leaks becomes structurally impossible regardless of how many new engineers or coding agents touch the codebase next quarter.",
+          "Runnable reference implementation (PostgreSQL 18 schema, PgBouncer-safe withTenant wrapper, and GitHub Actions CI running the two-tenant deny suite against postgres:18): https://github.com/NikolaCehic/pg18-forced-rls-ci-harness"
         ]
       }
     ],
